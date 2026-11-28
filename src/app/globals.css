@@ -9,6 +9,13 @@
   --ink-ivory: #f4f0e8;
   --ink-muted: #b5b1a7;
   --accent-amber: #ffb45b;
+
+  --hr-bg: #faf6ee;
+  --hr-surface: #ffffff;
+  --hr-border: rgba(20, 24, 36, 0.12);
+  --hr-ink: #141824;
+  --hr-muted: #4b5264;
+  --hr-accent-ink: #9a5200;
 }
 
 html {
@@ -21,9 +28,33 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+body[data-view="brief"] {
+  background-color: var(--hr-bg);
+  color: var(--hr-ink);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent-amber);
   outline-offset: 2px;
+}
+
+body[data-view="brief"] :focus-visible {
+  outline: 2px solid #b86200;
+  outline-offset: 2px;
+}
+
+/* Expressive coordinate background grid & subtle spatial depth for Portfolio mode */
+.bg-coord-grid {
+  background-image:
+    linear-gradient(to right, rgba(244, 240, 232, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 240, 232, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-editorial-depth {
+  background-image:
+    radial-gradient(640px 360px at 84% 6%, rgba(255, 180, 91, 0.11), transparent 70%),
+    radial-gradient(540px 420px at 14% 26%, rgba(45, 92, 160, 0.12), transparent 72%);
 }
 
 @keyframes amberPulse {
@@ -42,6 +73,16 @@ body {
   animation: amberPulse 2.1s infinite;
 }
 
+.ui-transition {
+  transition-property: color, background-color, border-color, transform, opacity, width, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.print-only {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -52,5 +93,52 @@ body {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 13mm;
+  }
+
+  html,
+  body,
+  body[data-view="brief"],
+  body[data-view="portfolio"] {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10pt !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-root {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+  }
+
+  .print-only {
+    display: inline !important;
+  }
+
+  .print-card {
+    background: #ffffff !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .print-stack {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  a {
+    color: #111827 !important;
+    text-decoration: none !important;
   }
 }

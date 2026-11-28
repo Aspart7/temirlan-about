@@ -1,5 +1,5 @@
 import { PortfolioClient } from "@/components/PortfolioClient";
-import type { Locale } from "@/data/profile";
+import type { Locale, ViewMode } from "@/data/profile";
 
 function resolveLocale(raw?: string | string[]): Locale {
   const val = Array.isArray(raw) ? raw[0] : raw;
@@ -9,12 +9,21 @@ function resolveLocale(raw?: string | string[]): Locale {
   return "ru";
 }
 
+function resolveView(raw?: string | string[]): ViewMode {
+  const val = Array.isArray(raw) ? raw[0] : raw;
+  if (val === "brief" || val === "hr") {
+    return "brief";
+  }
+  return "portfolio";
+}
+
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; view?: string | string[] }>;
 }) {
   const resolved = await searchParams;
   const initialLocale = resolveLocale(resolved.lang);
-  return <PortfolioClient initialLocale={initialLocale} />;
+  const initialView = resolveView(resolved.view);
+  return <PortfolioClient initialLocale={initialLocale} initialView={initialView} />;
 }
