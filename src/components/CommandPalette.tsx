@@ -184,7 +184,7 @@ export function CommandPalette({
         run: () => {
           onSelectView("brief");
           onClose();
-          window.setTimeout(() => window.print(), 180);
+          window.setTimeout(() => window.print(), 240);
         },
       },
       {
@@ -313,7 +313,7 @@ export function CommandPalette({
       aria-label="Command palette"
     >
       <div
-        className={`w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl ${
+        className={`palette-pop w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl ${
           isBrief
             ? "border-[#141824]/15 bg-white text-[#141824]"
             : "border-[#F4F0E8]/15 bg-[#151D30] text-[#F4F0E8]"
@@ -383,7 +383,10 @@ export function CommandPalette({
                   type="button"
                   onMouseEnter={() => setHighlightedIdx(idx)}
                   onClick={item.run}
-                  className={`ui-transition flex min-h-[42px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm active:scale-[0.99] ${
+                  style={{
+                    animationDelay: `${Math.min(idx * 18, 120)}ms`,
+                  }}
+                  className={`ui-transition slice-layer-1 flex min-h-[42px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm active:scale-[0.99] ${
                     isBrief
                       ? active
                         ? "bg-[#FFF6E8] text-[#9A5200]"

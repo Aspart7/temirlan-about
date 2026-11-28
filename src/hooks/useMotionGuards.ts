@@ -1,33 +1,109 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useState, type RefObject } from "react";
+import { REDUCED_MOTION_STORAGE_KEY } from "@/lib/motion/tokens";
 
 /**
- * Tracks `(prefers-reduced-motion: reduce)` safely in SSR and browser.
+ * Combines system `(prefers-reduced-motion: reduce)` with the header toggle persisted in localStorage.
+ */
+export function useReducedMotionControl(): {
+  reduced: boolean;
+  userOverride: boolean;
+  toggleReducedMotion: () => void;
+} {
+  const [systemReduced, setSystemReduced] = useState(false);
+  const [userOverride, setUserOverride] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const saved = window.localStorage.getItem(REDUCED_MOTION_STORAGE_KEY);
+      if (saved === "1" || saved === "true") {
+        setUserOverride(true);
+      }
+    } catch {
+      // Ignore storage access errors in restricted browsing modes
+    }
+
+    if (typeof window.matchMedia === "function") {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      setSystemReduced(mq.matches);
+      const onChange = (event: MediaQueryListEvent) => setSystemReduced(event.matches);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+  }, []);
+
+  const reduced = systemReduced || userOverride;
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.reducedMotion = reduced ? "true" : "false";
+    }
+  }, [reduced]);
+
+  const toggleReducedMotion = useCallback(() => {
+    setUserOverride((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(REDUCED_MOTION_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  return { reduced, userOverride, toggleReducedMotion };
+}
+
+/**
+ * Legacy helper reading dataset / media query for child components.
  */
 export function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    if (typeof window === "undefined") return;
+
+    const compute = () => {
+      const attr = document.documentElement.dataset.reducedMotion === "true";
+      const mq =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setReduced(attr || mq);
+    };
+
+    compute();
+
+    const mqList =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    mqList?.addEventListener("change", compute);
+
+    const obs = new MutationObserver(compute);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+
+    return () => {
+      mqList?.removeEventListener("change", compute);
+      obs.disconnect();
+    };
   }, []);
 
   return reduced;
 }
 
 /**
- * Triggers once when the section intersects the viewport, or immediately if reduced-motion is on.
+ * Triggers once when a section enters the viewport, or immediately when reduced-motion is active.
  */
 export function useInViewOnce(
   ref: RefObject<HTMLElement | null>,
-  rootMargin = "0px 0px -10% 0px"
+  rootMargin = "0px 0px -8% 0px"
 ): boolean {
   const reduced = usePrefersReducedMotion();
   const [hasEntered, setHasEntered] = useState(false);
@@ -50,7 +126,7 @@ export function useInViewOnce(
           observer.disconnect();
         }
       },
-      { threshold: 0.14, rootMargin }
+      { threshold: 0.12, rootMargin }
     );
 
     observer.observe(node);
@@ -61,10 +137,18 @@ export function useInViewOnce(
 }
 
 /**
- * Tracks whether a section is currently inside the viewport so ambient GPU animations pause offscreen.
+ * Tracks both viewport visibility and page visibility (`visibilitychange`) so RAF & canvas pause offscreen/in background tabs.
  */
 export function useIsVisible(ref: RefObject<HTMLElement | null>): boolean {
-  const [visible, setVisible] = useState(true);
+  const [inViewport, setInViewport] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+
+  useEffect(() => {
+    const onVis = () => setTabVisible(document.visibilityState !== "hidden");
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   useEffect(() => {
     const node = ref.current;
@@ -75,9 +159,7 @@ export function useIsVisible(ref: RefObject<HTMLElement | null>): boolean {
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry) {
-          setVisible(entry.isIntersecting);
-        }
+        if (entry) setInViewport(entry.isIntersecting);
       },
       { threshold: 0.02 }
     );
@@ -86,5 +168,48 @@ export function useIsVisible(ref: RefObject<HTMLElement | null>): boolean {
     return () => observer.disconnect();
   }, [ref]);
 
-  return visible;
+  return inViewport && tabVisible;
+}
+
+/**
+ * Tracks active section ID cleanly for the sliding header navigation indicator.
+ */
+export function useActiveSection(sectionIds: readonly string[]): string {
+  const [activeId, setActiveId] = useState(sectionIds[0] ?? "");
+
+  useEffect(() => {
+    setActiveId(sectionIds[0] ?? "");
+    if (typeof IntersectionObserver === "undefined" || sectionIds.length === 0) {
+      return;
+    }
+
+    const ratios = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(entry.target.id, entry.intersectionRatio);
+        }
+        let bestId = "";
+        let bestRatio = 0;
+        for (const id of sectionIds) {
+          const r = ratios.get(id) ?? 0;
+          if (r > bestRatio) {
+            bestRatio = r;
+            bestId = id;
+          }
+        }
+        if (bestId) setActiveId(bestId);
+      },
+      { threshold: [0.1, 0.35, 0.6], rootMargin: "-15% 0px -35% 0px" }
+    );
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, [sectionIds]);
+
+  return activeId;
 }

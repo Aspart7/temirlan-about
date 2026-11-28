@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Award, Mail, Search, Send } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Award, Mail, Search, Send, Sparkles } from "lucide-react";
 import {
   LOCALES,
   PROFILE_CONTENT,
@@ -14,11 +14,27 @@ import { DomPipelineWorkbench } from "@/components/DomPipelineWorkbench";
 import { HeroInterfaceSlice } from "@/components/HeroInterfaceSlice";
 import { RecruiterBriefView } from "@/components/RecruiterBriefView";
 import { SecurityAuditorScreen } from "@/components/SecurityAuditorScreen";
+import { useActiveSection, useReducedMotionControl } from "@/hooks/useMotionGuards";
 
 interface PortfolioClientProps {
   initialLocale: Locale;
   initialView: ViewMode;
 }
+
+const PORTFOLIO_SECTION_IDS = [
+  "hero-stage",
+  "dom-mapping",
+  "decentrathon",
+  "security-auditor",
+  "timeline",
+] as const;
+
+const BRIEF_SECTION_IDS = [
+  "brief-projects",
+  "brief-experience",
+  "brief-skills",
+  "brief-education",
+] as const;
 
 function readUrlState(): { locale: Locale; view: ViewMode } {
   const params = new URLSearchParams(window.location.search);
@@ -39,14 +55,30 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [activeTimelineIdx, setActiveTimelineIdx] = useState(0);
+  const [headerCompact, setHeaderCompact] = useState(false);
+  const [crossfading, setCrossfading] = useState(false);
 
+  const { reduced, userOverride, toggleReducedMotion } = useReducedMotionControl();
   const content = PROFILE_CONTENT[locale];
   const isBrief = view === "brief";
+
+  const trackedSections = useMemo(
+    () => (isBrief ? BRIEF_SECTION_IDS : PORTFOLIO_SECTION_IDS),
+    [isBrief]
+  );
+  const activeSection = useActiveSection(trackedSections);
 
   useEffect(() => {
     document.documentElement.lang = locale;
     document.body.dataset.view = view;
   }, [locale, view]);
+
+  useEffect(() => {
+    const onScroll = () => setHeaderCompact(window.scrollY > 36);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -80,20 +112,39 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
 
   const handleSelectView = useCallback(
     (nextView: ViewMode, sectionId?: string) => {
-      setView(nextView);
-      syncUrlState(locale, nextView);
+      const commitSwitch = () => {
+        setView(nextView);
+        syncUrlState(locale, nextView);
+      };
+
+      const docWithVT = document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      };
+
+      if (!reduced && typeof docWithVT.startViewTransition === "function") {
+        docWithVT.startViewTransition(() => {
+          commitSwitch();
+        });
+      } else {
+        if (!reduced) {
+          setCrossfading(true);
+          window.setTimeout(() => setCrossfading(false), 210);
+        }
+        commitSwitch();
+      }
+
       window.setTimeout(() => {
         if (sectionId) {
           const el = document.getElementById(sectionId);
           if (el) {
-            el.scrollIntoView({ behavior: "smooth" });
+            el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
             return;
           }
         }
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }, 45);
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      }, 60);
     },
-    [locale, syncUrlState]
+    [locale, reduced, syncUrlState]
   );
 
   const showToast = useCallback((message: string) => {
@@ -127,33 +178,52 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const navItems = isBrief
+    ? [
+        { id: "brief-projects", label: content.nav.briefKeyProjects },
+        { id: "brief-experience", label: content.nav.briefExperience },
+        { id: "brief-skills", label: content.nav.briefSkills },
+        { id: "brief-education", label: content.nav.briefEducation },
+      ]
+    : [
+        { id: "hero-stage", label: content.nav.funnellens },
+        { id: "dom-mapping", label: content.nav.domPipeline },
+        { id: "decentrathon", label: content.nav.decentrathon },
+        { id: "security-auditor", label: content.nav.security },
+        { id: "timeline", label: content.nav.timeline },
+      ];
+
   return (
     <div
       className={`print-root min-h-screen transition-colors duration-200 ${
         isBrief ? "bg-[#FAF6EE] text-[#141824]" : "bg-[#0D1321] text-[#F4F0E8]"
       }`}
     >
-      {/* Single Sticky Navigation Row */}
+      {/* Dynamic Sticky Header Compressing on Scroll With Sliding Active Section Indicator */}
       <header
-        className={`print-hide sticky top-0 z-40 h-14 border-b backdrop-blur-md ${
+        className={`print-hide sticky top-0 z-40 border-b backdrop-blur-md transition-[height,background-color] duration-200 ${
+          headerCompact ? "h-12" : "h-14"
+        } ${
           isBrief
             ? "border-[#141824]/12 bg-[#FAF6EE]/95"
             : "border-[#F4F0E8]/10 bg-[#0D1321]/95"
         }`}
       >
-        <div className="mx-auto flex h-full max-w-[1380px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-full max-w-[1380px] items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-8 lg:px-10">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
             }}
             className={`flex shrink-0 items-center gap-2 font-mono text-sm font-semibold ${
               isBrief ? "text-[#141824]" : "text-[#F4F0E8]"
             }`}
           >
             <span
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-bold ${
+              className={`ui-transition inline-flex items-center justify-center rounded-lg border text-xs font-bold ${
+                headerCompact ? "h-7 w-7" : "h-8 w-8"
+              } ${
                 isBrief
                   ? "border-[#FFB45B] bg-[#FFB45B] text-[#141824]"
                   : "border-[#FFB45B]/50 bg-[#151D30] text-[#FFB45B]"
@@ -161,48 +231,40 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
             >
               TR
             </span>
-            <span className="hidden md:inline">temirlan.dev</span>
+            <span className="hidden lg:inline">temirlan.dev</span>
           </a>
 
           <nav
-            className={`hidden items-center gap-5 text-xs font-medium xl:flex ${
+            className={`hidden items-center gap-4 text-xs font-medium xl:flex ${
               isBrief ? "text-[#4B5264]" : "text-[#B5B1A7]"
             }`}
           >
-            {isBrief ? (
-              <>
-                <a href="#brief-projects" className="hover:text-[#9A5200]">
-                  {content.nav.briefKeyProjects}
+            {navItems.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className={`ui-transition relative py-2 ${
+                    active
+                      ? isBrief
+                        ? "font-semibold text-[#9A5200]"
+                        : "font-semibold text-[#FFB45B]"
+                      : isBrief
+                        ? "hover:text-[#9A5200]"
+                        : "hover:text-[#FFB45B]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`ui-transition absolute bottom-0 left-0 right-0 h-0.5 rounded-full ${
+                      isBrief ? "bg-[#9A5200]" : "bg-[#FFB45B]"
+                    } ${active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`}
+                  />
                 </a>
-                <a href="#brief-experience" className="hover:text-[#9A5200]">
-                  {content.nav.briefExperience}
-                </a>
-                <a href="#brief-skills" className="hover:text-[#9A5200]">
-                  {content.nav.briefSkills}
-                </a>
-                <a href="#brief-education" className="hover:text-[#9A5200]">
-                  {content.nav.briefEducation}
-                </a>
-              </>
-            ) : (
-              <>
-                <a href="#hero-stage" className="hover:text-[#FFB45B]">
-                  {content.nav.funnellens}
-                </a>
-                <a href="#dom-mapping" className="hover:text-[#FFB45B]">
-                  {content.nav.domPipeline}
-                </a>
-                <a href="#decentrathon" className="hover:text-[#FFB45B]">
-                  {content.nav.decentrathon}
-                </a>
-                <a href="#security-auditor" className="hover:text-[#FFB45B]">
-                  {content.nav.security}
-                </a>
-                <a href="#timeline" className="hover:text-[#FFB45B]">
-                  {content.nav.timeline}
-                </a>
-              </>
-            )}
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -220,7 +282,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
                 type="button"
                 onClick={() => handleSelectView("portfolio")}
                 aria-pressed={view === "portfolio"}
-                className={`ui-transition min-h-[34px] rounded-lg px-2 py-1 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${
+                className={`ui-transition min-h-[32px] rounded-lg px-2 py-1 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${
                   view === "portfolio"
                     ? "bg-[#FFB45B] text-[#101625] shadow-sm"
                     : isBrief
@@ -235,7 +297,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
                 type="button"
                 onClick={() => handleSelectView("brief")}
                 aria-pressed={view === "brief"}
-                className={`ui-transition min-h-[34px] rounded-lg px-2 py-1 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${
+                className={`ui-transition min-h-[32px] rounded-lg px-2 py-1 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${
                   view === "brief"
                     ? "bg-[#FFB45B] text-[#141824] shadow-sm"
                     : "text-[#B5B1A7] hover:text-[#F4F0E8]"
@@ -262,7 +324,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
                   type="button"
                   onClick={() => handleSelectLocale(item.code)}
                   aria-pressed={locale === item.code}
-                  className={`ui-transition min-h-[34px] min-w-[28px] rounded-lg px-1.5 py-1 font-mono text-[10px] font-bold sm:min-w-[32px] sm:px-2 sm:text-[11px] ${
+                  className={`ui-transition min-h-[32px] min-w-[26px] rounded-lg px-1.5 py-1 font-mono text-[10px] font-bold sm:min-w-[30px] sm:px-2 sm:text-[11px] ${
                     locale === item.code
                       ? isBrief
                         ? "bg-[#141824] text-[#FAF6EE]"
@@ -277,12 +339,33 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
               ))}
             </div>
 
-            {/* Search / Ctrl+K Trigger Visible on Phone & Desktop */}
+            {/* Reduce Motion Header Toggle */}
+            <button
+              type="button"
+              onClick={toggleReducedMotion}
+              aria-pressed={userOverride}
+              title={userOverride ? content.nav.reduceMotionActive : content.nav.reduceMotion}
+              aria-label={userOverride ? content.nav.reduceMotionActive : content.nav.reduceMotion}
+              className={`ui-transition hidden min-h-[34px] shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-semibold md:inline-flex ${
+                userOverride
+                  ? "border-[#FFB45B] bg-[#FFB45B]/20 text-[#FFB45B]"
+                  : isBrief
+                    ? "border-[#141824]/15 bg-white text-[#4B5264] hover:text-[#141824]"
+                    : "border-[#F4F0E8]/15 bg-[#151D30] text-[#B5B1A7] hover:text-[#F4F0E8]"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">
+                {userOverride ? content.nav.reduceMotionActive : content.nav.reduceMotion}
+              </span>
+            </button>
+
+            {/* Search / Ctrl+K Trigger */}
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label={content.nav.cmdHint}
-              className={`ui-transition inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold active:scale-[0.97] ${
+              className={`ui-transition inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl border px-2 py-1 text-xs font-semibold active:scale-[0.97] sm:px-2.5 ${
                 isBrief
                   ? "border-[#141824]/15 bg-white text-[#141824] hover:border-[#9A5200]"
                   : "border-[#F4F0E8]/15 bg-[#151D30] text-[#F4F0E8] hover:border-[#FFB45B]/50"
@@ -303,7 +386,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
       </header>
 
       {/* Main Content */}
-      <main id="top">
+      <main id="top" className={crossfading ? "view-crossfade" : undefined}>
         {isBrief ? (
           <RecruiterBriefView
             content={content}
@@ -317,7 +400,6 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
           />
         ) : (
           <div>
-            {/* SCENE 1: Unboxed Full-Width Cover & 3-Layer "Interface Slice" Demo */}
             <HeroInterfaceSlice
               hero={content.hero}
               demo={content.funnelDemo}
@@ -326,16 +408,12 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
               onSwitchToBrief={() => handleSelectView("brief")}
             />
 
-            {/* SCENE 2: High-Contrast Warm Light Technical Workbench — How Pin Maps to DOM */}
             <DomPipelineWorkbench demo={content.funnelDemo} />
 
-            {/* SCENE 3: Giant Animated Metrics Showcase — Decentrathon 6.0 */}
             <DecentrathonChart data={content.decentrathon} />
 
-            {/* SCENE 4: Interactive Working Security Audit Report Screen */}
             <SecurityAuditorScreen data={content.securityAuditor} />
 
-            {/* SCENE 5: Calm Interactive Vertical Chronology + Certificates + Goals & Contacts */}
             <section
               id="timeline"
               className="mx-auto max-w-[1380px] space-y-12 px-4 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16"
@@ -435,7 +513,6 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
                 </div>
               </div>
 
-              {/* Goals, Languages & Direct Contact */}
               <div
                 id="learning"
                 className="grid gap-6 rounded-3xl border border-[#F4F0E8]/12 bg-[#151D30] p-6 sm:p-8 lg:grid-cols-12"
@@ -445,7 +522,11 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
                     {content.goalsAndAbout.goalsTitle}
                   </h2>
                   <p className="text-sm leading-relaxed text-[#E3DFD6]">
-                    {content.goalsAndAbout.whyTeam}
+                    {content.goalsAndAbout.whyTeamPrefix}{" "}
+                    <span className="font-semibold text-[#FFB45B]">
+                      {content.goalsAndAbout.whyTeamMorphList[0]}
+                    </span>{" "}
+                    {content.goalsAndAbout.whyTeamSuffix}
                   </p>
                   <ul className="space-y-2">
                     {content.goalsAndAbout.goals.map((g) => (

@@ -43,7 +43,7 @@ body[data-view="brief"] :focus-visible {
   outline-offset: 2px;
 }
 
-/* Blueprint coordinate hairline grid for expressive Portfolio surfaces */
+/* Blueprint coordinate hairline grid */
 .bg-coord-grid {
   background-image:
     linear-gradient(to right, rgba(244, 240, 232, 0.045) 1px, transparent 1px),
@@ -58,19 +58,39 @@ body[data-view="brief"] :focus-visible {
   background-size: 36px 36px;
 }
 
-/* Cool sapphire glow + warm amber accent depth layer */
-.bg-editorial-depth {
-  background-image:
-    radial-gradient(760px 440px at 78% 12%, rgba(56, 189, 248, 0.12), transparent 68%),
-    radial-gradient(560px 380px at 66% 32%, rgba(255, 180, 91, 0.11), transparent 72%);
+/* Shared transition & View Transitions */
+.ui-transition {
+  transition-property: color, background-color, border-color, transform, opacity, clip-path, box-shadow;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes viewCrossfadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.view-crossfade {
+  animation: viewCrossfadeIn 200ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* Pulse on static/low-frequency amber pins (< 1 Hz, zero flash violation) */
 @keyframes amberPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 180, 91, 0.55);
+    box-shadow: 0 0 0 0 rgba(255, 180, 91, 0.52);
   }
   70% {
-    box-shadow: 0 0 0 12px rgba(255, 180, 91, 0);
+    box-shadow: 0 0 0 11px rgba(255, 180, 91, 0);
   }
   100% {
     box-shadow: 0 0 0 0 rgba(255, 180, 91, 0);
@@ -78,14 +98,14 @@ body[data-view="brief"] :focus-visible {
 }
 
 .amber-pin-pulse {
-  animation: amberPulse 2.2s infinite;
+  animation: amberPulse 2.4s infinite;
 }
 
-/* GPU-composited entrance & ambient drift for 3-layer Interface Slice */
+/* Layer entrances (transform & opacity only) */
 @keyframes sliceLayerSettle {
   0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.985);
+    transform: translate3d(0, 16px, 0) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -95,7 +115,7 @@ body[data-view="brief"] :focus-visible {
 
 @keyframes lineDraw {
   from {
-    stroke-dashoffset: 160;
+    stroke-dashoffset: 180;
     opacity: 0;
   }
   to {
@@ -104,52 +124,92 @@ body[data-view="brief"] :focus-visible {
   }
 }
 
-@keyframes ambientDrift {
+@keyframes ctaSheen {
   0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
+  78% {
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
   }
-  50% {
-    transform: translate3d(12px, -10px, 0) scale(1.04);
+  92%,
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes palettePop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes portraitReveal {
+  from {
+    clip-path: inset(0 0 100% 0 round 12px);
+    opacity: 0.7;
+  }
+  to {
+    clip-path: inset(0 0 0% 0 round 12px);
+    opacity: 1;
+  }
+}
+
+@keyframes graphemeReveal {
+  from {
+    opacity: 0.15;
+    transform: translate3d(0, 35%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .slice-layer-1 {
-  animation: sliceLayerSettle 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sliceLayerSettle 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .slice-layer-2 {
-  animation: sliceLayerSettle 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  animation: sliceLayerSettle 460ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
 }
 
 .slice-layer-3 {
-  animation: sliceLayerSettle 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+  animation: sliceLayerSettle 520ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
 }
 
 .slice-line-draw {
-  stroke-dasharray: 160;
-  animation: lineDraw 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+  stroke-dasharray: 180;
+  animation: lineDraw 600ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
 }
 
-.ambient-drift {
-  animation: ambientDrift 9s ease-in-out infinite;
+.cta-sheen-bar {
+  animation: ctaSheen 6s ease-in-out infinite;
 }
 
-/* Pause background & ambient animations when section is scrolled offscreen */
-[data-offscreen="true"] .ambient-drift,
-[data-offscreen="true"] .amber-pin-pulse {
+.palette-pop {
+  animation: palettePop 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.portrait-clip-reveal {
+  animation: portraitReveal 600ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+.grapheme-char {
+  display: inline-block;
+  animation: graphemeReveal 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-offscreen="true"] .amber-pin-pulse,
+[data-offscreen="true"] .cta-sheen-bar {
   animation-play-state: paused !important;
-}
-
-.ui-transition {
-  transition-property: color, background-color, border-color, transform, opacity, box-shadow;
-  transition-duration: 220ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bar-scale {
   transform-origin: left center;
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
 }
 
 .print-only {
@@ -168,20 +228,25 @@ body[data-view="brief"] :focus-visible {
     animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
   }
-  .slice-layer-1,
-  .slice-layer-2,
-  .slice-layer-3,
-  .slice-line-draw {
-    opacity: 1 !important;
-    transform: none !important;
-    stroke-dashoffset: 0 !important;
-  }
+}
+
+[data-reduced-motion="true"] * ,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+[data-reduced-motion="true"] {
+  scroll-behavior: auto !important;
 }
 
 @media print {
   @page {
     size: A4;
-    margin: 11mm 13mm;
+    margin: 7.5mm 9.5mm;
   }
 
   html,
@@ -190,7 +255,8 @@ body[data-view="brief"] :focus-visible {
   body[data-view="portfolio"] {
     background: #ffffff !important;
     color: #111827 !important;
-    font-size: 10pt !important;
+    font-size: 8.6pt !important;
+    line-height: 1.24 !important;
   }
 
   .print-hide {
@@ -207,16 +273,25 @@ body[data-view="brief"] :focus-visible {
     display: inline !important;
   }
 
+  .print-qr-only {
+    display: flex !important;
+  }
+
   .print-card {
     background: #ffffff !important;
     border-color: #d1d5db !important;
     box-shadow: none !important;
     break-inside: avoid;
+    padding: 7px 10px !important;
   }
 
   .print-stack {
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
+    padding: 0 !important;
+    gap: 6px !important;
+  }
+
+  .print-stack > * + * {
+    margin-top: 6px !important;
   }
 
   a {
