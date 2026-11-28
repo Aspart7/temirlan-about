@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Cpu } from "lucide-react";
 import type { LocaleContent } from "@/data/profile";
-import { useInViewOnce } from "@/hooks/useMotionGuards";
+import { useInViewOnce, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
+import { MOTION_DURATIONS } from "@/lib/motion/tokens";
 
 interface DecentrathonChartProps {
   data: LocaleContent["decentrathon"];
@@ -14,17 +15,54 @@ type MetricFocus = "all" | "speed" | "vram";
 export function DecentrathonChart({ data }: DecentrathonChartProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const entered = useInViewOnce(sectionRef);
+  const reducedMotion = usePrefersReducedMotion();
+
   const [focus, setFocus] = useState<MetricFocus>("all");
+  const [speedNum, setSpeedNum] = useState<number>(1.72);
+  const [vramNum, setVramNum] = useState<number>(13.7);
+
+  // Use locale-matching decimal separator derived verbatim from data.speedValue ("1,72×" vs "1.72×")
+  const useComma = data.speedValue.includes(",");
+  const fmtSpeed = `${useComma ? speedNum.toFixed(2).replace(".", ",") : speedNum.toFixed(2)}×`;
+  const fmtVram = `${useComma ? vramNum.toFixed(1).replace(".", ",") : vramNum.toFixed(1)}×`;
+
+  useEffect(() => {
+    if (!entered) return;
+    if (reducedMotion) {
+      setSpeedNum(1.72);
+      setVramNum(13.7);
+      return;
+    }
+
+    const start = performance.now();
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / MOTION_DURATIONS.scan);
+      const ease = 1 - Math.pow(1 - t, 3);
+      setSpeedNum(Number((1 + 0.72 * ease).toFixed(2)));
+      setVramNum(Number((1 + 12.7 * ease).toFixed(1)));
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setSpeedNum(1.72);
+        setVramNum(13.7);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [entered, reducedMotion, focus]);
 
   const showSpeed = focus === "all" || focus === "speed";
   const showVram = focus === "all" || focus === "vram";
 
   const activeHeadline =
     focus === "speed"
-      ? data.speedHeadline
+      ? `${fmtSpeed} ${data.speedLabel}`
       : focus === "vram"
-        ? data.vramHeadline
-        : data.allHeadline;
+        ? `${fmtVram} ${data.vramLabel}`
+        : `${fmtSpeed} · ${fmtVram} VRAM`;
 
   const activeDetail =
     focus === "speed"
@@ -32,6 +70,10 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
       : focus === "vram"
         ? data.vramDetail
         : data.allDetail;
+
+  // Exact mathematical proportions requested: 1/1.72 = 0.5814, 1/13.7 = 0.0730
+  const speedScale = 1 / 1.72;
+  const vramScale = 1 / 13.7;
 
   return (
     <section
@@ -81,24 +123,21 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
           </div>
         </div>
 
-        {/* Synchronized Giant KPI + Animated ScaleX Bars + Personal Contribution */}
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
           <div className="space-y-6 lg:col-span-7">
-            {/* Synchronized Big Hero Metric Readout */}
             <div className="space-y-2">
               <p className="font-mono text-xs uppercase tracking-wider text-[#B5B1A7]">
                 {data.teamBadge}
               </p>
               <p
-                key={focus}
-                className="slice-layer-1 font-display text-3xl font-bold tracking-tight text-[#FFB45B] sm:text-5xl"
+                data-testid="decentrathon-kpi-headline"
+                className="font-display text-3xl font-bold tracking-tight tabular-nums text-[#FFB45B] sm:text-5xl"
               >
                 {activeHeadline}
               </p>
               <p className="max-w-xl text-sm leading-relaxed text-[#E3DFD6]">{activeDetail}</p>
             </div>
 
-            {/* ScaleX GPU-Animated Baseline Comparison Bars */}
             <div className="space-y-4 rounded-2xl border border-[#F4F0E8]/12 bg-[#151D30] p-5">
               {showSpeed && (
                 <div className="space-y-2.5 border-b border-[#F4F0E8]/10 pb-4 last:border-b-0 last:pb-0">
@@ -106,8 +145,11 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                     <span className="text-sm font-semibold text-[#F4F0E8]">
                       {data.speedLabel}
                     </span>
-                    <span className="font-display text-2xl font-bold text-[#FFB45B]">
-                      {data.speedValue}
+                    <span
+                      data-testid="decentrathon-speed-value"
+                      className="font-display text-2xl font-bold tabular-nums text-[#FFB45B]"
+                    >
+                      {fmtSpeed}
                     </span>
                   </div>
                   <div className="space-y-2 text-xs">
@@ -130,11 +172,10 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
+                          data-testid="decentrathon-speed-bar"
                           className="bar-scale h-full w-full rounded-full bg-[#FFB45B]"
                           style={{
-                            transform: entered
-                              ? `scaleX(${focus === "speed" ? 0.58 : 0.58})`
-                              : "scaleX(0)",
+                            transform: entered ? `scaleX(${speedScale.toFixed(4)})` : "scaleX(0)",
                           }}
                         />
                       </div>
@@ -149,8 +190,11 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                     <span className="text-sm font-semibold text-[#F4F0E8]">
                       {data.vramLabel}
                     </span>
-                    <span className="font-display text-2xl font-bold text-emerald-400">
-                      {data.vramValue}
+                    <span
+                      data-testid="decentrathon-vram-value"
+                      className="font-display text-2xl font-bold tabular-nums text-emerald-400"
+                    >
+                      {fmtVram}
                     </span>
                   </div>
                   <div className="space-y-2 text-xs">
@@ -173,9 +217,10 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
+                          data-testid="decentrathon-vram-bar"
                           className="bar-scale h-full w-full rounded-full bg-emerald-400"
                           style={{
-                            transform: entered ? "scaleX(0.073)" : "scaleX(0)",
+                            transform: entered ? `scaleX(${vramScale.toFixed(4)})` : "scaleX(0)",
                           }}
                         />
                       </div>
@@ -188,7 +233,6 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
             </div>
           </div>
 
-          {/* Dedicated Personal Role Card */}
           <div className="flex flex-col justify-between rounded-2xl border border-[#FFB45B]/35 bg-[#151D30] p-6 shadow-xl lg:col-span-5">
             <div className="space-y-3">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">

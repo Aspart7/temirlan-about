@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Award, Mail, Search, Send, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Award, Check, Mail, Search, Send, Sparkles } from "lucide-react";
 import {
   LOCALES,
   PROFILE_CONTENT,
@@ -15,7 +15,11 @@ import { EngineeringActivityFeed } from "@/components/EngineeringActivityFeed";
 import { HeroInterfaceSlice } from "@/components/HeroInterfaceSlice";
 import { RecruiterBriefView } from "@/components/RecruiterBriefView";
 import { SecurityAuditorScreen } from "@/components/SecurityAuditorScreen";
-import { useActiveSection, useReducedMotionControl } from "@/hooks/useMotionGuards";
+import {
+  useActiveSection,
+  useInViewOnce,
+  useReducedMotionControl,
+} from "@/hooks/useMotionGuards";
 import type { EngineeringActivityResult } from "@/lib/github-activity";
 
 interface PortfolioClientProps {
@@ -65,6 +69,14 @@ export function PortfolioClient({
   const [activeTimelineIdx, setActiveTimelineIdx] = useState(0);
   const [headerCompact, setHeaderCompact] = useState(false);
   const [crossfading, setCrossfading] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
+  const [timelineDraw, setTimelineDraw] = useState(0);
+  const [morphIdx, setMorphIdx] = useState(0);
+
+  const timelineRef = useRef<HTMLElement | null>(null);
+  const learningRef = useRef<HTMLDivElement | null>(null);
+  const timelineEntered = useInViewOnce(timelineRef);
+  const learningEntered = useInViewOnce(learningRef);
 
   const { reduced, userOverride, toggleReducedMotion } = useReducedMotionControl();
   const content = PROFILE_CONTENT[locale];
@@ -87,6 +99,41 @@ export function PortfolioClient({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (reduced) {
+      setTimelineDraw(1);
+      return;
+    }
+    const onScrollTimeline = () => {
+      const el = timelineRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.85 - r.top) / Math.max(240, r.height * 0.72)));
+      setTimelineDraw(progress);
+    };
+    onScrollTimeline();
+    window.addEventListener("scroll", onScrollTimeline, { passive: true });
+    return () => window.removeEventListener("scroll", onScrollTimeline);
+  }, [reduced]);
+
+  useEffect(() => {
+    if (!learningEntered || reduced) {
+      setMorphIdx(0);
+      return;
+    }
+    const listLen = content.goalsAndAbout.whyTeamMorphList.length;
+    if (listLen <= 1) return;
+    let step = 0;
+    const id = window.setInterval(() => {
+      step += 1;
+      setMorphIdx(Math.min(step, listLen - 1));
+      if (step >= listLen - 1) {
+        window.clearInterval(id);
+      }
+    }, 240);
+    return () => window.clearInterval(id);
+  }, [learningEntered, reduced, content.goalsAndAbout.whyTeamMorphList.length]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -162,6 +209,8 @@ export function PortfolioClient({
 
   const copyEmail = useCallback(() => {
     void navigator.clipboard?.writeText("tamerlanrakhim135@gmail.com");
+    setEmailCopied(true);
+    window.setTimeout(() => setEmailCopied(false), 1800);
     showToast(content.hero.copiedEmail);
   }, [content.hero.copiedEmail, showToast]);
 
@@ -195,6 +244,7 @@ export function PortfolioClient({
       ]
     : [
         { id: "hero-stage", label: content.nav.funnellens },
+        { id: "engineering-activity", label: content.nav.activity },
         { id: "dom-mapping", label: content.nav.domPipeline },
         { id: "decentrathon", label: content.nav.decentrathon },
         { id: "security-auditor", label: content.nav.security },
@@ -430,6 +480,7 @@ export function PortfolioClient({
 
             <section
               id="timeline"
+              ref={timelineRef}
               className="mx-auto max-w-[1380px] space-y-12 px-4 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16"
             >
               <div>
@@ -441,58 +492,94 @@ export function PortfolioClient({
                 </h2>
 
                 <div className="mt-7 grid gap-8 lg:grid-cols-12">
-                  <ol className="relative space-y-4 border-l border-[#F4F0E8]/15 pl-6 lg:col-span-7">
-                    {content.timelineSection.items.map((entry, idx) => {
-                      const active = activeTimelineIdx === idx;
-                      return (
-                        <li
-                          key={`${entry.period}-${entry.title}`}
-                          onMouseEnter={() => setActiveTimelineIdx(idx)}
-                          onClick={() => setActiveTimelineIdx(idx)}
-                          className={`ui-transition relative cursor-pointer rounded-2xl border p-4 ${
-                            active
-                              ? "border-[#FFB45B]/45 bg-[#151D30] shadow-lg"
-                              : "border-[#F4F0E8]/10 bg-[#151D30]/55 hover:border-[#F4F0E8]/25"
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`ui-transition absolute -left-[30px] top-5 h-3 w-3 rounded-full border-2 ${
+                  <div className="relative lg:col-span-7">
+                    {/* Scroll-Drawn Vertical SVG Timeline Spine */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 4 400"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute bottom-4 left-0 top-4 h-[calc(100%-2rem)] w-1"
+                    >
+                      <line
+                        x1="2"
+                        y1="0"
+                        x2="2"
+                        y2="400"
+                        stroke="rgba(244,240,232,0.14)"
+                        strokeWidth="2"
+                      />
+                      <line
+                        x1="2"
+                        y1="0"
+                        x2="2"
+                        y2="400"
+                        stroke="#FFB45B"
+                        strokeWidth="2.5"
+                        strokeDasharray="400"
+                        strokeDashoffset={400 * (1 - (reduced ? 1 : timelineDraw))}
+                      />
+                    </svg>
+
+                    <ol className="relative space-y-4 pl-6">
+                      {content.timelineSection.items.map((entry, idx) => {
+                        const active = activeTimelineIdx === idx;
+                        return (
+                          <li
+                            key={`${entry.period}-${entry.title}`}
+                            onMouseEnter={() => setActiveTimelineIdx(idx)}
+                            onClick={() => setActiveTimelineIdx(idx)}
+                            style={{
+                              clipPath:
+                                timelineEntered || reduced
+                                  ? "inset(0 0 0% 0 round 16px)"
+                                  : "inset(0 0 18% 0 round 16px)",
+                              transitionDelay: `${Math.min(idx * 45, 200)}ms`,
+                            }}
+                            className={`ui-transition relative cursor-pointer rounded-2xl border p-4 ${
                               active
-                                ? "scale-125 border-[#FFB45B] bg-[#FFB45B]"
-                                : "border-[#FFB45B]/60 bg-[#0D1321]"
+                                ? "border-[#FFB45B]/50 bg-[#151D30] shadow-lg"
+                                : "border-[#F4F0E8]/10 bg-[#151D30]/55 hover:border-[#F4F0E8]/25"
                             }`}
-                          />
-                          <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-md bg-[#0D1321] px-2 py-0.5 font-mono text-[11px] text-[#FFB45B]">
-                                {entry.kindLabel}
-                              </span>
-                              <h3 className="font-display text-base font-bold text-[#F4F0E8]">
-                                {entry.title}
-                              </h3>
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`ui-transition absolute -left-[29px] top-5 h-3 w-3 rounded-full border-2 ${
+                                active
+                                  ? "scale-125 border-[#FFB45B] bg-[#FFB45B]"
+                                  : "border-[#FFB45B]/60 bg-[#0D1321]"
+                              }`}
+                            />
+                            <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="rounded-md bg-[#0D1321] px-2 py-0.5 font-mono text-[11px] text-[#FFB45B]">
+                                  {entry.kindLabel}
+                                </span>
+                                <h3 className="font-display text-base font-bold text-[#F4F0E8]">
+                                  {entry.title}
+                                </h3>
+                              </div>
+                              <span className="font-mono text-xs text-[#B5B1A7]">{entry.period}</span>
                             </div>
-                            <span className="font-mono text-xs text-[#B5B1A7]">{entry.period}</span>
-                          </div>
-                          <p className="mt-0.5 text-xs font-medium text-[#D8D3C9]">{entry.org}</p>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[#B5B1A7] sm:text-sm">
-                            {entry.summary}
-                          </p>
-                          {entry.repoUrl && entry.repoLabel && (
-                            <a
-                              href={entry.repoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#FFB45B] hover:underline"
-                            >
-                              <span>{entry.repoLabel}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            </a>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
+                            <p className="mt-0.5 text-xs font-medium text-[#D8D3C9]">{entry.org}</p>
+                            <p className="mt-1.5 text-xs leading-relaxed text-[#B5B1A7] sm:text-sm">
+                              {entry.summary}
+                            </p>
+                            {entry.repoUrl && entry.repoLabel && (
+                              <a
+                                href={entry.repoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#FFB45B] hover:underline"
+                              >
+                                <span>{entry.repoLabel}</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
 
                   <div className="space-y-4 lg:col-span-5">
                     <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[#F4F0E8]">
@@ -506,7 +593,17 @@ export function PortfolioClient({
                           href={cert.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ui-transition group flex min-h-[58px] items-center justify-between gap-3 rounded-xl border border-[#F4F0E8]/12 bg-[#151D30] p-3.5 hover:-translate-y-0.5 hover:border-[#FFB45B]/55 active:scale-[0.99]"
+                          onPointerMove={(e) => {
+                            if (reduced || e.pointerType === "touch") return;
+                            const r = e.currentTarget.getBoundingClientRect();
+                            const ry = ((e.clientX - r.left) / r.width - 0.5) * 4;
+                            const rx = -((e.clientY - r.top) / r.height - 0.5) * 4;
+                            e.currentTarget.style.transform = `perspective(500px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+                          }}
+                          onPointerLeave={(e) => {
+                            e.currentTarget.style.transform = "";
+                          }}
+                          className="ui-transition group flex min-h-[58px] items-center justify-between gap-3 rounded-xl border border-[#F4F0E8]/12 bg-[#151D30] p-3.5 hover:border-[#FFB45B]/55 active:scale-[0.99]"
                         >
                           <div>
                             <p className="text-xs font-semibold text-[#F4F0E8] group-hover:text-[#FFB45B] sm:text-sm">
@@ -516,8 +613,24 @@ export function PortfolioClient({
                               {cert.issuer} · {cert.date}
                             </p>
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-[#FFB45B]">
-                            {content.timelineSection.verifyLabel}
+                          <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold text-[#FFB45B]">
+                            <svg
+                              aria-hidden="true"
+                              viewBox="0 0 16 16"
+                              className="h-3.5 w-3.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                              fill="none"
+                            >
+                              <path
+                                d="M3 8.5L6.5 12L13 4.5"
+                                stroke="#34D399"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeDasharray="18"
+                                className="[stroke-dashoffset:18] transition-[stroke-dashoffset] duration-300 group-hover:[stroke-dashoffset:0] group-focus-visible:[stroke-dashoffset:0]"
+                              />
+                            </svg>
+                            <span>{content.timelineSection.verifyLabel}</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
                           </span>
                         </a>
@@ -529,6 +642,7 @@ export function PortfolioClient({
 
               <div
                 id="learning"
+                ref={learningRef}
                 className="grid gap-6 rounded-3xl border border-[#F4F0E8]/12 bg-[#151D30] p-6 sm:p-8 lg:grid-cols-12"
               >
                 <div className="space-y-4 lg:col-span-7">
@@ -537,8 +651,13 @@ export function PortfolioClient({
                   </h2>
                   <p className="text-sm leading-relaxed text-[#E3DFD6]">
                     {content.goalsAndAbout.whyTeamPrefix}{" "}
-                    <span className="font-semibold text-[#FFB45B]">
-                      {content.goalsAndAbout.whyTeamMorphList[0]}
+                    <span
+                      key={morphIdx}
+                      data-testid="morph-20plus-languages"
+                      className="slice-layer-1 inline-block rounded bg-[#FFB45B]/15 px-1.5 py-0.5 font-semibold text-[#FFB45B]"
+                    >
+                      {content.goalsAndAbout.whyTeamMorphList[morphIdx] ??
+                        content.goalsAndAbout.whyTeamMorphList[0]}
                     </span>{" "}
                     {content.goalsAndAbout.whyTeamSuffix}
                   </p>
@@ -606,7 +725,11 @@ export function PortfolioClient({
                         onClick={copyEmail}
                         className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#F4F0E8]/15 bg-[#151D30] px-3.5 py-2 font-mono text-xs text-[#F4F0E8] hover:-translate-y-0.5 hover:border-[#FFB45B]/50 active:scale-[0.98]"
                       >
-                        <Mail className="h-3.5 w-3.5 text-[#FFB45B]" />
+                        {emailCopied ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Mail className="h-3.5 w-3.5 text-[#FFB45B]" />
+                        )}
                         <span>Email</span>
                       </button>
                     </div>
