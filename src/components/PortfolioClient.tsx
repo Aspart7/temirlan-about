@@ -11,18 +11,22 @@ import {
 import { CommandPalette } from "@/components/CommandPalette";
 import { DecentrathonChart } from "@/components/DecentrathonChart";
 import { DomPipelineWorkbench } from "@/components/DomPipelineWorkbench";
+import { EngineeringActivityFeed } from "@/components/EngineeringActivityFeed";
 import { HeroInterfaceSlice } from "@/components/HeroInterfaceSlice";
 import { RecruiterBriefView } from "@/components/RecruiterBriefView";
 import { SecurityAuditorScreen } from "@/components/SecurityAuditorScreen";
 import { useActiveSection, useReducedMotionControl } from "@/hooks/useMotionGuards";
+import type { EngineeringActivityResult } from "@/lib/github-activity";
 
 interface PortfolioClientProps {
   initialLocale: Locale;
   initialView: ViewMode;
+  initialActivity: EngineeringActivityResult;
 }
 
 const PORTFOLIO_SECTION_IDS = [
   "hero-stage",
+  "engineering-activity",
   "dom-mapping",
   "decentrathon",
   "security-auditor",
@@ -49,7 +53,11 @@ function readUrlState(): { locale: Locale; view: ViewMode } {
   return { locale, view };
 }
 
-export function PortfolioClient({ initialLocale, initialView }: PortfolioClientProps) {
+export function PortfolioClient({
+  initialLocale,
+  initialView,
+  initialActivity,
+}: PortfolioClientProps) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [view, setView] = useState<ViewMode>(initialView);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -406,6 +414,12 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
               locale={locale}
               onCopyEmail={copyEmail}
               onSwitchToBrief={() => handleSelectView("brief")}
+            />
+
+            <EngineeringActivityFeed
+              data={content.activity}
+              activity={initialActivity}
+              locale={locale}
             />
 
             <DomPipelineWorkbench demo={content.funnelDemo} />

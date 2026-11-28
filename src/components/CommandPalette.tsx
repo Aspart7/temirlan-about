@@ -110,6 +110,16 @@ export function CommandPalette({
         },
       },
       {
+        id: "proj-activity",
+        group: palette.groups.projects,
+        label: palette.items.jumpActivity,
+        kind: "section",
+        run: () => {
+          onSelectView("portfolio", "engineering-activity");
+          onClose();
+        },
+      },
+      {
         id: "proj-dom-pipeline",
         group: palette.groups.projects,
         label: palette.items.jumpDomPipeline,
