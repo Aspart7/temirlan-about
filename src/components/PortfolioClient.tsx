@@ -1,21 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Award,
-  Briefcase,
-  Copy,
-  Github,
-  Mail,
-  MapPin,
-  Search,
-  Send,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import { ArrowUpRight, Award, Mail, Search, Send } from "lucide-react";
 import {
   LOCALES,
   PROFILE_CONTENT,
@@ -24,8 +10,10 @@ import {
 } from "@/data/profile";
 import { CommandPalette } from "@/components/CommandPalette";
 import { DecentrathonChart } from "@/components/DecentrathonChart";
-import { FunnelLensFormDemo } from "@/components/FunnelLensFormDemo";
+import { DomPipelineWorkbench } from "@/components/DomPipelineWorkbench";
+import { HeroInterfaceSlice } from "@/components/HeroInterfaceSlice";
 import { RecruiterBriefView } from "@/components/RecruiterBriefView";
+import { SecurityAuditorScreen } from "@/components/SecurityAuditorScreen";
 
 interface PortfolioClientProps {
   initialLocale: Locale;
@@ -50,7 +38,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
   const [view, setView] = useState<ViewMode>(initialView);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [securityTab, setSecurityTab] = useState<"vulnerable" | "hardened">("vulnerable");
+  const [activeTimelineIdx, setActiveTimelineIdx] = useState(0);
 
   const content = PROFILE_CONTENT[locale];
   const isBrief = view === "brief";
@@ -142,9 +130,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
   return (
     <div
       className={`print-root min-h-screen transition-colors duration-200 ${
-        isBrief
-          ? "bg-[#FAF6EE] text-[#141824]"
-          : "bg-[#101625] bg-editorial-depth text-[#F4F0E8]"
+        isBrief ? "bg-[#FAF6EE] text-[#141824]" : "bg-[#0D1321] text-[#F4F0E8]"
       }`}
     >
       {/* Single Sticky Navigation Row */}
@@ -152,11 +138,10 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
         className={`print-hide sticky top-0 z-40 h-14 border-b backdrop-blur-md ${
           isBrief
             ? "border-[#141824]/12 bg-[#FAF6EE]/95"
-            : "border-[#F4F0E8]/10 bg-[#101625]/92"
+            : "border-[#F4F0E8]/10 bg-[#0D1321]/95"
         }`}
       >
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
-          {/* Left: Monogram */}
+        <div className="mx-auto flex h-full max-w-[1380px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-8 lg:px-10">
           <a
             href="#top"
             onClick={(e) => {
@@ -171,7 +156,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
               className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-bold ${
                 isBrief
                   ? "border-[#FFB45B] bg-[#FFB45B] text-[#141824]"
-                  : "border-[#FFB45B]/50 bg-[#161E31] text-[#FFB45B]"
+                  : "border-[#FFB45B]/50 bg-[#151D30] text-[#FFB45B]"
               }`}
             >
               TR
@@ -179,7 +164,6 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
             <span className="hidden md:inline">temirlan.dev</span>
           </a>
 
-          {/* Desktop Section Anchors */}
           <nav
             className={`hidden items-center gap-5 text-xs font-medium xl:flex ${
               isBrief ? "text-[#4B5264]" : "text-[#B5B1A7]"
@@ -202,8 +186,11 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
               </>
             ) : (
               <>
-                <a href="#funnellens-demo" className="hover:text-[#FFB45B]">
+                <a href="#hero-stage" className="hover:text-[#FFB45B]">
                   {content.nav.funnellens}
+                </a>
+                <a href="#dom-mapping" className="hover:text-[#FFB45B]">
+                  {content.nav.domPipeline}
                 </a>
                 <a href="#decentrathon" className="hover:text-[#FFB45B]">
                   {content.nav.decentrathon}
@@ -218,14 +205,13 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
             )}
           </nav>
 
-          {/* Right Controls: Mode Switcher + Language Selector + Search (Ctrl+K) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Prominent Portfolio / Recruiter Mode Switch */}
+            {/* Prominent Mode Switcher */}
             <div
               className={`flex items-center rounded-xl border p-0.5 ${
                 isBrief
                   ? "border-[#141824]/15 bg-white"
-                  : "border-[#F4F0E8]/15 bg-[#161E31]"
+                  : "border-[#F4F0E8]/15 bg-[#151D30]"
               }`}
               role="group"
               aria-label={content.modeSwitch.ariaLabel}
@@ -265,7 +251,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
               className={`flex items-center rounded-xl border p-0.5 ${
                 isBrief
                   ? "border-[#141824]/15 bg-white"
-                  : "border-[#F4F0E8]/15 bg-[#161E31]"
+                  : "border-[#F4F0E8]/15 bg-[#151D30]"
               }`}
               role="group"
               aria-label="Language switcher"
@@ -291,22 +277,22 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
               ))}
             </div>
 
-            {/* Search / Ctrl+K Button Visible on Both Mobile and Desktop */}
+            {/* Search / Ctrl+K Trigger Visible on Phone & Desktop */}
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label={content.nav.cmdHint}
-              className={`ui-transition inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${
+              className={`ui-transition inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold active:scale-[0.97] ${
                 isBrief
                   ? "border-[#141824]/15 bg-white text-[#141824] hover:border-[#9A5200]"
-                  : "border-[#F4F0E8]/15 bg-[#161E31] text-[#F4F0E8] hover:border-[#FFB45B]/50"
+                  : "border-[#F4F0E8]/15 bg-[#151D30] text-[#F4F0E8] hover:border-[#FFB45B]/50"
               }`}
             >
               <Search className={`h-3.5 w-3.5 ${isBrief ? "text-[#9A5200]" : "text-[#FFB45B]"}`} />
               <span className="hidden md:inline">{content.nav.cmdHint}</span>
               <kbd
                 className={`hidden rounded px-1.5 py-0.5 font-mono text-[10px] lg:inline ${
-                  isBrief ? "bg-[#FAF6EE] text-[#4B5264]" : "bg-[#101625] text-[#B5B1A7]"
+                  isBrief ? "bg-[#FAF6EE] text-[#4B5264]" : "bg-[#0D1321] text-[#B5B1A7]"
                 }`}
               >
                 Ctrl+K
@@ -316,363 +302,219 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
         </div>
       </header>
 
-      {/* Main Content By Active View */}
+      {/* Main Content */}
       <main id="top">
         {isBrief ? (
           <RecruiterBriefView
             content={content}
             locale={locale}
-            onSwitchToPortfolio={(sectionId) => handleSelectView("portfolio", sectionId)}
+            onSwitchToPortfolio={(sectionId) => {
+              const resolved =
+                sectionId === "funnellens-demo" ? "hero-stage" : sectionId;
+              handleSelectView("portfolio", resolved);
+            }}
             onCopyBriefLink={copyBriefLink}
           />
         ) : (
-          <div className="mx-auto max-w-6xl space-y-12 px-4 py-6 sm:space-y-14 sm:px-6 sm:py-8">
-            {/* Dark Expressive Hero + Layer Depth */}
-            <section className="relative grid grid-cols-1 gap-6 rounded-3xl border border-[#F4F0E8]/10 bg-[#101625]/70 p-4 sm:grid-cols-12 sm:items-center sm:p-6 lg:gap-10 lg:p-8">
-              <div
-                aria-hidden="true"
-                className="bg-coord-grid pointer-events-none absolute inset-0 rounded-3xl opacity-55"
-              />
-              <div className="relative z-10 order-2 space-y-4 sm:order-1 sm:col-span-8 lg:col-span-9">
-                <div className="space-y-2.5">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
-                    {content.hero.eyebrow}
-                  </p>
-                  <h1 className="font-display text-3xl font-bold tracking-tight text-[#F4F0E8] sm:text-5xl lg:text-[54px] lg:leading-[1.05]">
-                    {content.hero.name}
-                  </h1>
-                  <p className="max-w-2xl text-base leading-relaxed text-[#E3DFD6] sm:text-lg">
-                    {content.hero.intro}
-                  </p>
-                </div>
+          <div>
+            {/* SCENE 1: Unboxed Full-Width Cover & 3-Layer "Interface Slice" Demo */}
+            <HeroInterfaceSlice
+              hero={content.hero}
+              demo={content.funnelDemo}
+              locale={locale}
+              onCopyEmail={copyEmail}
+              onSwitchToBrief={() => handleSelectView("brief")}
+            />
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href="#funnellens-demo"
-                    className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFB45B] px-5 py-2.5 text-sm font-bold text-[#101625] shadow-md hover:bg-[#ffc37a]"
-                  >
-                    <span>{content.hero.ctaPrimary}</span>
-                    <ArrowDown className="h-4 w-4" />
-                  </a>
+            {/* SCENE 2: High-Contrast Warm Light Technical Workbench — How Pin Maps to DOM */}
+            <DomPipelineWorkbench demo={content.funnelDemo} />
 
-                  <a
-                    href="https://t.me/yobxes"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#F4F0E8]/20 bg-[#161E31] px-4 py-2.5 text-sm font-semibold text-[#F4F0E8] hover:border-[#FFB45B]/50 hover:bg-[#1C263D]"
-                  >
-                    <Send className="h-4 w-4 text-[#FFB45B]" />
-                    <span>{content.hero.ctaTelegram}</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView("brief")}
-                    className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FFB45B]/35 bg-[#161E31]/80 px-4 py-2.5 text-sm font-semibold text-[#FFB45B] hover:bg-[#FFB45B]/10"
-                  >
-                    <Briefcase className="h-4 w-4" />
-                    <span>{content.hero.ctaBrief}</span>
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs text-[#B5B1A7]">
-                  <a
-                    href="https://github.com/Aspart7"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-mono hover:text-[#FFB45B]"
-                  >
-                    <Github className="h-3.5 w-3.5" />
-                    <span>{content.hero.ctaGithub}</span>
-                  </a>
-                  <span className="text-[#F4F0E8]/20">·</span>
-                  <button
-                    type="button"
-                    onClick={copyEmail}
-                    className="inline-flex items-center gap-1.5 font-mono hover:text-[#FFB45B]"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    <span>{content.hero.ctaCopyEmail}</span>
-                    <Copy className="h-3 w-3 opacity-70" />
-                  </button>
-                  <span className="hidden text-[#F4F0E8]/20 sm:inline">·</span>
-                  <span className="hidden items-center gap-1 sm:inline-flex">
-                    <MapPin className="h-3.5 w-3.5" />
-                    <span>{content.hero.location}</span>
-                  </span>
-                </div>
-              </div>
-
-              <div className="relative z-10 order-1 flex items-center gap-4 sm:order-2 sm:col-span-4 sm:justify-end lg:col-span-3">
-                <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-2xl border border-[#FFB45B]/35 bg-[#161E31] shadow-xl sm:w-36 md:w-40 lg:w-48">
-                  <Image
-                    src="/avatar.jpg"
-                    alt="Temirlan Rakhym portrait"
-                    width={410}
-                    height={512}
-                    className="h-full w-full object-cover object-top"
-                    priority
-                  />
-                </div>
-              </div>
-            </section>
-
-            {/* Primary Interactive Graphic + 3-Step DOM Breakdown */}
-            <FunnelLensFormDemo demo={content.funnelDemo} locale={locale} />
-
-            {/* Decentrathon 6.0 Baseline Visual Comparison */}
+            {/* SCENE 3: Giant Animated Metrics Showcase — Decentrathon 6.0 */}
             <DecentrathonChart data={content.decentrathon} />
 
-            {/* Web Security Headers Auditor — Real Report Toggle */}
-            <section
-              id="security-auditor"
-              className="rounded-3xl border border-[#F4F0E8]/14 bg-[#161E31] p-6 sm:p-8"
-            >
-              <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-                <div className="max-w-xl space-y-2.5">
-                  <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>{content.securityAuditor.eyebrow}</span>
-                  </p>
-                  <h2 className="font-display text-2xl font-bold text-[#F4F0E8]">
-                    {content.securityAuditor.title}
-                  </h2>
-                  <p className="text-sm leading-relaxed text-[#B5B1A7]">
-                    {content.securityAuditor.summary}
-                  </p>
-                  <a
-                    href="https://github.com/Aspart7/web-security-auditor"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 pt-1 font-mono text-xs font-semibold text-[#FFB45B] hover:underline"
-                  >
-                    <span>{content.securityAuditor.repoLabel}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
+            {/* SCENE 4: Interactive Working Security Audit Report Screen */}
+            <SecurityAuditorScreen data={content.securityAuditor} />
 
-                {/* Live /vulnerable vs /hardened CLI Output */}
-                <div className="w-full overflow-hidden rounded-2xl border border-[#F4F0E8]/15 bg-[#0B0F1A] font-mono text-[11px] lg:max-w-xl">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F4F0E8]/10 bg-[#101625] px-4 py-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-[#B5B1A7]">
-                      <Terminal className="h-3.5 w-3.5 text-[#FFB45B]" />
-                      <span>web_auditor.py</span>
-                    </span>
-
-                    <div className="inline-flex rounded-lg border border-[#F4F0E8]/15 bg-[#161E31] p-0.5" role="tablist">
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={securityTab === "vulnerable"}
-                        onClick={() => setSecurityTab("vulnerable")}
-                        className={`ui-transition rounded-md px-2.5 py-1 text-[10px] font-semibold ${
-                          securityTab === "vulnerable"
-                            ? "bg-rose-500/20 text-rose-300"
-                            : "text-[#B5B1A7] hover:text-[#F4F0E8]"
-                        }`}
-                      >
-                        {content.securityAuditor.tabVulnerable}
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={securityTab === "hardened"}
-                        onClick={() => setSecurityTab("hardened")}
-                        className={`ui-transition rounded-md px-2.5 py-1 text-[10px] font-semibold ${
-                          securityTab === "hardened"
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : "text-[#B5B1A7] hover:text-[#F4F0E8]"
-                        }`}
-                      >
-                        {content.securityAuditor.tabHardened}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 p-4 leading-relaxed text-[#E3DFD6]">
-                    <p
-                      className={
-                        securityTab === "vulnerable" ? "text-rose-400" : "text-emerald-400"
-                      }
-                    >
-                      {securityTab === "vulnerable"
-                        ? content.securityAuditor.vulnerableCaption
-                        : content.securityAuditor.hardenedCaption}
-                    </p>
-                    {(securityTab === "vulnerable"
-                      ? content.securityAuditor.vulnerableLines
-                      : content.securityAuditor.hardenedLines
-                    ).map((line, idx) => (
-                      <p key={idx} className={idx === 0 ? "text-[#F4F0E8]" : "text-[#B5B1A7]"}>
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Calm Chronology: Experience, Telegram Audit Archiver & Education */}
+            {/* SCENE 5: Calm Interactive Vertical Chronology + Certificates + Goals & Contacts */}
             <section
               id="timeline"
-              className="rounded-3xl border border-[#F4F0E8]/14 bg-[#161E31] p-6 sm:p-8"
+              className="mx-auto max-w-[1380px] space-y-12 px-4 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16"
             >
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
-                {content.timelineSection.eyebrow}
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[#F4F0E8]">
-                {content.timelineSection.title}
-              </h2>
-
-              <ol className="relative mt-6 space-y-5 border-l border-[#F4F0E8]/15 pl-6">
-                {content.timelineSection.items.map((entry) => (
-                  <li key={`${entry.period}-${entry.title}`} className="relative">
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#FFB45B] bg-[#101625]"
-                    />
-                    <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-[#101625] px-2 py-0.5 font-mono text-[11px] text-[#FFB45B]">
-                          {entry.kindLabel}
-                        </span>
-                        <h3 className="font-display text-base font-bold text-[#F4F0E8] sm:text-lg">
-                          {entry.title}
-                        </h3>
-                      </div>
-                      <span className="font-mono text-xs text-[#B5B1A7]">{entry.period}</span>
-                    </div>
-                    <p className="mt-0.5 text-xs font-medium text-[#D8D3C9]">{entry.org}</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#B5B1A7] sm:text-sm">
-                      {entry.summary}
-                    </p>
-                    {entry.repoUrl && entry.repoLabel && (
-                      <a
-                        href={entry.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#FFB45B] hover:underline"
-                      >
-                        <span>{entry.repoLabel}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ol>
-
-              {/* Verifiable Certificates */}
-              <div className="mt-7 border-t border-[#F4F0E8]/10 pt-6">
-                <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-[#F4F0E8]">
-                  <Award className="h-4 w-4 text-[#FFB45B]" />
-                  <span>{content.timelineSection.certsTitle}</span>
-                </h3>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {content.timelineSection.certs.map((cert) => (
-                    <a
-                      key={cert.url}
-                      href={cert.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ui-transition group flex min-h-[54px] items-center justify-between gap-3 rounded-xl border border-[#F4F0E8]/10 bg-[#101625] p-3.5 hover:border-[#FFB45B]/50"
-                    >
-                      <div>
-                        <p className="text-xs font-semibold text-[#F4F0E8] group-hover:text-[#FFB45B] sm:text-sm">
-                          {cert.title}
-                        </p>
-                        <p className="text-[11px] text-[#B5B1A7]">
-                          {cert.issuer} · {cert.date}
-                        </p>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-[#FFB45B]">
-                        {content.timelineSection.verifyLabel}
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* Goals, Living Detail, Languages & Contacts */}
-            <section
-              id="learning"
-              className="grid gap-6 rounded-3xl border border-[#F4F0E8]/14 bg-[#161E31] p-6 sm:p-8 lg:grid-cols-12"
-            >
-              <div className="space-y-4 lg:col-span-7">
-                <h2 className="font-display text-2xl font-bold text-[#F4F0E8]">
-                  {content.goalsAndAbout.goalsTitle}
-                </h2>
-                <p className="text-sm leading-relaxed text-[#E3DFD6]">
-                  {content.goalsAndAbout.whyTeam}
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
+                  {content.timelineSection.eyebrow}
                 </p>
-                <ul className="space-y-2">
-                  {content.goalsAndAbout.goals.map((g) => (
-                    <li
-                      key={g}
-                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[#B5B1A7] sm:text-sm"
-                    >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFB45B]" />
-                      <span>{g}</span>
-                    </li>
-                  ))}
-                </ul>
+                <h2 className="mt-1 font-display text-2xl font-bold text-[#F4F0E8] sm:text-3xl">
+                  {content.timelineSection.title}
+                </h2>
 
-                <div className="rounded-xl border border-[#F4F0E8]/10 bg-[#101625] p-4">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
-                    {content.goalsAndAbout.livingDetailLabel}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#E3DFD6] sm:text-sm">
-                    {content.goalsAndAbout.livingDetailText}
-                  </p>
+                <div className="mt-7 grid gap-8 lg:grid-cols-12">
+                  <ol className="relative space-y-4 border-l border-[#F4F0E8]/15 pl-6 lg:col-span-7">
+                    {content.timelineSection.items.map((entry, idx) => {
+                      const active = activeTimelineIdx === idx;
+                      return (
+                        <li
+                          key={`${entry.period}-${entry.title}`}
+                          onMouseEnter={() => setActiveTimelineIdx(idx)}
+                          onClick={() => setActiveTimelineIdx(idx)}
+                          className={`ui-transition relative cursor-pointer rounded-2xl border p-4 ${
+                            active
+                              ? "border-[#FFB45B]/45 bg-[#151D30] shadow-lg"
+                              : "border-[#F4F0E8]/10 bg-[#151D30]/55 hover:border-[#F4F0E8]/25"
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`ui-transition absolute -left-[30px] top-5 h-3 w-3 rounded-full border-2 ${
+                              active
+                                ? "scale-125 border-[#FFB45B] bg-[#FFB45B]"
+                                : "border-[#FFB45B]/60 bg-[#0D1321]"
+                            }`}
+                          />
+                          <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md bg-[#0D1321] px-2 py-0.5 font-mono text-[11px] text-[#FFB45B]">
+                                {entry.kindLabel}
+                              </span>
+                              <h3 className="font-display text-base font-bold text-[#F4F0E8]">
+                                {entry.title}
+                              </h3>
+                            </div>
+                            <span className="font-mono text-xs text-[#B5B1A7]">{entry.period}</span>
+                          </div>
+                          <p className="mt-0.5 text-xs font-medium text-[#D8D3C9]">{entry.org}</p>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#B5B1A7] sm:text-sm">
+                            {entry.summary}
+                          </p>
+                          {entry.repoUrl && entry.repoLabel && (
+                            <a
+                              href={entry.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#FFB45B] hover:underline"
+                            >
+                              <span>{entry.repoLabel}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+
+                  <div className="space-y-4 lg:col-span-5">
+                    <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[#F4F0E8]">
+                      <Award className="h-5 w-5 text-[#FFB45B]" />
+                      <span>{content.timelineSection.certsTitle}</span>
+                    </h3>
+                    <div className="grid gap-3">
+                      {content.timelineSection.certs.map((cert) => (
+                        <a
+                          key={cert.url}
+                          href={cert.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ui-transition group flex min-h-[58px] items-center justify-between gap-3 rounded-xl border border-[#F4F0E8]/12 bg-[#151D30] p-3.5 hover:-translate-y-0.5 hover:border-[#FFB45B]/55 active:scale-[0.99]"
+                        >
+                          <div>
+                            <p className="text-xs font-semibold text-[#F4F0E8] group-hover:text-[#FFB45B] sm:text-sm">
+                              {cert.title}
+                            </p>
+                            <p className="text-[11px] text-[#B5B1A7]">
+                              {cert.issuer} · {cert.date}
+                            </p>
+                          </div>
+                          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-[#FFB45B]">
+                            {content.timelineSection.verifyLabel}
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between space-y-5 rounded-2xl border border-[#F4F0E8]/10 bg-[#101625] p-5 lg:col-span-5">
-                <div>
-                  <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#B5B1A7]">
-                    {content.goalsAndAbout.languagesTitle}
-                  </h3>
-                  <ul className="mt-3 space-y-2">
-                    {content.goalsAndAbout.languages.map((lang) => (
+              {/* Goals, Languages & Direct Contact */}
+              <div
+                id="learning"
+                className="grid gap-6 rounded-3xl border border-[#F4F0E8]/12 bg-[#151D30] p-6 sm:p-8 lg:grid-cols-12"
+              >
+                <div className="space-y-4 lg:col-span-7">
+                  <h2 className="font-display text-2xl font-bold text-[#F4F0E8]">
+                    {content.goalsAndAbout.goalsTitle}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[#E3DFD6]">
+                    {content.goalsAndAbout.whyTeam}
+                  </p>
+                  <ul className="space-y-2">
+                    {content.goalsAndAbout.goals.map((g) => (
                       <li
-                        key={lang.name}
-                        className="flex items-center justify-between border-b border-[#F4F0E8]/10 pb-2 text-xs last:border-b-0 last:pb-0 sm:text-sm"
+                        key={g}
+                        className="flex items-start gap-2.5 text-xs leading-relaxed text-[#B5B1A7] sm:text-sm"
                       >
-                        <span className="font-semibold text-[#F4F0E8]">{lang.name}</span>
-                        <span className="font-mono text-xs text-[#B5B1A7]">{lang.level}</span>
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFB45B]" />
+                        <span>{g}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
 
-                <div className="space-y-3 border-t border-[#F4F0E8]/10 pt-4">
-                  <div>
-                    <p className="font-display text-base font-bold text-[#F4F0E8]">
-                      {content.goalsAndAbout.contactTitle}
+                  <div className="rounded-xl border border-[#F4F0E8]/10 bg-[#0D1321] p-4">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
+                      {content.goalsAndAbout.livingDetailLabel}
                     </p>
-                    <p className="text-xs text-[#B5B1A7]">
-                      {content.goalsAndAbout.contactSub}
+                    <p className="mt-1 text-xs leading-relaxed text-[#E3DFD6] sm:text-sm">
+                      {content.goalsAndAbout.livingDetailText}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <a
-                      href="https://t.me/yobxes"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFB45B] px-4 py-2 text-xs font-bold text-[#101625] hover:bg-[#ffc37a]"
-                    >
-                      <Send className="h-3.5 w-3.5" />
-                      <span>@yobxes</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={copyEmail}
-                      className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#F4F0E8]/15 bg-[#161E31] px-3.5 py-2 font-mono text-xs text-[#F4F0E8] hover:border-[#FFB45B]/50"
-                    >
-                      <Mail className="h-3.5 w-3.5 text-[#FFB45B]" />
-                      <span>Email</span>
-                    </button>
+                </div>
+
+                <div className="flex flex-col justify-between space-y-5 rounded-2xl border border-[#F4F0E8]/10 bg-[#0D1321] p-5 lg:col-span-5">
+                  <div>
+                    <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#B5B1A7]">
+                      {content.goalsAndAbout.languagesTitle}
+                    </h3>
+                    <ul className="mt-3 space-y-2">
+                      {content.goalsAndAbout.languages.map((lang) => (
+                        <li
+                          key={lang.name}
+                          className="flex items-center justify-between border-b border-[#F4F0E8]/10 pb-2 text-xs last:border-b-0 last:pb-0 sm:text-sm"
+                        >
+                          <span className="font-semibold text-[#F4F0E8]">{lang.name}</span>
+                          <span className="font-mono text-xs text-[#B5B1A7]">{lang.level}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="space-y-3 border-t border-[#F4F0E8]/10 pt-4">
+                    <div>
+                      <p className="font-display text-base font-bold text-[#F4F0E8]">
+                        {content.goalsAndAbout.contactTitle}
+                      </p>
+                      <p className="text-xs text-[#B5B1A7]">
+                        {content.goalsAndAbout.contactSub}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href="https://t.me/yobxes"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFB45B] px-4 py-2 text-xs font-bold text-[#101625] hover:-translate-y-0.5 hover:bg-[#ffc37a] active:scale-[0.98]"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        <span>@yobxes</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={copyEmail}
+                        className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#F4F0E8]/15 bg-[#151D30] px-3.5 py-2 font-mono text-xs text-[#F4F0E8] hover:-translate-y-0.5 hover:border-[#FFB45B]/50 active:scale-[0.98]"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-[#FFB45B]" />
+                        <span>Email</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -709,7 +551,7 @@ export function PortfolioClient({ initialLocale, initialView }: PortfolioClientP
           className={`print-hide fixed bottom-5 right-5 z-50 rounded-xl border px-4 py-2.5 text-xs font-semibold shadow-2xl ${
             isBrief
               ? "border-[#141824]/15 bg-[#141824] text-[#FAF6EE]"
-              : "border-[#FFB45B]/40 bg-[#161E31] text-[#F4F0E8]"
+              : "border-[#FFB45B]/40 bg-[#151D30] text-[#F4F0E8]"
           }`}
         >
           {toast}

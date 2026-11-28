@@ -105,7 +105,17 @@ export function CommandPalette({
         label: palette.items.jumpFunnellens,
         kind: "section",
         run: () => {
-          onSelectView("portfolio", "funnellens-demo");
+          onSelectView("portfolio", "hero-stage");
+          onClose();
+        },
+      },
+      {
+        id: "proj-dom-pipeline",
+        group: palette.groups.projects,
+        label: palette.items.jumpDomPipeline,
+        kind: "section",
+        run: () => {
+          onSelectView("portfolio", "dom-mapping");
           onClose();
         },
       },
@@ -306,7 +316,7 @@ export function CommandPalette({
         className={`w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl ${
           isBrief
             ? "border-[#141824]/15 bg-white text-[#141824]"
-            : "border-[#F4F0E8]/15 bg-[#161E31] text-[#F4F0E8]"
+            : "border-[#F4F0E8]/15 bg-[#151D30] text-[#F4F0E8]"
         }`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
@@ -347,7 +357,7 @@ export function CommandPalette({
             className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${
               isBrief
                 ? "text-[#4B5264] hover:bg-[#FAF6EE] hover:text-[#141824]"
-                : "text-[#B5B1A7] hover:bg-[#1C263D] hover:text-[#F4F0E8]"
+                : "text-[#B5B1A7] hover:bg-[#1C2740] hover:text-[#F4F0E8]"
             }`}
             aria-label="Close command palette"
           >
@@ -373,7 +383,7 @@ export function CommandPalette({
                   type="button"
                   onMouseEnter={() => setHighlightedIdx(idx)}
                   onClick={item.run}
-                  className={`ui-transition flex min-h-[42px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm ${
+                  className={`ui-transition flex min-h-[42px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm active:scale-[0.99] ${
                     isBrief
                       ? active
                         ? "bg-[#FFF6E8] text-[#9A5200]"
@@ -418,7 +428,7 @@ export function CommandPalette({
           className={`flex items-center justify-between border-t px-4 py-2 text-[11px] ${
             isBrief
               ? "border-[#141824]/10 bg-[#FAF6EE] text-[#4B5264]"
-              : "border-[#F4F0E8]/10 bg-[#101625] text-[#B5B1A7]"
+              : "border-[#F4F0E8]/10 bg-[#0D1321] text-[#B5B1A7]"
           }`}
         >
           <span>Temirlan Rakhym</span>

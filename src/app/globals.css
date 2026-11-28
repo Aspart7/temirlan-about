@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --bg-ink: #101625;
-  --surface-dark: #161e31;
-  --surface-elevated: #1c263d;
+  --bg-ink: #0d1321;
+  --surface-dark: #151d30;
+  --surface-elevated: #1c2740;
   --ink-ivory: #f4f0e8;
   --ink-muted: #b5b1a7;
   --accent-amber: #ffb45b;
@@ -43,18 +43,26 @@ body[data-view="brief"] :focus-visible {
   outline-offset: 2px;
 }
 
-/* Expressive coordinate background grid & subtle spatial depth for Portfolio mode */
+/* Blueprint coordinate hairline grid for expressive Portfolio surfaces */
 .bg-coord-grid {
   background-image:
-    linear-gradient(to right, rgba(244, 240, 232, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 240, 232, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(244, 240, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 240, 232, 0.045) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
+.bg-coord-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(16, 22, 37, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 22, 37, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Cool sapphire glow + warm amber accent depth layer */
 .bg-editorial-depth {
   background-image:
-    radial-gradient(640px 360px at 84% 6%, rgba(255, 180, 91, 0.11), transparent 70%),
-    radial-gradient(540px 420px at 14% 26%, rgba(45, 92, 160, 0.12), transparent 72%);
+    radial-gradient(760px 440px at 78% 12%, rgba(56, 189, 248, 0.12), transparent 68%),
+    radial-gradient(560px 380px at 66% 32%, rgba(255, 180, 91, 0.11), transparent 72%);
 }
 
 @keyframes amberPulse {
@@ -62,7 +70,7 @@ body[data-view="brief"] :focus-visible {
     box-shadow: 0 0 0 0 rgba(255, 180, 91, 0.55);
   }
   70% {
-    box-shadow: 0 0 0 11px rgba(255, 180, 91, 0);
+    box-shadow: 0 0 0 12px rgba(255, 180, 91, 0);
   }
   100% {
     box-shadow: 0 0 0 0 rgba(255, 180, 91, 0);
@@ -70,13 +78,78 @@ body[data-view="brief"] :focus-visible {
 }
 
 .amber-pin-pulse {
-  animation: amberPulse 2.1s infinite;
+  animation: amberPulse 2.2s infinite;
+}
+
+/* GPU-composited entrance & ambient drift for 3-layer Interface Slice */
+@keyframes sliceLayerSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lineDraw {
+  from {
+    stroke-dashoffset: 160;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes ambientDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) scale(1.04);
+  }
+}
+
+.slice-layer-1 {
+  animation: sliceLayerSettle 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slice-layer-2 {
+  animation: sliceLayerSettle 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.slice-layer-3 {
+  animation: sliceLayerSettle 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.slice-line-draw {
+  stroke-dasharray: 160;
+  animation: lineDraw 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.ambient-drift {
+  animation: ambientDrift 9s ease-in-out infinite;
+}
+
+/* Pause background & ambient animations when section is scrolled offscreen */
+[data-offscreen="true"] .ambient-drift,
+[data-offscreen="true"] .amber-pin-pulse {
+  animation-play-state: paused !important;
 }
 
 .ui-transition {
-  transition-property: color, background-color, border-color, transform, opacity, width, box-shadow;
-  transition-duration: 180ms;
+  transition-property: color, background-color, border-color, transform, opacity, box-shadow;
+  transition-duration: 220ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bar-scale {
+  transform-origin: left center;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
 }
 
 .print-only {
@@ -92,7 +165,16 @@ body[data-view="brief"] :focus-visible {
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
+  }
+  .slice-layer-1,
+  .slice-layer-2,
+  .slice-layer-3,
+  .slice-line-draw {
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }
 
