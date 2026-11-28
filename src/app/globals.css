@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --bg-paper: #f6f5f1;
-  --surface: #ffffff;
-  --ink: #111214;
-  --muted: #575b64;
-  --border: #e3e1da;
-  --accent: #2f45ff;
+  --bg-ink: #101625;
+  --surface-dark: #161e31;
+  --surface-elevated: #1c263d;
+  --ink-ivory: #f4f0e8;
+  --ink-muted: #b5b1a7;
+  --accent-amber: #ffb45b;
 }
 
 html {
@@ -16,31 +16,30 @@ html {
 }
 
 body {
-  background-color: var(--bg-paper);
-  color: var(--ink);
+  background-color: var(--bg-ink);
+  color: var(--ink-ivory);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Smooth focus visibility for keyboard navigation */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-amber);
   outline-offset: 2px;
 }
 
-@keyframes pulseRing {
+@keyframes amberPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(47, 69, 255, 0.35);
+    box-shadow: 0 0 0 0 rgba(255, 180, 91, 0.55);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(47, 69, 255, 0);
+    box-shadow: 0 0 0 11px rgba(255, 180, 91, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(47, 69, 255, 0);
+    box-shadow: 0 0 0 0 rgba(255, 180, 91, 0);
   }
 }
 
-.pin-active-ring {
-  animation: pulseRing 2.2s infinite;
+.amber-pin-pulse {
+  animation: amberPulse 2.1s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

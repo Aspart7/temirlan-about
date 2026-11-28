@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Copy, ExternalLink, Globe, Search, X } from "lucide-react";
 import {
-  LIVE_FUNNELLENS_URL,
+  buildDeepLinkReportUrl,
   LOCALES,
   type Locale,
   type LocaleContent,
@@ -53,39 +53,37 @@ export function CommandPalette({
       {
         id: "sec-funnellens",
         group: content.palette.sectionsGroup,
-        label: `${content.palette.jumpPrefix} FunnelLens`,
+        label: content.nav.funnellens,
         kind: "section",
-        run: () => jump("funnellens-case"),
+        run: () => jump("funnellens-demo"),
+      },
+      {
+        id: "sec-decentrathon",
+        group: content.palette.sectionsGroup,
+        label: content.nav.decentrathon,
+        kind: "section",
+        run: () => jump("decentrathon"),
       },
       {
         id: "sec-projects",
         group: content.palette.sectionsGroup,
-        label: `${content.palette.jumpPrefix} ${content.nav.projects}`,
+        label: content.nav.projects,
         kind: "section",
         run: () => jump("projects"),
       },
       {
         id: "sec-education",
         group: content.palette.sectionsGroup,
-        label: `${content.palette.jumpPrefix} ${content.nav.education}`,
+        label: content.nav.education,
         kind: "section",
         run: () => jump("education"),
-      },
-      {
-        id: "sec-learning",
-        group: content.palette.sectionsGroup,
-        label: `${content.palette.jumpPrefix} ${content.nav.learning}`,
-        kind: "section",
-        run: () => jump("learning"),
       },
     ];
 
     const localeItems: CommandAction[] = LOCALES.map((item) => ({
       id: `lang-${item.code}`,
       group: content.palette.languagesGroup,
-      label: `${content.palette.switchPrefix} ${item.native} (${item.label})${
-        item.code === locale ? " ✓" : ""
-      }`,
+      label: `${item.native} (${item.label})${item.code === locale ? " ✓" : ""}`,
       kind: "locale",
       run: () => {
         onSelectLocale(item.code);
@@ -117,10 +115,10 @@ export function CommandPalette({
       {
         id: "act-fl",
         group: content.palette.actionsGroup,
-        label: content.palette.openFunnelLens,
+        label: content.palette.openFullReport,
         kind: "action",
         run: () => {
-          window.open(LIVE_FUNNELLENS_URL, "_blank", "noopener,noreferrer");
+          window.open(buildDeepLinkReportUrl(locale), "_blank", "noopener,noreferrer");
           onClose();
         },
       },
@@ -153,30 +151,30 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#111214]/45 px-4 pt-20 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#060912]/70 px-4 pt-20 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e3e1da] bg-white shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#F4F0E8]/15 bg-[#161E31] text-[#F4F0E8] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[#eceae4] px-4 py-3">
-          <Search className="h-4 w-4 text-[#575b64]" />
+        <div className="flex items-center gap-3 border-b border-[#F4F0E8]/10 px-4 py-3">
+          <Search className="h-4 w-4 text-[#B5B1A7]" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={content.palette.placeholder}
-            className="w-full bg-transparent text-sm text-[#111214] placeholder:text-[#7c818c] focus:outline-none"
+            className="w-full bg-transparent text-sm text-[#F4F0E8] placeholder:text-[#8E8B82] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#575b64] hover:bg-[#f6f5f1] hover:text-[#111214]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B5B1A7] hover:bg-[#1C263D] hover:text-[#F4F0E8]"
             aria-label="Close command palette"
           >
             <X className="h-4 w-4" />
@@ -185,7 +183,7 @@ export function CommandPalette({
 
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-[#575b64]">
+            <p className="px-3 py-6 text-center text-sm text-[#B5B1A7]">
               {content.palette.empty}
             </p>
           ) : (
@@ -194,21 +192,21 @@ export function CommandPalette({
                 key={item.id}
                 type="button"
                 onClick={item.run}
-                className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm text-[#111214] transition hover:bg-[#f0f2ff] hover:text-[#2f45ff]"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm text-[#F4F0E8] transition hover:bg-[#FFB45B]/15 hover:text-[#FFB45B]"
               >
                 <span className="flex items-center gap-2.5">
                   {item.kind === "locale" ? (
-                    <Globe className="h-4 w-4 text-[#2f45ff]" />
+                    <Globe className="h-4 w-4 text-[#FFB45B]" />
                   ) : item.id === "act-gh" || item.id === "act-fl" ? (
-                    <ExternalLink className="h-4 w-4 text-[#575b64]" />
+                    <ExternalLink className="h-4 w-4 text-[#B5B1A7]" />
                   ) : item.kind === "action" ? (
-                    <Copy className="h-4 w-4 text-[#575b64]" />
+                    <Copy className="h-4 w-4 text-[#B5B1A7]" />
                   ) : (
-                    <ArrowRight className="h-4 w-4 text-[#575b64]" />
+                    <ArrowRight className="h-4 w-4 text-[#B5B1A7]" />
                   )}
                   <span>{item.label}</span>
                 </span>
-                <span className="font-mono text-[11px] font-medium text-[#7c818c]">
+                <span className="font-mono text-[11px] font-medium text-[#8E8B82]">
                   {item.group}
                 </span>
               </button>
@@ -216,7 +214,7 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#eceae4] bg-[#f8f7f4] px-4 py-2 text-[11px] text-[#575b64]">
+        <div className="flex items-center justify-between border-t border-[#F4F0E8]/10 bg-[#101625] px-4 py-2 text-[11px] text-[#B5B1A7]">
           <span>Temirlan Rakhym</span>
           <span className="font-mono">{content.palette.closeHint}</span>
         </div>
