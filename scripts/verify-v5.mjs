@@ -199,15 +199,35 @@ try {
   }
   await desk.close();
 
-  // Reduced-motion check
-  const redCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  // Reduced-motion check: no canvas AND bars/gauges/values already in final visible state
+  const redCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   const rp = await redCtx.newPage();
   await rp.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
   assert((await rp.locator("[data-testid='hero-self-audit-canvas']").count()) === 0, "Canvas mounted under prefers-reduced-motion");
-  console.log("CHECK_REDUCED_MOTION_NO_CANVAS: true");
+  const redState = await rp.evaluate(() => {
+    const speedBar = document.querySelector("[data-testid='decentrathon-speed-bar']");
+    const vramBar = document.querySelector("[data-testid='decentrathon-vram-bar']");
+    const secCard = document.querySelector("#security-auditor .rounded-2xl");
+    return {
+      speedText: document.querySelector("[data-testid='decentrathon-speed-value']")?.textContent?.trim(),
+      vramText: document.querySelector("[data-testid='decentrathon-vram-value']")?.textContent?.trim(),
+      speedBarW: speedBar ? speedBar.getBoundingClientRect().width : 0,
+      vramBarW: vramBar ? vramBar.getBoundingClientRect().width : 0,
+      secOpacity: secCard ? window.getComputedStyle(secCard).opacity : "0",
+    };
+  });
+  assert(
+    redState.speedText === "1,72×" &&
+      redState.vramText === "13,7×" &&
+      redState.speedBarW > 10 &&
+      redState.vramBarW > 5 &&
+      redState.secOpacity === "1",
+    `Reduced motion state not immediately visible/final: ${JSON.stringify(redState)}`
+  );
+  console.log("CHECK_REDUCED_MOTION_FINAL_VISIBLE_STATE: true", JSON.stringify(redState));
   await redCtx.close();
 
-  // Mobile 390x844 Portfolio + Brief checks + zero overflow + zoomed form above/near fold
+  // Mobile 360 / 390 / 430 Portfolio full-scroll scenes + touch interaction + scroll-back check
   const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const m = await mob.newPage();
   m.on("pageerror", (e) => errors.push(`mob pageerror: ${e.message}`));
@@ -220,6 +240,67 @@ try {
   assert(mobPinVisible, "Mobile Pre-Release Auditor zoomed pin not visible");
   await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).tap();
   assert(await m.locator("#mobile-explained-card").isVisible(), "Mobile proof card did not open adjacent");
+  await m.locator("#mobile-explained-card").getByRole("button", { name: /Проверить исправленную версию/i }).tap();
+  await m.waitForTimeout(300);
+  assert((await m.locator("#mobile-explained-card").innerText()).includes("Сохранена 1 заявка"), "Mobile toggle did not reach Сохранена 1 заявка");
+
+  // FunnelLens on mobile: switch tabs + width preset + frame visible with opacity=1
+  const mobDom = m.locator("#dom-mapping");
+  await mobDom.scrollIntoViewIfNeeded();
+  await m.waitForTimeout(200);
+  await mobDom.getByRole("tab", { name: /Координаты/i }).tap();
+  await mobDom.getByRole("button", { name: "390px" }).tap();
+  await m.waitForTimeout(250);
+  const mobFrameBox = await mobDom.getByTestId("resizable-ledgerlane-frame").boundingBox();
+  assert(mobFrameBox && mobFrameBox.height > 120, "FunnelLens frame collapsed/invisible on mobile");
+  await mobDom.getByRole("button", { name: "1280px" }).tap();
+
+  // Decentrathon on mobile: both bars visible + tab toggle updates headline
+  const mobDec = m.locator("#decentrathon");
+  await mobDec.scrollIntoViewIfNeeded();
+  await m.waitForTimeout(250);
+  const barWidths = await mobDec.evaluate(() => ({
+    speedW: document.querySelector("[data-testid='decentrathon-speed-bar']")?.getBoundingClientRect().width || 0,
+    vramW: document.querySelector("[data-testid='decentrathon-vram-bar']")?.getBoundingClientRect().width || 0,
+  }));
+  assert(barWidths.speedW > 20 && barWidths.vramW > 5, `Decentrathon bars hidden on mobile: ${JSON.stringify(barWidths)}`);
+  await mobDec.getByRole("tab", { name: /Видеопамять/i }).tap();
+  assert((await mobDec.getByTestId("decentrathon-kpi-headline").innerText()).includes("13,7×"), "Decentrathon mobile tab failed");
+
+  // Security Auditor on mobile: visible terminal + /hardened tap updates gauge to 96
+  const mobSec = m.locator("#security-auditor");
+  await mobSec.scrollIntoViewIfNeeded();
+  await m.waitForTimeout(250);
+  await mobSec.getByRole("tab", { name: /\/hardened/i }).tap();
+  await m.waitForTimeout(900);
+  assert((await mobSec.getByTestId("auditor-gauge-score").innerText()) === "96", "Mobile Security gauge failed to reach 96");
+
+  // Timeline (6 certs incl. 2 Claude certs) & GitHub Activity (opacity=1) & Contacts on mobile + scroll back up
+  const mobTimeline = m.locator("#timeline");
+  await mobTimeline.scrollIntoViewIfNeeded();
+  assert((await mobTimeline.locator("a[href*='academy.claude.com']").count()) === 1, "Missing Claude API cert in Portfolio");
+  assert((await mobTimeline.locator("a[href*='ZF2VOVSV3M1S']").count()) === 1, "Missing Vanderbilt Claude Code cert in Portfolio");
+
+  const mobActivity = m.locator("#engineering-activity");
+  await mobActivity.scrollIntoViewIfNeeded();
+  const actCheck = await mobActivity.evaluate(() => {
+    const items = Array.from(document.querySelectorAll("#engineering-activity ul li"));
+    return {
+      count: items.length,
+      allVisible: items.every((li) => window.getComputedStyle(li).opacity === "1"),
+    };
+  });
+  assert(actCheck.count >= 4 && actCheck.allVisible, `Mobile GitHub activity visibility failed: ${JSON.stringify(actCheck)}`);
+  await m.locator("#hero-stage").scrollIntoViewIfNeeded();
+  console.log("CHECK_MOBILE_PORTFOLIO_ALL_SCENES: passed");
+
+  // Verify 360px and 430px Portfolio zero horizontal overflow
+  for (const w of [360, 430]) {
+    await m.setViewportSize({ width: w, height: 844 });
+    await m.waitForTimeout(100);
+    assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), `Mobile Portfolio overflow at ${w}px`);
+  }
+  await m.setViewportSize({ width: 390, height: 844 });
 
   await m.locator("header [aria-label='Переключить режим просмотра']").getByRole("button", { name: "HR" }).tap();
   await m.waitForTimeout(250);
@@ -280,7 +361,7 @@ try {
         `HR element clipping at ${width}px (${loc}): ${JSON.stringify(boundsReport.violations.slice(0, 3))}`
       );
       assert(
-        boundsReport.certCount === 4 && boundsReport.certViolations.length === 0,
+        boundsReport.certCount === 6 && boundsReport.certViolations.length === 0,
         `HR cert clipping at ${width}px (${loc}): ${JSON.stringify(boundsReport.certViolations)}`
       );
     }

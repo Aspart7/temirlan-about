@@ -9,7 +9,7 @@ import {
   type LocaleContent,
   type PinStepItem,
 } from "@/data/profile";
-import { useInViewOnce, useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
+import { useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
 
 interface DomPipelineWorkbenchProps {
   demo: LocaleContent["funnelDemo"];
@@ -22,7 +22,6 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const pinRef = useRef<HTMLDivElement | null>(null);
 
-  const entered = useInViewOnce(sectionRef);
   const isVisible = useIsVisible(sectionRef);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -109,7 +108,7 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
           </div>
 
           <div
-            className="inline-flex shrink-0 self-start rounded-xl border border-[#101625]/15 bg-white p-1 shadow-sm"
+            className="inline-flex max-w-full flex-wrap self-start rounded-xl border border-[#101625]/15 bg-white p-1 shadow-sm"
             role="tablist"
             aria-label={demo.pinStepsHeading}
           >
@@ -137,19 +136,19 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
         </div>
 
         {/* Interactive Packet-Flow Pipeline Bar: capture.ts -> rubric.ts -> PinCanvas.tsx */}
-        <div className="mt-6 rounded-2xl border border-[#101625]/12 bg-white p-4 shadow-sm">
-          <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-5">
+        <div className="mt-6 rounded-2xl border border-[#101625]/12 bg-white p-3 shadow-sm sm:p-4">
+          <div className="grid grid-cols-3 items-center gap-2 md:grid-cols-5 md:gap-3">
             <button
               type="button"
               onClick={() => setPinStep("element")}
-              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
+              className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] sm:p-2.5 sm:text-xs ${
                 activeStepIdx === 0
                   ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
                   : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
               }`}
             >
               <span className="block text-[10px] opacity-75">01</span>
-              <span className="font-bold">capture.ts</span>
+              <span className="block truncate font-bold">capture.ts</span>
             </button>
 
             <div className="hidden items-center justify-center md:flex">
@@ -166,14 +165,14 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
             <button
               type="button"
               onClick={() => setPinStep("coords")}
-              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
+              className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] sm:p-2.5 sm:text-xs ${
                 activeStepIdx === 1
                   ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
                   : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
               }`}
             >
               <span className="block text-[10px] opacity-75">02</span>
-              <span className="font-bold">rubric.ts</span>
+              <span className="block truncate font-bold">rubric.ts</span>
             </button>
 
             <div className="hidden items-center justify-center md:flex">
@@ -195,20 +194,20 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
             <button
               type="button"
               onClick={() => setPinStep("pin")}
-              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
+              className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] sm:p-2.5 sm:text-xs ${
                 activeStepIdx === 2
                   ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
                   : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
               }`}
             >
               <span className="block text-[10px] opacity-75">03</span>
-              <span className="font-bold">PinCanvas.tsx</span>
+              <span className="block truncate font-bold">PinCanvas.tsx</span>
             </button>
           </div>
         </div>
 
         {/* Visual Workbench + "Break the Pin" Interactive Width Challenge */}
-        <div className="mt-7 grid items-start gap-8 lg:grid-cols-12">
+        <div className="mt-7 grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="space-y-4 lg:col-span-5">
             <div className="inline-flex items-center rounded-lg border border-[#101625]/15 bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#9A5200]">
               {activeStepData.codeRef}
@@ -274,18 +273,14 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
             </div>
           </div>
 
-          {/* Resizable Frame Testing Real Percentage Coordinate Stability */}
-          <div
-            className={`flex flex-col items-center lg:col-span-7 ${
-              entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-            } transition-all duration-500`}
-          >
+          {/* Resizable Frame Testing Real Percentage Coordinate Stability (Always Visible) */}
+          <div className="flex min-w-0 flex-col items-center lg:col-span-7">
             <div
               ref={frameBoxRef}
               data-testid="resizable-ledgerlane-frame"
               data-pin-drift={pinDriftPx}
-              style={{ width: `${widthPct}%`, minWidth: "265px", maxWidth: "100%" }}
-              className="relative aspect-[16/10] overflow-hidden rounded-2xl border-2 border-[#101625]/25 bg-white shadow-xl transition-[width] duration-200 ease-out"
+              style={{ width: `${widthPct}%`, minWidth: "240px", maxWidth: "100%" }}
+              className="touch-pan-y relative aspect-[16/10] overflow-hidden rounded-2xl border-2 border-[#101625]/25 bg-white shadow-xl transition-[width] duration-200 ease-out"
             >
               <Image
                 src="/demos/ledgerlane.svg"

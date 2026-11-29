@@ -418,12 +418,17 @@ export function HeroInterfaceSlice({
 
                     {/* Large readable zoomed Kaspian Flow confirmation banner on 390px */}
                     <div className="relative space-y-2.5 p-3.5">
-                      <p className="font-display text-sm font-extrabold leading-snug text-slate-900">
-                        {preRelease.mobileFormTitle}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-display text-sm font-extrabold leading-snug text-slate-900">
+                          {preRelease.mobileFormTitle}
+                        </p>
+                        {!reducedMotion && (
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-[#FFB45B] shadow-[0_0_8px_#FFB45B]" />
+                        )}
+                      </div>
 
                       <div className="relative overflow-hidden rounded-xl">
-                        <div className="space-y-2.5 rounded-xl border-2 border-dashed border-amber-500 bg-white p-3">
+                        <div className="space-y-2.5 rounded-xl border-2 border-dashed border-amber-500 bg-white p-3 transition-colors">
                           <button
                             type="button"
                             onClick={activateMob}

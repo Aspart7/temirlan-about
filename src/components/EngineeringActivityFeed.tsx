@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Clock, GitCommitHorizontal, Send } from "lucide-react";
 import type { Locale, LocaleContent } from "@/data/profile";
 import type { EngineeringActivityResult } from "@/lib/github-activity";
-import { useInViewOnce, useIsVisible } from "@/hooks/useMotionGuards";
+import { useIsVisible } from "@/hooks/useMotionGuards";
 
 interface EngineeringActivityFeedProps {
   data: LocaleContent["activity"];
@@ -34,7 +34,6 @@ export function EngineeringActivityFeed({
   locale,
 }: EngineeringActivityFeedProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const entered = useInViewOnce(sectionRef);
   const isVisible = useIsVisible(sectionRef);
   const [astanaTime, setAstanaTime] = useState<string>("—:—:—");
 
@@ -96,7 +95,7 @@ export function EngineeringActivityFeed({
             <p className="text-xs text-[#B5B1A7] sm:text-sm">{data.subtitle}</p>
 
             <ul className="divide-y divide-[#F4F0E8]/10 overflow-hidden rounded-2xl border border-[#F4F0E8]/12 bg-[#0B101C]">
-              {activity.items.map((item, idx) => {
+              {activity.items.map((item) => {
                 const badgeClass =
                   item.type === "feat"
                     ? "bg-emerald-500/15 text-emerald-300"
@@ -107,14 +106,9 @@ export function EngineeringActivityFeed({
                 return (
                   <li
                     key={`${item.repo}-${item.id}`}
-                    style={{
-                      transitionDelay: `${Math.min(idx * 55, 280)}ms`,
-                    }}
-                    className={`ui-transition flex flex-col justify-between gap-2 px-4 py-3 sm:flex-row sm:items-center ${
-                      entered ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
-                    }`}
+                    className="ui-transition flex flex-col justify-between gap-2 px-4 py-3 sm:flex-row sm:items-center"
                   >
-                    <div className="flex min-w-0 items-start gap-2.5 sm:items-center">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 sm:flex-nowrap">
                       <span
                         className={`shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${badgeClass}`}
                       >
@@ -123,7 +117,9 @@ export function EngineeringActivityFeed({
                       <span className="shrink-0 font-mono text-[11px] font-semibold text-[#FFB45B]">
                         {item.repo}
                       </span>
-                      <span className="truncate text-xs text-[#E3DFD6]">{item.title}</span>
+                      <span className="line-clamp-2 min-w-0 text-xs text-[#E3DFD6] sm:line-clamp-none sm:truncate">
+                        {item.title}
+                      </span>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-3 self-end font-mono text-[11px] sm:self-center">

@@ -383,6 +383,18 @@ export interface LocaleContent {
 
 const SHARED_CERTS: CertificateItem[] = [
   {
+    title: "Building with the Claude API",
+    issuer: "Claude Academy",
+    date: "Nov 29, 2026",
+    url: "https://academy.claude.com/verify/2f8a615116ee39c63bb5ec7b3238f6ad",
+  },
+  {
+    title: "Claude Code: Software Engineering with Generative AI Agents",
+    issuer: "Vanderbilt University (Coursera)",
+    date: "Nov 29, 2026",
+    url: "https://coursera.org/verify/ZF2VOVSV3M1S",
+  },
+  {
     title: "Network Security",
     issuer: "Cisco Networking Academy",
     date: "Nov 2026",
@@ -900,7 +912,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Team Toak: 1,72× быстрее · 13,7× меньше VRAM (мой вклад: замеры QLoRA)",
         "0→96 HTTP Audit (A+, 4 unittest)",
         "4 реализованные локали (RU/EN/KK/ZH)",
-        "4 проверяемых сертификата",
+        "6 проверяемых сертификатов",
       ],
       fitMatrixTitle: "Соответствие требованиям (факт → доказательство)",
       fitMatrixRows: [
@@ -1398,7 +1410,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Team Toak: 1.72× speedup · 13.7× VRAM (my contribution: QLoRA runs)",
         "0→96 HTTP Audit (A+, 4 unittest)",
         "4 shipped locales (RU/EN/KK/ZH)",
-        "4 verifiable certificates",
+        "6 verifiable certificates",
       ],
       fitMatrixTitle: "Role Fit Matrix (Requirement → Verified Proof)",
       fitMatrixRows: [
@@ -1896,7 +1908,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Team Toak: 1,72× жылдам · 13,7× аз VRAM (үлесім: QLoRA өлшемдері)",
         "0→96 HTTP Audit (A+, 4 unittest)",
         "4 іске асқан локаль (RU/EN/KK/ZH)",
-        "4 сертификат",
+        "6 сертификат",
       ],
       fitMatrixTitle: "Вакансияға сәйкестік матрицасы (талап → дәлел)",
       fitMatrixRows: [
@@ -2384,7 +2396,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Team Toak：提速 1.72× · 显存降 13.7×（个人贡献：QLoRA 评测与剖析）",
         "0→96 HTTP 安全审计 (A+, 4 unittest)",
         "4 套已上线语言 (RU/EN/KK/ZH)",
-        "4 份可核验证书",
+        "6 份可核验证书",
       ],
       fitMatrixTitle: "岗位匹配矩阵（要求 → 真实证明）",
       fitMatrixRows: [

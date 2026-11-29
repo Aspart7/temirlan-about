@@ -537,13 +537,6 @@ export function PortfolioClient({
                             key={`${entry.period}-${entry.title}`}
                             onMouseEnter={() => setActiveTimelineIdx(idx)}
                             onClick={() => setActiveTimelineIdx(idx)}
-                            style={{
-                              clipPath:
-                                timelineEntered || reduced
-                                  ? "inset(0 0 0% 0 round 16px)"
-                                  : "inset(0 0 18% 0 round 16px)",
-                              transitionDelay: `${Math.min(idx * 45, 200)}ms`,
-                            }}
                             className={`ui-transition relative cursor-pointer rounded-2xl border p-4 ${
                               active
                                 ? "border-[#FFB45B]/50 bg-[#151D30] shadow-lg"
@@ -612,10 +605,10 @@ export function PortfolioClient({
                           onPointerLeave={(e) => {
                             e.currentTarget.style.transform = "";
                           }}
-                          className="ui-transition group flex min-h-[58px] items-center justify-between gap-3 rounded-xl border border-[#F4F0E8]/12 bg-[#151D30] p-3.5 hover:border-[#FFB45B]/55 active:scale-[0.99]"
+                          className="ui-transition group flex min-h-[58px] flex-col items-start justify-between gap-2 rounded-xl border border-[#F4F0E8]/12 bg-[#151D30] p-3.5 hover:border-[#FFB45B]/55 active:scale-[0.99] sm:flex-row sm:items-center sm:gap-3"
                         >
-                          <div>
-                            <p className="text-xs font-semibold text-[#F4F0E8] group-hover:text-[#FFB45B] sm:text-sm">
+                          <div className="min-w-0 break-words">
+                            <p className="break-words text-xs font-semibold text-[#F4F0E8] group-hover:text-[#FFB45B] sm:text-sm">
                               {cert.title}
                             </p>
                             <p className="text-[11px] text-[#B5B1A7]">
