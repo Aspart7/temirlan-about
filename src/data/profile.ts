@@ -105,6 +105,9 @@ export interface BriefSkillGroup {
 
 export interface LocaleContent {
   nav: {
+    projects: string;
+    experience: string;
+    contacts: string;
     funnellens: string;
     activity: string;
     domPipeline: string;
@@ -130,6 +133,7 @@ export interface LocaleContent {
     eyebrow: string;
     name: string;
     intro: string;
+    introMobile: string;
     ctaPrimary: string;
     ctaTelegram: string;
     ctaBrief: string;
@@ -179,6 +183,11 @@ export interface LocaleContent {
     openLiveApp: string;
     githubRepo: string;
     howPinLandsLink: string;
+    idleHint: string;
+    technicalDetailsToggle: string;
+    beforeStateLabel: string;
+    afterStateLabel: string;
+    afterResultSummary: string;
     pinStepsHeading: string;
     pinStepsSubheading: string;
     breakPinTitle: string;
@@ -215,6 +224,8 @@ export interface LocaleContent {
     };
     myRoleTitle: string;
     myRoleBody: string;
+    teamResultShort: string;
+    myContributionShort: string;
     stack: string[];
   };
   securityAuditor: {
@@ -278,6 +289,8 @@ export interface LocaleContent {
     fitMatrixTitle: string;
     fitMatrixRows: VacancyFitRow[];
     sectionTitles: {
+      featuredProject: string;
+      moreProjects: string;
       keyProjects: string;
       experience: string;
       skills: string;
@@ -450,6 +463,9 @@ const HARDENED_CHECKS_EN: SecurityFinding[] = [
 export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
   ru: {
     nav: {
+      projects: "Проекты",
+      experience: "Опыт",
+      contacts: "Контакты",
       funnellens: "Разрез FunnelLens",
       activity: "Активность GitHub",
       domPipeline: "Как работает пин",
@@ -476,6 +492,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       name: "Темирлан Рахым",
       intro:
         "Делаю AI-инструменты для веба. Мой FunnelLens привязывает замечания к реальным элементам страницы и показывает, что поменять.",
+      introMobile:
+        "Делаю веб-сервисы с AI: FunnelLens находит трение на странице и привязывает правку к реальному полю.",
       ctaPrimary: "Попробовать FunnelLens",
       ctaTelegram: "Написать в Telegram",
       ctaBrief: "Для рекрутера",
@@ -484,10 +502,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "Email tamerlanrakhim135@gmail.com скопирован",
       copiedTelegram: "Telegram @yobxes скопирован",
       location: "Астана · Удалённо",
-      layerScreen: "Слой 01 · Захват LedgerLane (1280×800)",
-      layerDom: "Слой 02 · Границы DOM-узла (ll-phone-field)",
-      layerNote: "Слой 03 · Замечание и замена",
-      pinCtaHint: "Нажмите на пин, чтобы открыть причину →",
+      layerScreen: "Слой 01 · Захват LedgerLane",
+      layerDom: "Слой 02 · Границы DOM-узла",
+      layerNote: "Слой 03 · Доказательство и правка",
+      pinCtaHint: "Нажмите на пин, чтобы открыть доказательство →",
     },
     activity: {
       eyebrow: "Не симуляция · GitHub REST API (ISR 3600 с)",
@@ -526,6 +544,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       openLiveApp: "Весь FunnelLens",
       githubRepo: "GitHub",
       howPinLandsLink: "Как пин попадает на поле ↓",
+      idleHint: "Нажмите на янтарный пин у поля «Work phone *», чтобы открыть доказательство и сравнение «до / после».",
+      technicalDetailsToggle: "Технические детали",
+      beforeStateLabel: "До (выделено поле телефона)",
+      afterStateLabel: "После (доступ без звонка)",
+      afterResultSummary: "Вместо телефона — рабочий email без обязательного звонка с продажами; кнопка ведёт сразу к демо.",
       pinStepsHeading: "Как пин попадает на нужное место",
       pinStepsSubheading:
         "Интерактивная проверка «Попробуй сломать пин» + пайплайн capture.ts → rubric.ts → PinCanvas.tsx",
@@ -599,6 +622,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "Мой личный вклад в команде Toak",
       myRoleBody:
         "Настраивал воспроизводимые прогоны QLoRA на ограниченной видеокарте Kaggle T4, сравнивал конфигурации между итерациями и профилировал время выполнения с пиковым расходом VRAM.",
+      teamResultShort: "Результат команды Toak: 1,72× быстрее и 13,7× меньше VRAM (~1 ГБ)",
+      myContributionShort: "Мой вклад: воспроизводимые прогоны QLoRA на Kaggle T4 и замеры runtime/VRAM",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
     },
     securityAuditor: {
@@ -762,11 +787,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "Зачем мне стажировка в SkyWhisper и MonoLotus",
-      whyTeamPrefix: "Хочу расти в AI Product Engineer: выпускать фичи на",
-      whyTeamMorphList: ["20+ языков", "20+ languages", "20+ тіл", "20+ 种语言", "20+ языков"],
+      goalsTitle: "Инженерный фокус и развитие",
+      whyTeamPrefix: "Реализовал в интерфейсах",
+      whyTeamMorphList: ["4 полные локали (RU / EN / KK / ZH)"],
       whyTeamSuffix:
-        "с помощью Claude Code, проходить код-ревью и видеть реальную реакцию пользователей в продакшене.",
+        "с учётом Intl.Segmenter и мобильной вёрстки без хардкода. Хочу расти в AI Product Engineer, выпускать фичи end-to-end и проходить код-ревью.",
       goals: [
         "Выпускать фичи end-to-end на Next.js, TypeScript, Playwright, Firebase и Stripe",
         "Держать локализацию и вёрстку аккуратными на десктопе и телефоне",
@@ -791,12 +816,12 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       roleTitle: "AI Product & Security · Студент 3 курса AITU",
       location: "Астана · Удалённо",
       intro:
-        "Собираю веб-инструменты с Gemini и Playwright, утилиты аудита безопасности на Python и воспроизводимые ML-прогоны. Все утверждения подтверждаются живыми ссылками и кодом.",
+        "Собираю веб-инструменты с Gemini и Playwright, утилиты аудита на Python и ML-бенчмарки.",
       downloadCvBtn: "Скачать CV",
       cvLangLabel: "PDF:",
       cvPdfNote: "PDF-файлы от 28 нояб (RU/EN); кнопка печати формирует актуальную 1-стр. A4-версию с QR.",
       printPdfBtn: "Печать / 1 стр. A4 PDF",
-      contactBtn: "Telegram @yobxes",
+      contactBtn: "Написать",
       projectsBtn: "Режим «Портфолио»",
       copyLinkBtn: "Поделиться ссылкой",
       copiedLink: "Скопирована ссылка ?view=brief&lang=ru",
@@ -804,13 +829,12 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       portfolioSwitchBtn: "Открыть режим «Портфолио»",
       qrCaption: "QR на портфолио",
       kpiStrip: [
-        "1,72× быстрее прогон QLoRA",
-        "13,7× меньше VRAM (~1 ГБ)",
-        "0→96 HTTP Audit (A+)",
-        "4 языка (RU/EN/KK/ZH)",
+        "Team Toak: 1,72× быстрее · 13,7× меньше VRAM (мой вклад: замеры QLoRA)",
+        "0→96 HTTP Audit (A+, 4 unittest)",
+        "4 реализованные локали (RU/EN/KK/ZH)",
         "4 проверяемых сертификата",
       ],
-      fitMatrixTitle: "Матрица соответствия вакансии (требование → доказательство)",
+      fitMatrixTitle: "Соответствие требованиям (факт → доказательство)",
       fitMatrixRows: [
         {
           requirement: "Продакшен-фичи на Next.js и Vercel",
@@ -819,10 +843,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           note: "Живой отчёт, Firebase Auth и Stripe Test Checkout",
         },
         {
-          requirement: "Локализация UI (20+ языков)",
+          requirement: "Локализация UI (4 локали: RU/EN/KK/ZH)",
           proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
           proofHref: "/?lang=kk",
-          note: "4 полных локали без хардкода и слома вёрстки на 390px",
+          note: "Мой опыт в этом портфолио и FunnelLens: 4 полных языка без слома на 390px",
         },
         {
           requirement: "Git-культура: ветки, PR и ревью",
@@ -844,7 +868,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         },
       ],
       sectionTitles: {
-        keyProjects: "Три ключевых проекта (без дублей)",
+        featuredProject: "Главный проект",
+        moreProjects: "Другие проекты",
+        keyProjects: "Ключевые проекты",
         experience: "Опыт и сервис аудита",
         skills: "Стек на практике",
         education: "Образование",
@@ -978,6 +1004,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
 
   en: {
     nav: {
+      projects: "Projects",
+      experience: "Experience",
+      contacts: "Contacts",
       funnellens: "Self-Audit Hero",
       activity: "GitHub Feed",
       domPipeline: "Pin Pipeline",
@@ -1004,6 +1033,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       name: "Temirlan Rakhym",
       intro:
         "I build AI tools for the web. My FunnelLens anchors critiques to real DOM elements on the page and shows exact fixes.",
+      introMobile:
+        "I build AI web tools: FunnelLens catches interface friction and ties fixes to real fields.",
       ctaPrimary: "Try FunnelLens",
       ctaTelegram: "Message on Telegram",
       ctaBrief: "For Recruiter",
@@ -1012,9 +1043,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "Copied tamerlanrakhim135@gmail.com",
       copiedTelegram: "Copied Telegram @yobxes",
       location: "Astana · Remote",
-      layerScreen: "Layer 01 · LedgerLane Capture (1280×800)",
-      layerDom: "Layer 02 · Translucent DOM Plane (ll-phone-field)",
-      layerNote: "Layer 03 · Floating Finding & Fix",
+      layerScreen: "Layer 01 · LedgerLane Capture",
+      layerDom: "Layer 02 · Real DOM Anchor",
+      layerNote: "Layer 03 · Proof & Fix",
       pinCtaHint: "Click the pin to inspect why →",
     },
     activity: {
@@ -1053,6 +1084,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       openLiveApp: "Open FunnelLens",
       githubRepo: "GitHub",
       howPinLandsLink: "Break-the-pin test ↓",
+      idleHint: "Click the amber pin on “Work phone *” to inspect the finding and compare before / after.",
+      technicalDetailsToggle: "Technical details",
+      beforeStateLabel: "Before (phone field highlighted)",
+      afterStateLabel: "After (no sales call required)",
+      afterResultSummary: "Replaces the phone barrier with work email and moves visitors straight to the sample flow.",
       pinStepsHeading: "How a pin lands on the exact element",
       pinStepsSubheading:
         "Try breaking the pin: drag frame width 1280 → 390 px while capture.ts → rubric.ts → PinCanvas.tsx packets sync",
@@ -1125,6 +1161,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "My direct contribution in Team Toak",
       myRoleBody:
         "Configured repeatable QLoRA runs on Kaggle T4 GPUs, compared iterations side by side, and profiled runtime and peak VRAM.",
+      teamResultShort: "Team Toak result: 1.72× speedup & 13.7× lower VRAM (~1 GB)",
+      myContributionShort: "My contribution: repeatable Kaggle T4 QLoRA runs & runtime/VRAM profiling",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
     },
     securityAuditor: {
@@ -1201,11 +1239,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "Why SkyWhisper & MonoLotus",
-      whyTeamPrefix: "I want to grow into an AI Product Engineer — shipping consumer features across",
-      whyTeamMorphList: ["20+ languages", "20+ языков", "20+ тіл", "20+ 种语言", "20+ languages"],
+      goalsTitle: "Engineering Focus & Goals",
+      whyTeamPrefix: "Built and shipped across",
+      whyTeamMorphList: ["4 full locales (RU / EN / KK / ZH)"],
       whyTeamSuffix:
-        "with Claude Code, learning from mentor code reviews, and observing real production UX.",
+        "with Intl.Segmenter support and mobile-safe layouts. Looking to grow as an AI Product Engineer shipping end-to-end features through mentor code reviews.",
       goals: [
         "Ship end-to-end features using Next.js, TypeScript, Playwright, Firebase & Stripe",
         "Keep multi-language layouts crisp across desktop and mobile viewports",
@@ -1230,12 +1268,12 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       roleTitle: "AI Product & Security · 3rd-Year Cybersecurity Student at AITU",
       location: "Astana · Remote",
       intro:
-        "I build Next.js/Playwright AI web apps, dependency-free Python security tooling, and reproducible GPU evaluations. Every claim links to live demos or code.",
+        "Building Next.js/Playwright AI web tools, Python security CLIs, and reproducible GPU runs.",
       downloadCvBtn: "Download CV",
       cvLangLabel: "PDF:",
       cvPdfNote: "Nov 28 PDFs (RU/EN); Print generates the live 1-page A4 sheet with QR code.",
       printPdfBtn: "Print / 1-Page A4 PDF",
-      contactBtn: "Telegram @yobxes",
+      contactBtn: "Message",
       projectsBtn: "Open Portfolio",
       copyLinkBtn: "Share link",
       copiedLink: "Copied ?view=brief&lang=en",
@@ -1243,10 +1281,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       portfolioSwitchBtn: "Open Portfolio view",
       qrCaption: "Scan for live Portfolio",
       kpiStrip: [
-        "1.72× faster QLoRA runs",
-        "13.7× lower VRAM (~1 GB)",
-        "0→96 HTTP Audit (A+)",
-        "4 languages (RU/EN/KK/ZH)",
+        "Team Toak: 1.72× speedup · 13.7× VRAM (my contribution: QLoRA runs)",
+        "0→96 HTTP Audit (A+, 4 unittest)",
+        "4 shipped locales (RU/EN/KK/ZH)",
         "4 verifiable certificates",
       ],
       fitMatrixTitle: "Role Fit Matrix (Requirement → Verified Proof)",
@@ -1258,10 +1295,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           note: "Live report deep-links, Firebase Auth & Stripe Test Checkout",
         },
         {
-          requirement: "Multi-language UI (20+ languages readiness)",
+          requirement: "UI Localization (4 locales: RU/EN/KK/ZH)",
           proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
           proofHref: "/?lang=zh",
-          note: "4 full locales with grapheme awareness & zero 390px overflow",
+          note: "My hands-on work in this portfolio & FunnelLens: zero 390px overflow",
         },
         {
           requirement: "Git discipline: branches, PRs & code review",
@@ -1283,7 +1320,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         },
       ],
       sectionTitles: {
-        keyProjects: "Three Key Projects (No Duplicates)",
+        featuredProject: "Featured Project",
+        moreProjects: "Other Projects",
+        keyProjects: "Key Projects",
         experience: "Experience & Audit Tooling",
         skills: "Applied Stack",
         education: "Education",
@@ -1417,6 +1456,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
 
   kk: {
     nav: {
+      projects: "Жобалар",
+      experience: "Тәжірибе",
+      contacts: "Байланыс",
       funnellens: "FunnelLens",
       activity: "GitHub лентасы",
       domPipeline: "Пин механикасы",
@@ -1443,6 +1485,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       name: "Темірлан Рахым",
       intro:
         "Вебке арналған AI-құралдар жасаймын. Менің FunnelLens сервисім ескертуді беттің нақты элементіне байлап, нені түзету керегін көрсетеді.",
+      introMobile:
+        "Вебке арналған AI-құралдар жасаймын: FunnelLens мәселені нақты өріске байлап көрсетеді.",
       ctaPrimary: "FunnelLens-ті көру",
       ctaTelegram: "Telegram-ға жазу",
       ctaBrief: "Рекрутерге",
@@ -1451,9 +1495,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "Email көшірілді",
       copiedTelegram: "Telegram @yobxes көшірілді",
       location: "Астана · Қашықтан",
-      layerScreen: "01-қабат · LedgerLane кадры (1280×800)",
-      layerDom: "02-қабат · DOM шекарасы (ll-phone-field)",
-      layerNote: "03-қабат · Ескерту және шешім",
+      layerScreen: "01-қабат · LedgerLane кадры",
+      layerDom: "02-қабат · DOM шекарасы",
+      layerNote: "03-қабат · Дәлел мен шешім",
       pinCtaHint: "Себебін ашу үшін пинді басыңыз →",
     },
     activity: {
@@ -1492,6 +1536,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       openLiveApp: "Барлық FunnelLens",
       githubRepo: "GitHub",
       howPinLandsLink: "Пинді бұзып көр ↓",
+      idleHint: "Дәлелді және «дейін / кейін» салыстыруын көру үшін Work phone * жанындағы пинді басыңыз.",
+      technicalDetailsToggle: "Техникалық деректер",
+      beforeStateLabel: "Дейін (телефон өрісі)",
+      afterStateLabel: "Кейін (қоңыраусыз қолжетім)",
+      afterResultSummary: "Телефон орнына жұмыс email қалдырылды, келуші демоға бірден өтеді.",
       pinStepsHeading: "Пин қажетті элементке қалай түседі",
       pinStepsSubheading:
         "«Пинді бұзып көр» интерактивы + capture.ts → rubric.ts → PinCanvas.tsx ағыны",
@@ -1564,6 +1613,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "Toak командасындағы менің жеке үлесім",
       myRoleBody:
         "Шектеулі Kaggle T4 GPU-да қайталанатын QLoRA іске қосуларын баптадым, итерацияларды салыстырып, уақыт пен пиктік VRAM-ды профильдедім.",
+      teamResultShort: "Toak командасы: 1,72× жылдам · 13,7× аз VRAM (~1 ГБ)",
+      myContributionShort: "Менің үлесім: Kaggle T4 QLoRA прогондары және runtime/VRAM өлшемі",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
     },
     securityAuditor: {
@@ -1640,10 +1691,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "SkyWhisper және MonoLotus мақсаттары",
-      whyTeamPrefix: "AI Product Engineer ретінде",
-      whyTeamMorphList: ["20+ тілде", "20+ языков", "20+ languages", "20+ 种语言", "20+ тілде"],
-      whyTeamSuffix: "өнімдерді Claude Code арқылы релизге дейін жеткізіп, ментор ревьюімен өскім келеді.",
+      goalsTitle: "Инженерлік бағыт пен мақсат",
+      whyTeamPrefix: "Практикада іске асырғаным —",
+      whyTeamMorphList: ["4 толық локаль (RU / EN / KK / ZH)"],
+      whyTeamSuffix:
+        "Intl.Segmenter қолдауымен және мобильді мінсіз орналасумен. AI Product Engineer ретінде ментор ревьюімен өнімдер шығарғым келеді.",
       goals: [
         "Next.js, TypeScript, Playwright, Firebase және Stripe стекімен релиз жасау",
         "Көптілді интерфейстерді компьютер мен телефонда мінсіз ұстау",
@@ -1673,7 +1725,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       cvLangLabel: "PDF:",
       cvPdfNote: "28 қарашадағы PDF (RU/EN); Басып шығару 1 беттік A4 QR-нұсқасын жасайды.",
       printPdfBtn: "Басып шығару / 1 бет A4",
-      contactBtn: "Telegram @yobxes",
+      contactBtn: "Жазу",
       projectsBtn: "Портфолио режимі",
       copyLinkBtn: "Сілтемемен бөлісу",
       copiedLink: "?view=brief&lang=kk көшірілді",
@@ -1681,10 +1733,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       portfolioSwitchBtn: "«Портфолио» режимін ашу",
       qrCaption: "Портфолиоға QR",
       kpiStrip: [
-        "1,72× жылдам QLoRA",
-        "13,7× аз VRAM (~1 ГБ)",
-        "0→96 HTTP Audit (A+)",
-        "4 тіл (RU/EN/KK/ZH)",
+        "Team Toak: 1,72× жылдам · 13,7× аз VRAM (үлесім: QLoRA өлшемдері)",
+        "0→96 HTTP Audit (A+, 4 unittest)",
+        "4 іске асқан локаль (RU/EN/KK/ZH)",
         "4 сертификат",
       ],
       fitMatrixTitle: "Вакансияға сәйкестік матрицасы (талап → дәлел)",
@@ -1696,10 +1747,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           note: "Deep-link есебі, Firebase Auth және Stripe Test",
         },
         {
-          requirement: "Көптілді UI (20+ тілге дайындық)",
+          requirement: "Интерфейсті оқшаулау (4 тіл: RU/EN/KK/ZH)",
           proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
           proofHref: "/?lang=kk",
-          note: "4 толық тіл және 390px экранда мінсіз орналасу",
+          note: "Осы портфолио мен FunnelLens-тегі 4 тіл — 390px экранда сынусыз",
         },
         {
           requirement: "Git мәдениеті: тармақтар, PR, ревью",
@@ -1721,7 +1772,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         },
       ],
       sectionTitles: {
-        keyProjects: "Үш негізгі жоба (қайталаусыз)",
+        featuredProject: "Негізгі жоба",
+        moreProjects: "Басқа жобалар",
+        keyProjects: "Негізгі жобалар",
         experience: "Тәжірибе және аудит сервисі",
         skills: "Қолданбалы стек",
         education: "Білім",
@@ -1847,6 +1900,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
 
   zh: {
     nav: {
+      projects: "项目",
+      experience: "经历",
+      contacts: "联系",
       funnellens: "自检封面",
       activity: "GitHub 动态",
       domPipeline: "定位机制",
@@ -1873,6 +1929,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       name: "Temirlan Rakhym（铁木尔兰）",
       intro:
         "我专注于开发实用型 Web AI 工具。FunnelLens 将诊断直接锚定到真实页面 DOM 节点，并给出可直接落地的修复方案。",
+      introMobile:
+        "专注开发实用型 Web AI 工具：FunnelLens 定位界面流失点并给出字段级修复方案。",
       ctaPrimary: "体验 FunnelLens",
       ctaTelegram: "Telegram 联系我",
       ctaBrief: "招聘简报",
@@ -1881,9 +1939,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "已复制邮箱",
       copiedTelegram: "已复制 @yobxes",
       location: "阿斯塔纳 · 远程",
-      layerScreen: "第 01 层 · LedgerLane 实屏截取 (1280×800)",
-      layerDom: "第 02 层 · 半透明 DOM 边界盒 (ll-phone-field)",
-      layerNote: "第 03 层 · 浮动诊断卡",
+      layerScreen: "第 01 层 · LedgerLane 实屏",
+      layerDom: "第 02 层 · DOM 节点锚定",
+      layerNote: "第 03 层 · 证据与修复",
       pinCtaHint: "点击图钉查看问题原因 →",
     },
     activity: {
@@ -1922,6 +1980,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       openLiveApp: "访问 FunnelLens",
       githubRepo: "GitHub",
       howPinLandsLink: "试试拉宽窄打断图钉 ↓",
+      idleHint: "点击 Work phone * 旁的琥珀色图钉，查看原因证据和「修改前后」对比。",
+      technicalDetailsToggle: "技术细节",
+      beforeStateLabel: "修改前（高亮电话栏）",
+      afterStateLabel: "修改后（免销售回电）",
+      afterResultSummary: "改为工作邮箱且免电话拦截，访客可直接进入审批流演示。",
       pinStepsHeading: "图钉如何精准落到指定元素上",
       pinStepsSubheading:
         "交互挑战「试着弄歪图钉」+ 同步 capture.ts → rubric.ts → PinCanvas.tsx 数据流",
@@ -1994,6 +2057,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "我在 Toak 团队中的个人贡献",
       myRoleBody:
         "在显存受限的 Kaggle T4 GPU 上配置可复现的 QLoRA 评测运行，逐轮对比效果并剖析运行时长与峰值 VRAM。",
+      teamResultShort: "Team Toak 整体成果：提速 1.72× · 显存降低 13.7×（~1 GB）",
+      myContributionShort: "个人贡献：Kaggle T4 QLoRA 评测脚本与时长/显存剖析",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
     },
     securityAuditor: {
@@ -2070,10 +2135,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "期待加入 SkyWhisper & MonoLotus 的成长方向",
-      whyTeamPrefix: "我希望成长为 AI Product Engineer：使用 Claude Code 面向",
-      whyTeamMorphList: ["20+ 种语言", "20+ languages", "20+ языков", "20+ тіл", "20+ 种语言"],
-      whyTeamSuffix: "快速交付生产功能，在导师 Code Review 中打磨细节。",
+      goalsTitle: "工程重心与成长方向",
+      whyTeamPrefix: "已在作品集与项目中真实交付",
+      whyTeamMorphList: ["4 套完整语言 (RU / EN / KK / ZH)"],
+      whyTeamSuffix:
+        "并配合 Intl.Segmenter 断字保护与移动端零破版。我希望作为 AI Product Engineer 在导师评审中持续交付真实产品。",
       goals: [
         "基于 Next.js、TypeScript、Playwright、Firebase 与 Stripe 端到端交付功能",
         "保障多语言界面在桌面端与移动端清晰不破版",
@@ -2102,7 +2168,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       cvLangLabel: "PDF:",
       cvPdfNote: "11月28日版 PDF（RU/EN）；点击打印可输出带二维码的 1 页 A4 网页简历。",
       printPdfBtn: "打印 / 1 页 A4 PDF",
-      contactBtn: "Telegram @yobxes",
+      contactBtn: "联系我",
       projectsBtn: "打开作品集",
       copyLinkBtn: "分享直达链接",
       copiedLink: "已复制 ?view=brief&lang=zh",
@@ -2110,10 +2176,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       portfolioSwitchBtn: "打开作品集模式",
       qrCaption: "扫码打开作品集",
       kpiStrip: [
-        "1.72× QLoRA 提速",
-        "13.7× 显存降低 (~1 GB)",
-        "0→96 安全审计 (A+)",
-        "4 种语言 (RU/EN/KK/ZH)",
+        "Team Toak：提速 1.72× · 显存降 13.7×（个人贡献：QLoRA 评测与剖析）",
+        "0→96 HTTP 安全审计 (A+, 4 unittest)",
+        "4 套已上线语言 (RU/EN/KK/ZH)",
         "4 份可核验证书",
       ],
       fitMatrixTitle: "岗位匹配矩阵（要求 → 真实证明）",
@@ -2125,10 +2190,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           note: "线上报告直达、Firebase 登录与 Stripe 测试结账",
         },
         {
-          requirement: "20+ 语言本地化界面能力",
+          requirement: "多语言本地化 UI（4 套已交付语言）",
           proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
           proofHref: "/?lang=zh",
-          note: "4 套完整语言零硬编码、390px 零溢出",
+          note: "在本作品集与 FunnelLens 中实践 4 套完整语言，390px 零溢出",
         },
         {
           requirement: "Git 规范：分支、PR 与代码评审",
@@ -2150,7 +2215,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         },
       ],
       sectionTitles: {
-        keyProjects: "三个核心项目（无重复）",
+        featuredProject: "主打项目",
+        moreProjects: "其他项目",
+        keyProjects: "核心项目",
         experience: "实习与工程实践",
         skills: "实践技术栈",
         education: "教育背景",

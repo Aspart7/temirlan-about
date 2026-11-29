@@ -20,7 +20,7 @@ interface HeroSelfAuditCanvasProps {
 /**
  * Client-only Canvas 2D self-audit overlay:
  * - Reads real getBoundingClientRect() bounds of [data-audit-target] hero elements
- * - Runs a one-time 900ms scan line revealing bounding boxes & dropping 2 spring amber pins on CTA
+ * - Runs a one-time 900ms scan line highlighting live DOM rectangles
  * - Drives a 120px spring lens magnifying DOM wireframes under cursor/touch/idle drift
  */
 export function HeroSelfAuditCanvas({
@@ -89,9 +89,6 @@ export function HeroSelfAuditCanvas({
       r: 120,
     };
 
-    const ctaPin1 = { yOffset: -26, vy: 0 };
-    const ctaPin2 = { yOffset: -34, vy: 0 };
-
     const updatePointer = (clientX: number, clientY: number) => {
       const cRect = container.getBoundingClientRect();
       lens.tx = clientX - cRect.left;
@@ -147,31 +144,6 @@ export function HeroSelfAuditCanvas({
         ctx.fillStyle = "#FFB45B";
         ctx.fillText(box.label, box.x + padX, badgeY + 10.5);
       }
-      ctx.restore();
-    };
-
-    const drawPin = (x: number, y: number, idxLabel: string, pulseAlpha: number) => {
-      ctx.save();
-      // Outer quiet pulse
-      ctx.beginPath();
-      ctx.arc(x, y, 11 + pulseAlpha * 4, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 180, 91, ${0.22 * (1 - pulseAlpha)})`;
-      ctx.fill();
-
-      // Core pin badge
-      ctx.beginPath();
-      ctx.arc(x, y, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#FFB45B";
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "#0D1321";
-      ctx.stroke();
-
-      ctx.fillStyle = "#0D1321";
-      ctx.font = "700 9.5px monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(idxLabel, x, y + 0.5);
       ctx.restore();
     };
 
@@ -258,22 +230,6 @@ export function HeroSelfAuditCanvas({
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
-      }
-
-      // 4. Drop 2 spring amber pins onto the primary CTA after scan crosses CTA
-      const ctaRect = rects.find((r) => r.label.startsWith("cta"));
-      if (ctaRect && elapsed > 620) {
-        const a1 = -ctaPin1.yOffset * 180 - ctaPin1.vy * 18;
-        ctaPin1.vy += a1 * dt;
-        ctaPin1.yOffset += ctaPin1.vy * dt;
-
-        const a2 = -ctaPin2.yOffset * 180 - ctaPin2.vy * 18;
-        ctaPin2.vy += a2 * dt;
-        ctaPin2.yOffset += ctaPin2.vy * dt;
-
-        const pulse = (elapsed % 2400) / 2400;
-        drawPin(ctaRect.x + 8, ctaRect.y - 2 + ctaPin1.yOffset, "1", pulse);
-        drawPin(ctaRect.x + ctaRect.w - 8, ctaRect.y + ctaRect.h - 2 + ctaPin2.yOffset, "2", pulse);
       }
 
       rafId = requestAnimationFrame(tick);
