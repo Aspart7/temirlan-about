@@ -9,6 +9,7 @@ export const LOCALES: { code: Locale; label: string; native: string }[] = [
   { code: "zh", label: "ZH", native: "中文" },
 ];
 
+export const PUBLIC_PORTFOLIO_ORIGIN = "https://temirlan-about.vercel.app";
 export const LIVE_FUNNELLENS_URL = "https://funnellens-pied.vercel.app";
 export const LIVE_PRE_RELEASE_URL = "https://pre-release-auditor.vercel.app";
 export const PRE_RELEASE_REPO_URL = "https://github.com/Aspart7/pre-release-auditor";
@@ -19,9 +20,11 @@ export function buildDeepLinkReportUrl(locale: Locale): string {
 
 export function buildPreReleaseDemoUrl(
   tab: "logic" | "security" | "params" = "logic",
-  version: "original" | "fixed" = "original"
+  version: "original" | "fixed" = "original",
+  locale: Locale = "ru"
 ): string {
-  return `${LIVE_PRE_RELEASE_URL}/?demo=1&tab=${tab}&version=${version}`;
+  const auditLang = locale === "en" ? "en" : "ru";
+  return `${LIVE_PRE_RELEASE_URL}/?demo=1&tab=${tab}&version=${version}&lang=${auditLang}`;
 }
 
 export function getCvPath(cvLang: CvLang): string {
@@ -72,6 +75,12 @@ export interface CertificateItem {
   issuer: string;
   date: string;
   url: string;
+}
+
+export interface ProofFactItem {
+  label: string;
+  value: string;
+  href: string;
 }
 
 export interface VacancyFitRow {
@@ -322,6 +331,7 @@ export interface LocaleContent {
     copiedEmailBtn: string;
     portfolioSwitchBtn: string;
     qrCaption: string;
+    topFacts: ProofFactItem[];
     kpiStrip: string[];
     fitMatrixTitle: string;
     fitMatrixRows: VacancyFitRow[];
@@ -543,7 +553,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Делаю инструменты проверки сайтов и AI-сервисы. Аудитор «Проверка сайта перед релизом» проверяет форму в Playwright, изолированное хранилище, API-контракт и HTTP-заголовки.",
       introMobile:
         "Делаю веб-сервисы и аудитор «Проверка сайта перед релизом»: ловит потерю заявок, утечки API и слабые заголовки.",
-      ctaPrimary: "Попробовать аудит",
+      ctaPrimary: "Посмотреть, куда пропала заявка",
       ctaTelegram: "Написать в Telegram",
       ctaBrief: "Для рекрутера",
       ctaGithub: "GitHub @Aspart7",
@@ -584,7 +594,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Форма показала зелёное «Заявка отправлена», но запись не дошла до хранилища.",
       subtitleAfter:
         "После исправления форма отправляется и сохраняет ровно 1 запись на сервере.",
-      traceSequence: "Отправили форму → UI: «Заявка отправлена» → Хранилище: 0 (original) vs 1 (fixed)",
+      traceSequence: "Отправка → Ответ UI («Заявка отправлена») → Запись (0 ↔ 1)",
       idleHint:
         "Нажмите на янтарный пин у «Заявка отправлена», чтобы увидеть доказательство.",
       toggleToAfterLabel: "Проверить исправленную версию",
@@ -873,7 +883,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       whyTeamSuffix:
         "с учётом Intl.Segmenter и мобильной вёрстки без хардкода. Хочу расти в AI Product Engineer, выпускать фичи end-to-end и проходить код-ревью.",
       goals: [
-        "Выпускать фичи end-to-end на Next.js, TypeScript, Playwright, Firebase и Stripe",
+        "Выпускать фичи end-to-end на Next.js, TypeScript и Playwright; есть локальные модули Firebase и Stripe",
         "Держать локализацию и вёрстку аккуратными на десктопе и телефоне",
         "Работать короткими проверяемыми PR с реальным деплоем",
       ],
@@ -899,7 +909,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Собираю веб-инструменты с Gemini и Playwright, утилиты аудита на Python и ML-бенчмарки.",
       downloadCvBtn: "Скачать CV",
       cvLangLabel: "PDF:",
-      cvPdfNote: "PDF-файлы от 28 нояб (RU/EN); кнопка печати формирует актуальную 1-стр. A4-версию с QR.",
+      cvPdfNote: "PDF-файлы от 29 нояб (RU/EN); кнопка печати формирует актуальную 1-стр. A4-версию с QR.",
       printPdfBtn: "Печать / 1 стр. A4 PDF",
       contactBtn: "Написать",
       projectsBtn: "Режим «Портфолио»",
@@ -908,6 +918,23 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmailBtn: "Скопировать Email",
       portfolioSwitchBtn: "Открыть режим «Портфолио»",
       qrCaption: "QR на портфолио",
+      topFacts: [
+        {
+          label: "Pre-Release Auditor",
+          value: "0 → 1 · API · CSP/Cookie",
+          href: buildPreReleaseDemoUrl("logic", "original", "ru"),
+        },
+        {
+          label: "FunnelLens (public sample)",
+          value: "DOM-пины · 1280×800",
+          href: buildDeepLinkReportUrl("ru"),
+        },
+        {
+          label: "Team Toak · HTTP Audit",
+          value: "1,72× / 13,7× VRAM · 0→96 (A+)",
+          href: "https://github.com/Aspart7/web-security-auditor",
+        },
+      ],
       kpiStrip: [
         "Team Toak: 1,72× быстрее · 13,7× меньше VRAM (мой вклад: замеры QLoRA)",
         "0→96 HTTP Audit (A+, 4 unittest)",
@@ -920,7 +947,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           requirement: "Продакшен-фичи на Next.js и Vercel",
           proofLabel: "FunnelLens (Next.js 15 / Vercel)",
           proofHref: buildDeepLinkReportUrl("ru"),
-          note: "Живой отчёт, Firebase Auth и Stripe Test Checkout",
+          note: "Публичный отчёт без входа (3 демо); модули Firebase Auth и Stripe покрыты локальными тестами",
         },
         {
           requirement: "Локализация UI (4 локали: RU/EN/KK/ZH)",
@@ -970,7 +997,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           oneLineContribution:
             "Находит тихую потерю заявок, утечки полей API и слабые HTTP-заголовки до выката. Реализовал стенд Kaspian Flow (original/fixed), прогон Playwright по изолированному хранилищу (0 → 1), сверку кода API/lockfile и 3 live HTTP-правила (4 unit-теста).",
           proofLabel: "Открыть демо ↗",
-          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          proofUrl: buildPreReleaseDemoUrl("logic", "original", "ru"),
           secondaryProofLabel: "Посмотреть код ↗",
           secondaryProofUrl: PRE_RELEASE_REPO_URL,
           details: [
@@ -1130,7 +1157,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "I build web tools and verification systems. Pre-Release Site Auditor checks lead forms in Playwright, isolated storage persistence, API contracts, and live HTTP headers.",
       introMobile:
         "I build web tools and Pre-Release Site Auditor: catches silent lead loss, API leaks, and weak headers before release.",
-      ctaPrimary: "Try live auditor",
+      ctaPrimary: "See where the lead went",
       ctaTelegram: "Message on Telegram",
       ctaBrief: "For Recruiter",
       ctaGithub: "GitHub @Aspart7",
@@ -1170,7 +1197,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "The form showed a green “Заявка отправлена” banner, yet the lead never reached server storage.",
       subtitleAfter:
         "On the fixed version, submitting the form reliably saves 1 lead record on the server.",
-      traceSequence: "Form submitted → UI: OK → Server store: 0 (original) vs 1 (fixed)",
+      traceSequence: "Submit → UI (“Заявка отправлена”) → Stored (0 ↔ 1)",
       idleHint:
         "Click the amber pin on “Заявка отправлена” to inspect what reached the server.",
       toggleToAfterLabel: "Check fixed version",
@@ -1371,7 +1398,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       whyTeamSuffix:
         "with Intl.Segmenter support and mobile-safe layouts. Looking to grow as an AI Product Engineer shipping end-to-end features through mentor code reviews.",
       goals: [
-        "Ship end-to-end features using Next.js, TypeScript, Playwright, Firebase & Stripe",
+        "Ship end-to-end features using Next.js, TypeScript & Playwright; local modules tested with Firebase & Stripe",
         "Keep multi-language layouts crisp across desktop and mobile viewports",
         "Work via focused branches, small PRs, and verifiable deployments",
       ],
@@ -1397,7 +1424,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Building Next.js/Playwright AI web tools, Python security CLIs, and reproducible GPU runs.",
       downloadCvBtn: "Download CV",
       cvLangLabel: "PDF:",
-      cvPdfNote: "Nov 28 PDFs (RU/EN); Print generates the live 1-page A4 sheet with QR code.",
+      cvPdfNote: "Nov 29 PDFs (RU/EN); Print generates the live 1-page A4 sheet with QR code.",
       printPdfBtn: "Print / 1-Page A4 PDF",
       contactBtn: "Message",
       projectsBtn: "Open Portfolio",
@@ -1406,6 +1433,23 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmailBtn: "Copy Email",
       portfolioSwitchBtn: "Open Portfolio view",
       qrCaption: "Scan for live Portfolio",
+      topFacts: [
+        {
+          label: "Pre-Release Auditor",
+          value: "0 → 1 · API · CSP/Cookie",
+          href: buildPreReleaseDemoUrl("logic", "original", "en"),
+        },
+        {
+          label: "FunnelLens (public sample)",
+          value: "DOM pins · 1280×800",
+          href: buildDeepLinkReportUrl("en"),
+        },
+        {
+          label: "Team Toak · HTTP Audit",
+          value: "1.72× / 13.7× VRAM · 0→96 (A+)",
+          href: "https://github.com/Aspart7/web-security-auditor",
+        },
+      ],
       kpiStrip: [
         "Team Toak: 1.72× speedup · 13.7× VRAM (my contribution: QLoRA runs)",
         "0→96 HTTP Audit (A+, 4 unittest)",
@@ -1418,7 +1462,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           requirement: "Production Next.js & Vercel shipping",
           proofLabel: "FunnelLens (Next.js 15 / Vercel)",
           proofHref: buildDeepLinkReportUrl("en"),
-          note: "Live report deep-links, Firebase Auth & Stripe Test Checkout",
+          note: "Public interactive sample without login; Firebase Auth & Stripe webhook verified in local suites",
         },
         {
           requirement: "UI Localization (4 locales: RU/EN/KK/ZH)",
@@ -1468,7 +1512,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           oneLineContribution:
             "Catches silent lead loss, API payload leaks, and weak HTTP headers before release. Built dual Kaspian Flow stand (original/fixed), isolated Playwright store check (0 → 1), source/lockfile diffing, and 3 live HTTP header rules (4 unit tests).",
           proofLabel: "Open live demo ↗",
-          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          proofUrl: buildPreReleaseDemoUrl("logic", "original", "en"),
           secondaryProofLabel: "View code ↗",
           secondaryProofUrl: PRE_RELEASE_REPO_URL,
           details: [
@@ -1628,7 +1672,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Веб-қызметтер мен тексеру құралдарын жасаймын. «Релиз алдындағы сайт аудиторы» Playwright арқылы форманы, оқшауланған сақтау орнын, API келісімшартын және HTTP тақырыптарын тексереді.",
       introMobile:
         "Веб-сервистер мен релиз аудиторын жасаймын: өтінім жоғалуын, API ағып кетуін және әлсіз тақырыптарды анықтайды.",
-      ctaPrimary: "Аудиторды көру",
+      ctaPrimary: "Өтінім қайда жоғалғанын көру",
       ctaTelegram: "Telegram-ға жазу",
       ctaBrief: "Рекрутерге",
       ctaGithub: "GitHub @Aspart7",
@@ -1668,7 +1712,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Форма жасыл «Заявка отправлена» дегенмен, өтінім сервердегі сақтау орнына жетпеді.",
       subtitleAfter:
         "Түзетілген нұсқада форма жіберіліп, серверде дәл 1 өтінім сақталады.",
-      traceSequence: "Форма жіберілді → UI: OK → Сақтау орны: 0 (original) vs 1 (fixed)",
+      traceSequence: "Жіберу → UI жауабы («Заявка отправлена») → Жазба (0 ↔ 1)",
       idleHint:
         "Дәлелді көру үшін «Заявка отправлена» жанындағы янтарь пинді басыңыз.",
       toggleToAfterLabel: "Түзетілген нұсқаны тексеру",
@@ -1869,7 +1913,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       whyTeamSuffix:
         "Intl.Segmenter қолдауымен және мобильді мінсіз орналасумен. AI Product Engineer ретінде ментор ревьюімен өнімдер шығарғым келеді.",
       goals: [
-        "Next.js, TypeScript, Playwright, Firebase және Stripe стекімен релиз жасау",
+        "Next.js, TypeScript және Playwright арқылы релиз жасау; Firebase пен Stripe модульдері тестпен жабылған",
         "Көптілді интерфейстерді компьютер мен телефонда мінсіз ұстау",
         "Қысқа PR мен нақты тексерілген деплой арқылы жұмыс істеу",
       ],
@@ -1895,7 +1939,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Next.js/Playwright AI-құралдарын, Python қауіпсіздік утилиталарын және қайталанатын ML-бенчмарктар жасаймын.",
       downloadCvBtn: "CV жүктеу",
       cvLangLabel: "PDF:",
-      cvPdfNote: "28 қарашадағы PDF (RU/EN); Басып шығару 1 беттік A4 QR-нұсқасын жасайды.",
+      cvPdfNote: "29 қарашадағы PDF (RU/EN); Басып шығару 1 беттік A4 QR-нұсқасын жасайды.",
       printPdfBtn: "Басып шығару / 1 бет A4",
       contactBtn: "Жазу",
       projectsBtn: "Портфолио режимі",
@@ -1904,6 +1948,23 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmailBtn: "Email көшіру",
       portfolioSwitchBtn: "«Портфолио» режимін ашу",
       qrCaption: "Портфолиоға QR",
+      topFacts: [
+        {
+          label: "Pre-Release Auditor",
+          value: "0 → 1 · API · CSP/Cookie",
+          href: buildPreReleaseDemoUrl("logic", "original", "kk"),
+        },
+        {
+          label: "FunnelLens (public sample)",
+          value: "DOM-пин · 1280×800",
+          href: buildDeepLinkReportUrl("kk"),
+        },
+        {
+          label: "Team Toak · HTTP Audit",
+          value: "1,72× / 13,7× VRAM · 0→96 (A+)",
+          href: "https://github.com/Aspart7/web-security-auditor",
+        },
+      ],
       kpiStrip: [
         "Team Toak: 1,72× жылдам · 13,7× аз VRAM (үлесім: QLoRA өлшемдері)",
         "0→96 HTTP Audit (A+, 4 unittest)",
@@ -1916,7 +1977,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           requirement: "Next.js пен Vercel өндірістік релиздері",
           proofLabel: "FunnelLens (Next.js 15 / Vercel)",
           proofHref: buildDeepLinkReportUrl("kk"),
-          note: "Deep-link есебі, Firebase Auth және Stripe Test",
+          note: "Тіркелусіз ашық мысал (3 демо); Firebase Auth және Stripe жергілікті тесттерде",
         },
         {
           requirement: "Интерфейсті оқшаулау (4 тіл: RU/EN/KK/ZH)",
@@ -1966,7 +2027,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           oneLineContribution:
             "Релизге дейін өтінім жоғалуын, API өрістерінің ағып кетуін және әлсіз HTTP тақырыптарын табады. Kaspian Flow стендін (original/fixed), Playwright оқшауланған база тексерісін (0 → 1), код/lockfile талдауын және 3 live HTTP ережесін іске асырдым (4 тест).",
           proofLabel: "Демоны ашу ↗",
-          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          proofUrl: buildPreReleaseDemoUrl("logic", "original", "kk"),
           secondaryProofLabel: "Кодты көру ↗",
           secondaryProofUrl: PRE_RELEASE_REPO_URL,
           details: [
@@ -2118,7 +2179,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "我开发 Web 应用与发布前质量审计工具。「发布前网站审计器」通过 Playwright 校验表单提交与隔离存储持久化，同时审计 API 契约与实时 HTTP 安全响应头。",
       introMobile:
         "开发 Web 应用与发布前审计工具：上线前捕获静默丢单、API 字段泄露与弱安全响应头。",
-      ctaPrimary: "体验审计器",
+      ctaPrimary: "查看表单为何丢单",
       ctaTelegram: "Telegram 联系我",
       ctaBrief: "招聘简报",
       ctaGithub: "GitHub @Aspart7",
@@ -2158,7 +2219,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "页面显示绿色「Заявка отправлена」，但提交的数据并未写入后端存储。",
       subtitleAfter:
         "修复后提交表单，后端隔离存储中会准确写入 1 条申请记录。",
-      traceSequence: "提交表单 → UI 提示成功 → 存储记录：0 (原版) vs 1 (修复版)",
+      traceSequence: "提交表单 → UI 返回「Заявка отправлена」→ 落库 (0 ↔ 1)",
       idleHint: "点击「Заявка отправлена」旁的琥珀色图钉查看真实存储结果。",
       toggleToAfterLabel: "检测修复版",
       toggleToBeforeLabel: "切回原版问题场景",
@@ -2358,7 +2419,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       whyTeamSuffix:
         "并配合 Intl.Segmenter 断字保护与移动端零破版。我希望作为 AI Product Engineer 在导师评审中持续交付真实产品。",
       goals: [
-        "基于 Next.js、TypeScript、Playwright、Firebase 与 Stripe 端到端交付功能",
+        "基于 Next.js、TypeScript 与 Playwright 端到端交付；本地测试覆盖 Firebase 与 Stripe 模块",
         "保障多语言界面在桌面端与移动端清晰不破版",
         "以清晰分支、小步 PR 和自动化检查稳步推进",
       ],
@@ -2383,7 +2444,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "专注开发 Next.js/Playwright AI 工具、零依赖 Python 安全审计 CLI 与可复现 GPU 基准评测。",
       downloadCvBtn: "下载 CV",
       cvLangLabel: "PDF:",
-      cvPdfNote: "11月28日版 PDF（RU/EN）；点击打印可输出带二维码的 1 页 A4 网页简历。",
+      cvPdfNote: "11月29日版 PDF（RU/EN）；点击打印可输出带二维码的 1 页 A4 网页简历。",
       printPdfBtn: "打印 / 1 页 A4 PDF",
       contactBtn: "联系我",
       projectsBtn: "打开作品集",
@@ -2392,6 +2453,23 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmailBtn: "复制邮箱",
       portfolioSwitchBtn: "打开作品集模式",
       qrCaption: "扫码打开作品集",
+      topFacts: [
+        {
+          label: "Pre-Release Auditor",
+          value: "0 → 1 · API · CSP/Cookie",
+          href: buildPreReleaseDemoUrl("logic", "original", "zh"),
+        },
+        {
+          label: "FunnelLens (public sample)",
+          value: "DOM 锚点 · 1280×800",
+          href: buildDeepLinkReportUrl("zh"),
+        },
+        {
+          label: "Team Toak · HTTP Audit",
+          value: "1.72× / 13.7× VRAM · 0→96 (A+)",
+          href: "https://github.com/Aspart7/web-security-auditor",
+        },
+      ],
       kpiStrip: [
         "Team Toak：提速 1.72× · 显存降 13.7×（个人贡献：QLoRA 评测与剖析）",
         "0→96 HTTP 安全审计 (A+, 4 unittest)",
@@ -2404,7 +2482,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           requirement: "Next.js 与 Vercel 生产环境交付",
           proofLabel: "FunnelLens (Next.js 15 / Vercel)",
           proofHref: buildDeepLinkReportUrl("zh"),
-          note: "线上报告直达、Firebase 登录与 Stripe 测试结账",
+          note: "免登录公开交互样例（3 个站点）；Firebase 登录与 Stripe 回调已在本地测试套件验证",
         },
         {
           requirement: "多语言本地化 UI（4 套已交付语言）",
@@ -2454,7 +2532,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           oneLineContribution:
             "上线前捕获表单静默丢单、API 内部字段泄露与弱安全响应头。构建 Kaspian Flow 双版本演练场、Playwright 隔离存储校验 (0 → 1)、源码/依赖审计及 3 项实时 HTTP 检测（4 项单测）。",
           proofLabel: "打开演示 ↗",
-          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          proofUrl: buildPreReleaseDemoUrl("logic", "original", "zh"),
           secondaryProofLabel: "查看代码 ↗",
           secondaryProofUrl: PRE_RELEASE_REPO_URL,
           details: [

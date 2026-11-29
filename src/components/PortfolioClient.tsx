@@ -6,6 +6,7 @@ import { ArrowUpRight, Award, Check, Mail, Search, Send, Sparkles } from "lucide
 import {
   LOCALES,
   PROFILE_CONTENT,
+  PUBLIC_PORTFOLIO_ORIGIN,
   type Locale,
   type ViewMode,
 } from "@/data/profile";
@@ -34,6 +35,7 @@ interface PortfolioClientProps {
   initialLocale: Locale;
   initialView: ViewMode;
   initialActivity: EngineeringActivityResult;
+  simulateGithubError?: boolean;
 }
 
 const PORTFOLIO_SECTION_IDS = [
@@ -70,11 +72,13 @@ export function PortfolioClient({
   initialLocale,
   initialView,
   initialActivity,
+  simulateGithubError = false,
 }: PortfolioClientProps) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [view, setView] = useState<ViewMode>(initialView);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [manualCopyText, setManualCopyText] = useState<string | null>(null);
   const [activeTimelineIdx, setActiveTimelineIdx] = useState(0);
   const [headerCompact, setHeaderCompact] = useState(false);
   const [crossfading, setCrossfading] = useState(false);
@@ -219,20 +223,40 @@ export function PortfolioClient({
     window.setTimeout(() => setToast(null), 2400);
   }, []);
 
-  const copyEmail = useCallback(() => {
-    void navigator.clipboard?.writeText("tamerlanrakhim135@gmail.com");
-    setEmailCopied(true);
-    window.setTimeout(() => setEmailCopied(false), 1800);
-    showToast(content.hero.copiedEmail);
-  }, [content.hero.copiedEmail, showToast]);
+  const tryCopyText = useCallback(async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        setManualCopyText(null);
+        return true;
+      }
+    } catch {
+      // Clipboard denied or unavailable; surface manual selection input
+    }
+    setManualCopyText(text);
+    return false;
+  }, []);
 
-  const copyBriefLink = useCallback(() => {
-    const url = new URL(window.location.href);
+  const copyEmail = useCallback(async (): Promise<boolean> => {
+    const ok = await tryCopyText("tamerlanrakhim135@gmail.com");
+    if (ok) {
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 1800);
+      showToast(content.hero.copiedEmail);
+    }
+    return ok;
+  }, [content.hero.copiedEmail, showToast, tryCopyText]);
+
+  const copyBriefLink = useCallback(async (): Promise<boolean> => {
+    const url = new URL("/", PUBLIC_PORTFOLIO_ORIGIN);
     url.searchParams.set("lang", locale);
     url.searchParams.set("view", "brief");
-    void navigator.clipboard?.writeText(url.toString());
-    showToast(content.brief.copiedLink);
-  }, [content.brief.copiedLink, locale, showToast]);
+    const ok = await tryCopyText(url.toString());
+    if (ok) {
+      showToast(content.brief.copiedLink);
+    }
+    return ok;
+  }, [content.brief.copiedLink, locale, showToast, tryCopyText]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -470,6 +494,7 @@ export function PortfolioClient({
               handleSelectView("portfolio", resolved);
             }}
             onCopyBriefLink={copyBriefLink}
+            onCopyEmail={copyEmail}
           />
         ) : (
           <div>
@@ -742,8 +767,9 @@ export function PortfolioClient({
 
             <EngineeringActivityFeed
               data={content.activity}
-              activity={initialActivity}
+              initialActivity={initialActivity}
               locale={locale}
+              simulateError={simulateGithubError}
             />
           </div>
         )}
@@ -771,6 +797,40 @@ export function PortfolioClient({
           onCopyEmail={copyEmail}
           onCopyBriefLink={copyBriefLink}
         />
+      )}
+
+      {manualCopyText && (
+        <div
+          role="dialog"
+          aria-label="Manual copy fallback"
+          data-testid="manual-copy-fallback"
+          className={`print-hide fixed bottom-5 left-5 right-5 z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border p-3 shadow-2xl ${
+            isBrief
+              ? "border-[#141824]/20 bg-white text-[#141824]"
+              : "border-[#FFB45B]/45 bg-[#151D30] text-[#F4F0E8]"
+          }`}
+        >
+          <input
+            type="text"
+            readOnly
+            value={manualCopyText}
+            aria-label="Copy manually"
+            onFocus={(e) => e.currentTarget.select()}
+            className={`min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 font-mono text-xs ${
+              isBrief
+                ? "border-[#141824]/15 bg-[#FAF6EE] text-[#141824]"
+                : "border-[#F4F0E8]/20 bg-[#0D1321] text-[#F4F0E8]"
+            }`}
+          />
+          <button
+            type="button"
+            onClick={() => setManualCopyText(null)}
+            aria-label="Close manual copy"
+            className="min-h-[32px] shrink-0 rounded-lg border border-current/20 px-2.5 py-1 text-xs font-semibold"
+          >
+            ✕
+          </button>
+        </div>
       )}
 
       {toast && (

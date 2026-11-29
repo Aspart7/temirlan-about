@@ -67,9 +67,9 @@ export function HeroInterfaceSlice({
   const [mag1, setMag1] = useState({ x: 0, y: 0 });
 
   const isFixed = wipePct >= 50;
-  const fullReportHref = buildPreReleaseDemoUrl("logic", isFixed ? "fixed" : "original");
-  const securityTabHref = buildPreReleaseDemoUrl("security", isFixed ? "fixed" : "original");
-  const paramsTabHref = buildPreReleaseDemoUrl("params", isFixed ? "fixed" : "original");
+  const fullReportHref = buildPreReleaseDemoUrl("logic", isFixed ? "fixed" : "original", locale);
+  const securityTabHref = buildPreReleaseDemoUrl("security", isFixed ? "fixed" : "original", locale);
+  const paramsTabHref = buildPreReleaseDemoUrl("params", isFixed ? "fixed" : "original", locale);
 
   // Mount Canvas overlay cleanly after initial paint
   useEffect(() => {
@@ -272,11 +272,16 @@ export function HeroInterfaceSlice({
 
             <h1
               data-audit-target="h1 · name"
+              aria-label={hero.name}
               style={{ viewTransitionName: "candidate-name" } as React.CSSProperties}
               className="font-display text-3xl font-bold tracking-tight text-[#F4F0E8] sm:text-5xl xl:text-[58px] xl:leading-[1.03]"
             >
               {nameWords.map((group, wi) => (
-                <span key={`${group.word}-${wi}`} className="mr-[0.26em] inline-block whitespace-nowrap">
+                <span
+                  key={`${group.word}-${wi}`}
+                  aria-hidden="true"
+                  className="mr-[0.26em] inline-block whitespace-nowrap"
+                >
                   {group.graphemes.map((g) => (
                     <span
                       key={g.idx}
@@ -298,7 +303,7 @@ export function HeroInterfaceSlice({
               <span className="hidden md:inline">{hero.intro}</span>
             </p>
 
-            {/* Primary CTA + Compact Secondary Actions */}
+            {/* Primary CTA + Prominent For Recruiter CTA */}
             <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
               <button
                 type="button"
@@ -319,15 +324,15 @@ export function HeroInterfaceSlice({
                 <ArrowDown className="relative z-10 h-4 w-4" />
               </button>
 
-              <a
-                href="https://t.me/yobxes"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ui-transition hidden min-h-[46px] items-center gap-2 rounded-xl border border-[#F4F0E8]/22 bg-[#151D30]/85 px-4 py-2.5 text-sm font-semibold text-[#F4F0E8] hover:border-[#FFB45B]/55 hover:bg-[#1C2740] sm:inline-flex"
+              <button
+                type="button"
+                data-testid="hero-brief-cta"
+                onClick={onSwitchToBrief}
+                className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FFB45B]/45 bg-[#151D30]/90 px-4 py-2 text-sm font-semibold text-[#F4F0E8] hover:border-[#FFB45B] hover:bg-[#1C2740] sm:min-h-[46px] sm:px-4 sm:py-2.5"
               >
-                <Send className="h-4 w-4 text-[#FFB45B]" />
-                <span>{hero.ctaTelegram}</span>
-              </a>
+                <Briefcase className="h-4 w-4 text-[#FFB45B]" />
+                <span>{hero.ctaBrief}</span>
+              </button>
             </div>
 
             {/* Grouped Compact Contact Strip */}
@@ -336,12 +341,12 @@ export function HeroInterfaceSlice({
                 href="https://t.me/yobxes"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-[#F4F0E8] sm:hidden"
+                className="ui-transition inline-flex items-center gap-1 font-semibold text-[#F4F0E8] hover:text-[#FFB45B]"
               >
                 <Send className="h-3.5 w-3.5 text-[#FFB45B]" />
                 <span>@yobxes</span>
               </a>
-              <span className="text-[#F4F0E8]/20 sm:hidden">·</span>
+              <span className="text-[#F4F0E8]/20">·</span>
               <a
                 href="https://github.com/Aspart7"
                 target="_blank"
@@ -361,15 +366,6 @@ export function HeroInterfaceSlice({
                 <span className="hidden sm:inline">{hero.ctaCopyEmail}</span>
                 <span className="sm:hidden">Email</span>
                 <Copy className="h-3 w-3 opacity-70" />
-              </button>
-              <span className="text-[#F4F0E8]/20">·</span>
-              <button
-                type="button"
-                onClick={onSwitchToBrief}
-                className="ui-transition inline-flex items-center gap-1 font-semibold text-[#FFB45B] hover:underline"
-              >
-                <Briefcase className="h-3.5 w-3.5" />
-                <span>{hero.ctaBrief} →</span>
               </button>
             </div>
           </div>
@@ -396,7 +392,7 @@ export function HeroInterfaceSlice({
                 />
               )}
               renderMobileStage={({ isFixed: mobFixed, onActivatePin: activateMob, onToggleFix }) => (
-                <>
+                <div className="touch-pan-y space-y-3">
                   <div className="overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] text-[#0F172A] shadow-xl">
                     <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2">
                       <div className="flex items-center gap-2">
@@ -483,23 +479,37 @@ export function HeroInterfaceSlice({
                     </div>
                   </div>
 
-                  {explained && (
-                    <div
-                      id="mobile-explained-card"
-                      className="slice-layer-1 space-y-2.5 rounded-2xl border border-[#FFB45B]/50 bg-[#151D30] p-4 shadow-lg"
+                  {/* Always-visible synchronized Story & Proof panel directly below zoomed mobile frame */}
+                  <div
+                    id="mobile-explained-card"
+                    className={`slice-layer-1 space-y-2.5 rounded-2xl border p-4 shadow-lg transition-colors ${
+                      explained
+                        ? "border-[#FFB45B]/65 bg-[#151D30]"
+                        : "border-[#F4F0E8]/18 bg-[#151D30]"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                      <span className={mobFixed ? "font-bold text-emerald-300" : "font-bold text-[#FFB45B]"}>
+                        {mobFixed ? preRelease.afterStateLabel : preRelease.beforeStateLabel}
+                      </span>
+                      <span className="text-[#B5B1A7]">{preRelease.projectName}</span>
+                    </div>
+
+                    <p className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321] px-2.5 py-1.5 font-mono text-[10.5px] font-semibold text-[#FFB45B]">
+                      {preRelease.traceSequence}
+                    </p>
+
+                    <p
+                      data-testid="mobile-showcase-headline"
+                      className="font-display text-base font-bold text-[#F4F0E8]"
                     >
-                      <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                        <span className={mobFixed ? "text-emerald-300" : "text-[#FFB45B]"}>
-                          {mobFixed ? preRelease.afterStateLabel : preRelease.beforeStateLabel}
-                        </span>
-                        <span className="text-[#B5B1A7]">{preRelease.projectName}</span>
-                      </div>
-                      <p className="font-display text-base font-bold text-[#F4F0E8]">
-                        {mobFixed ? preRelease.headlineAfter : preRelease.headlineBefore}
-                      </p>
-                      <p className="text-xs leading-relaxed text-[#D8D3C9]">
-                        {mobFixed ? preRelease.subtitleAfter : preRelease.subtitleBefore}
-                      </p>
+                      {mobFixed ? preRelease.headlineAfter : preRelease.headlineBefore}
+                    </p>
+                    <p className="text-xs leading-relaxed text-[#D8D3C9]">
+                      {mobFixed ? preRelease.subtitleAfter : preRelease.subtitleBefore}
+                    </p>
+
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <button
                         type="button"
                         onClick={onToggleFix}
@@ -522,47 +532,55 @@ export function HeroInterfaceSlice({
                         )}
                       </button>
 
-                      <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/70 px-2.5 py-1.5 font-mono text-[10px]">
-                        <summary className="flex cursor-pointer list-none items-center justify-between text-[#B5B1A7]">
-                          <span>{preRelease.detailsToggleLabel}</span>
-                          <ChevronDown className="h-3 w-3" />
-                        </summary>
-                        <div className="mt-2 space-y-2 border-t border-[#F4F0E8]/10 pt-2">
-                          <p className="text-[#FFB45B]">{preRelease.traceSequence}</p>
-                          <p className="text-[#E3DFD6]">
-                            POST /api/stand/original/leads · 0 → 1 · PUBLIC_PROFILE_CONTRACT
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            <a
-                              href={securityTabHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
-                            >
-                              {preRelease.tabSecurityLabel} ↗
-                            </a>
-                            <a
-                              href={paramsTabHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
-                            >
-                              {preRelease.tabParamsLabel} ↗
-                            </a>
-                            <a
-                              href={PRE_RELEASE_REPO_URL}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#B5B1A7]"
-                            >
-                              {preRelease.repoLabel}
-                            </a>
-                          </div>
-                        </div>
-                      </details>
+                      <a
+                        href={fullReportHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-1 rounded-xl border border-[#F4F0E8]/20 bg-[#0D1321] px-3 py-2 font-mono text-xs font-semibold text-[#F4F0E8]"
+                      >
+                        <span>{preRelease.openFullReportLabel}</span>
+                      </a>
                     </div>
-                  )}
-                </>
+
+                    <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/70 px-2.5 py-1.5 font-mono text-[10px]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-[#B5B1A7]">
+                        <span>{preRelease.detailsToggleLabel}</span>
+                        <ChevronDown className="h-3 w-3" />
+                      </summary>
+                      <div className="mt-2 space-y-2 border-t border-[#F4F0E8]/10 pt-2">
+                        <p className="text-[#E3DFD6]">
+                          POST /api/stand/original/leads · 0 → 1 · PUBLIC_PROFILE_CONTRACT
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <a
+                            href={securityTabHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
+                          >
+                            {preRelease.tabSecurityLabel} ↗
+                          </a>
+                          <a
+                            href={paramsTabHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
+                          >
+                            {preRelease.tabParamsLabel} ↗
+                          </a>
+                          <a
+                            href={PRE_RELEASE_REPO_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#B5B1A7]"
+                          >
+                            {preRelease.repoLabel}
+                          </a>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </div>
               )}
             />
           </div>

@@ -8,8 +8,9 @@ import { useIsVisible } from "@/hooks/useMotionGuards";
 
 interface EngineeringActivityFeedProps {
   data: LocaleContent["activity"];
-  activity: EngineeringActivityResult;
+  initialActivity: EngineeringActivityResult;
   locale: Locale;
+  simulateError?: boolean;
 }
 
 const SHORT_MONTHS: Record<Locale, readonly string[]> = {
@@ -28,14 +29,47 @@ function formatShortDate(iso: string, locale: Locale): string {
   return `${day} ${month}`;
 }
 
+function formatUpdatedStamp(iso: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return dt.toISOString().replace("T", " ").slice(0, 16) + " UTC";
+}
+
 export function EngineeringActivityFeed({
   data,
-  activity,
+  initialActivity,
   locale,
+  simulateError = false,
 }: EngineeringActivityFeedProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const isVisible = useIsVisible(sectionRef);
+  const [activity, setActivity] = useState<EngineeringActivityResult>(initialActivity);
   const [astanaTime, setAstanaTime] = useState<string>("—:—:—");
+
+  // Off-critical-path async GitHub refresh (falls back gracefully to verified snapshot on failure)
+  useEffect(() => {
+    if (simulateError) {
+      setActivity(initialActivity);
+      return;
+    }
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch("/api/activity", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = (await res.json()) as EngineeringActivityResult;
+        if (!cancelled && Array.isArray(json.items) && json.items.length > 0) {
+          setActivity(json);
+        }
+      } catch {
+        // Retain snapshot cleanly on offline/rate-limit failure
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialActivity, simulateError]);
 
   useEffect(() => {
     const updateClock = () => {
@@ -80,16 +114,24 @@ export function EngineeringActivityFeed({
                   {data.title}
                 </h2>
               </div>
-              <span
-                data-testid="activity-source-badge"
-                className={`rounded-full border px-3 py-1 font-mono text-[11px] font-semibold ${
-                  activity.source === "github"
-                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
-                    : "border-[#FFB45B]/35 bg-[#FFB45B]/10 text-[#FFB45B]"
-                }`}
-              >
-                {activity.source === "github" ? data.liveBadge : data.fallbackBadge}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  data-testid="activity-source-badge"
+                  className={`rounded-full border px-3 py-1 font-mono text-[11px] font-semibold ${
+                    activity.source === "github"
+                      ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                      : "border-[#FFB45B]/35 bg-[#FFB45B]/10 text-[#FFB45B]"
+                  }`}
+                >
+                  {activity.source === "github" ? data.liveBadge : data.fallbackBadge}
+                </span>
+                <span
+                  data-testid="activity-updated-at"
+                  className="font-mono text-[10px] text-[#8E8B82]"
+                >
+                  {formatUpdatedStamp(activity.updatedAt)}
+                </span>
+              </div>
             </div>
 
             <p className="text-xs text-[#B5B1A7] sm:text-sm">{data.subtitle}</p>

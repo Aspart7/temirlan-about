@@ -143,8 +143,8 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
               onClick={() => setPinStep("element")}
               className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] sm:p-2.5 sm:text-xs ${
                 activeStepIdx === 0
-                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
-                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
+                  ? "border-[#101625] bg-[#101625] text-[#FFB45B] shadow-md ring-2 ring-[#FFB45B]/50"
+                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625] opacity-80 hover:opacity-100"
               }`}
             >
               <span className="block text-[10px] opacity-75">01</span>
@@ -167,8 +167,8 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
               onClick={() => setPinStep("coords")}
               className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] sm:p-2.5 sm:text-xs ${
                 activeStepIdx === 1
-                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
-                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
+                  ? "border-[#101625] bg-[#101625] text-[#FFB45B] shadow-md ring-2 ring-[#FFB45B]/50"
+                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625] opacity-80 hover:opacity-100"
               }`}
             >
               <span className="block text-[10px] opacity-75">02</span>
@@ -196,13 +196,23 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
               onClick={() => setPinStep("pin")}
               className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] sm:p-2.5 sm:text-xs ${
                 activeStepIdx === 2
-                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
-                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
+                  ? "border-[#101625] bg-[#101625] text-[#FFB45B] shadow-md ring-2 ring-[#FFB45B]/50"
+                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625] opacity-80 hover:opacity-100"
               }`}
             >
               <span className="block text-[10px] opacity-75">03</span>
               <span className="block truncate font-bold">PinCanvas.tsx</span>
             </button>
+          </div>
+          <div className="mt-2.5 flex items-center gap-1.5" aria-hidden="true">
+            {[0, 1, 2].map((stepIdx) => (
+              <span
+                key={stepIdx}
+                className={`ui-transition h-1 flex-1 rounded-full ${
+                  stepIdx <= activeStepIdx ? "bg-[#FFB45B]" : "bg-[#101625]/12"
+                }`}
+              />
+            ))}
           </div>
         </div>
 

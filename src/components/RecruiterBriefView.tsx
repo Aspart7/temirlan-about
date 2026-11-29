@@ -21,6 +21,7 @@ import {
 import {
   getCvPath,
   getDefaultCvLang,
+  PUBLIC_PORTFOLIO_ORIGIN,
   type CvLang,
   type Locale,
   type LocaleContent,
@@ -31,7 +32,8 @@ interface RecruiterBriefViewProps {
   content: LocaleContent;
   locale: Locale;
   onSwitchToPortfolio: (targetSectionId?: string) => void;
-  onCopyBriefLink: () => void;
+  onCopyBriefLink: () => Promise<boolean> | void;
+  onCopyEmail: () => Promise<boolean> | void;
 }
 
 /**
@@ -46,6 +48,7 @@ export function RecruiterBriefView({
   locale,
   onSwitchToPortfolio,
   onCopyBriefLink,
+  onCopyEmail,
 }: RecruiterBriefViewProps) {
   const [cvLangOverride, setCvLangOverride] = useState<CvLang | null>(null);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
@@ -57,7 +60,7 @@ export function RecruiterBriefView({
   const { brief, timelineSection, goalsAndAbout } = content;
 
   const qrMatrix = useMemo(
-    () => generateQrMatrix(`https://temirlan-about.vercel.app/?lang=${locale}`),
+    () => generateQrMatrix(`${PUBLIC_PORTFOLIO_ORIGIN}/?lang=${locale}`),
     [locale]
   );
 
@@ -65,16 +68,20 @@ export function RecruiterBriefView({
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleCopyShare = () => {
-    onCopyBriefLink();
-    setLinkCopiedJustNow(true);
-    window.setTimeout(() => setLinkCopiedJustNow(false), 1800);
+  const handleCopyShare = async () => {
+    const res = await onCopyBriefLink();
+    if (res !== false) {
+      setLinkCopiedJustNow(true);
+      window.setTimeout(() => setLinkCopiedJustNow(false), 1800);
+    }
   };
 
-  const handleCopyEmail = () => {
-    void navigator.clipboard?.writeText("tamerlanrakhim135@gmail.com");
-    setEmailCopiedJustNow(true);
-    window.setTimeout(() => setEmailCopiedJustNow(false), 1800);
+  const handleCopyEmail = async () => {
+    const res = await onCopyEmail();
+    if (res !== false) {
+      setEmailCopiedJustNow(true);
+      window.setTimeout(() => setEmailCopiedJustNow(false), 1800);
+    }
   };
 
   const [featuredProject, ...secondaryProjects] = brief.keyProjects;
@@ -211,8 +218,32 @@ export function RecruiterBriefView({
           </div>
         </div>
 
+        {/* 3 Verifiable Proof Facts Above Fold */}
+        <div
+          data-testid="brief-top-facts"
+          className="mt-3 grid grid-cols-1 gap-2 border-t border-[#141824]/10 pt-3 sm:grid-cols-3"
+        >
+          {brief.topFacts.map((fact) => (
+            <a
+              key={fact.label}
+              href={fact.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ui-transition flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[#141824]/12 bg-[#FAF6EE] px-3 py-2 hover:border-[#9A5200]"
+            >
+              <div className="min-w-0">
+                <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-wide text-[#9A5200]">
+                  {fact.label}
+                </p>
+                <p className="truncate text-xs font-bold text-[#141824]">{fact.value}</p>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9A5200]" />
+            </a>
+          ))}
+        </div>
+
         {/* Calm Resume Highlights Strip */}
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#141824]/10 pt-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           {brief.kpiStrip.map((kpi) => (
             <span
               key={kpi}

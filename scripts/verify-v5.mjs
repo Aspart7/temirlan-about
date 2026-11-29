@@ -18,12 +18,19 @@ function assert(cond, msg) {
 const launchOpts = { headless: true };
 if (process.env.CHROME_PATH) {
   launchOpts.executablePath = process.env.CHROME_PATH;
+} else if (fs.existsSync("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe")) {
+  launchOpts.executablePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 }
 
 const browser = await chromium.launch(launchOpts);
 const errors = [];
 
 try {
+  // 0. SSR <html lang="en"> without client JS
+  const ssrHtml = await (await fetch(`${BASE_URL}/?lang=en`)).text();
+  assert(/<html[^>]*\blang=["']en["']/i.test(ssrHtml), "SSR HTML did not set <html lang=\"en\"> on /?lang=en");
+  console.log("CHECK_SSR_HTML_LANG_EN: ok");
+
   // 1. Desktop 1440x900
   const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await desk.newPage();
@@ -36,6 +43,33 @@ try {
   await p.evaluate(() => document.fonts.ready);
   await p.waitForSelector("[data-testid='hero-self-audit-canvas']", { timeout: 4000 });
   await p.waitForTimeout(300);
+
+  // Single accessible H1 with aria-label
+  const h1Check = await p.evaluate(() => {
+    const h1s = Array.from(document.querySelectorAll("h1"));
+    return {
+      count: h1s.length,
+      ariaLabel: h1s[0]?.getAttribute("aria-label") || "",
+    };
+  });
+  assert(h1Check.count === 1 && h1Check.ariaLabel.length > 3, `Expected 1 accessible H1 with aria-label, got ${JSON.stringify(h1Check)}`);
+  console.log("CHECK_SINGLE_ACCESSIBLE_H1:", JSON.stringify(h1Check));
+
+  // Docked desktop showcase proof card must sit BELOW screenshot (no overlap)
+  const dockCheck = await p.evaluate(() => {
+    const img = document.querySelector("#hero-slice-stage img[alt*='Pre-Release Site Auditor']");
+    const card = document.querySelector("[data-testid='showcase-proof-card']");
+    if (!img || !card) return { ok: false, reason: "Missing desktop img or showcase-proof-card" };
+    const ir = img.getBoundingClientRect();
+    const cr = card.getBoundingClientRect();
+    return {
+      ok: cr.top >= ir.bottom - 2,
+      imgBottom: Math.round(ir.bottom),
+      cardTop: Math.round(cr.top),
+    };
+  });
+  assert(dockCheck.ok, `Desktop showcase proof card overlapped screenshot: ${JSON.stringify(dockCheck)}`);
+  console.log("CHECK_DESKTOP_SHOWCASE_DOCKED:", JSON.stringify(dockCheck));
 
   // Header links strictly compact (<= 4 links including logo = Projects, Experience, Contacts)
   const navCount = await p.locator("header nav a").count();
@@ -139,8 +173,29 @@ try {
   await p.goto(`${BASE_URL}/?lang=ru&simulateGithubError=1`, { waitUntil: "networkidle" });
   const fallbackSource = await p.locator("#engineering-activity").getAttribute("data-activity-source");
   const fallbackRows = await p.locator("#engineering-activity ul li").count();
-  assert(fallbackSource === "snapshot" && fallbackRows >= 4, `Fallback failed: ${fallbackSource}/${fallbackRows}`);
-  console.log("CHECK_GITHUB_FALLBACK:", fallbackSource, fallbackRows);
+  const hasUpdatedAt = (await p.getByTestId("activity-updated-at").count()) === 1;
+  assert(fallbackSource === "snapshot" && fallbackRows >= 4 && hasUpdatedAt, `Fallback failed: ${fallbackSource}/${fallbackRows}/${hasUpdatedAt}`);
+  console.log("CHECK_GITHUB_FALLBACK:", fallbackSource, fallbackRows, hasUpdatedAt);
+
+  // Check EN preserves &lang=en on pre-release auditor link + keyboard Back/Forward + reload
+  await p.goto(`${BASE_URL}/?lang=en`, { waitUntil: "networkidle" });
+  const enAuditorLinks = await p.locator("#hero-stage a[href*='pre-release-auditor.vercel.app'][href*='lang=en']").count();
+  assert(enAuditorLinks >= 1, `Expected auditor link with lang=en on /?lang=en, got ${enAuditorLinks}`);
+  await p.keyboard.press("Tab");
+  const activeTag = await p.evaluate(() => document.activeElement?.tagName || "");
+  assert(activeTag === "A" || activeTag === "BUTTON", `Keyboard Tab failed to focus interactive element: ${activeTag}`);
+  await p.getByTestId("hero-brief-cta").click();
+  await p.waitForTimeout(250);
+  assert(p.url().includes("view=brief"), "Hero brief CTA did not navigate to view=brief");
+  await p.goBack();
+  await p.waitForTimeout(250);
+  assert(!p.url().includes("view=brief"), "Back button did not return from brief to portfolio");
+  await p.goForward();
+  await p.waitForTimeout(250);
+  assert(p.url().includes("view=brief"), "Forward button did not restore view=brief");
+  await p.reload({ waitUntil: "networkidle" });
+  assert(p.url().includes("view=brief") && p.url().includes("lang=en"), "Reload lost URL params");
+  console.log("CHECK_EN_LANG_SYNC_AND_HISTORY: ok");
 
   // Assert Ctrl+K dialog
   await p.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
@@ -174,7 +229,9 @@ try {
       briefCheck.lang === "en",
     `Brief check failed: ${JSON.stringify(briefCheck)}`
   );
-  console.log("CHECK_BRIEF_EN_SCREEN:", JSON.stringify(briefCheck));
+  const topFactsCount = await p.getByTestId("brief-top-facts").locator("a").count();
+  assert(topFactsCount === 3, `Expected 3 top facts in HR header, got ${topFactsCount}`);
+  console.log("CHECK_BRIEF_EN_SCREEN:", JSON.stringify({ ...briefCheck, topFactsCount }));
 
   await p.goto(`${BASE_URL}/?lang=ru&view=brief`, { waitUntil: "networkidle" });
   await p.evaluate(() => document.fonts.ready);
@@ -294,13 +351,18 @@ try {
   await m.locator("#hero-stage").scrollIntoViewIfNeeded();
   console.log("CHECK_MOBILE_PORTFOLIO_ALL_SCENES: passed");
 
-  // Verify 360px and 430px Portfolio zero horizontal overflow
+  // Verify 360px, 430px, and landscape orientation switch zero horizontal overflow
   for (const w of [360, 430]) {
     await m.setViewportSize({ width: w, height: 844 });
     await m.waitForTimeout(100);
     assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), `Mobile Portfolio overflow at ${w}px`);
   }
+  await m.setViewportSize({ width: 844, height: 390 });
+  await m.waitForTimeout(120);
+  assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "Landscape 844x390 Portfolio overflow");
   await m.setViewportSize({ width: 390, height: 844 });
+  await m.waitForTimeout(100);
+  assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "Portrait return 390x844 Portfolio overflow");
 
   await m.locator("header [aria-label='Переключить режим просмотра']").getByRole("button", { name: "HR" }).tap();
   await m.waitForTimeout(250);
@@ -368,6 +430,23 @@ try {
   }
   console.log("CHECK_HR_MOBILE_BOUNDS_360_390_430_4LOCALES: passed");
   await mob.close();
+
+  // Clipboard denial fallback test
+  const clipCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await clipCtx.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("Permission denied")) },
+    });
+  });
+  const cp = await clipCtx.newPage();
+  await cp.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
+  await cp.locator("#hero-stage button", { hasText: "tamerlanrakhim135@gmail.com" }).click();
+  await cp.getByTestId("manual-copy-fallback").waitFor({ state: "visible", timeout: 3000 });
+  const fallbackVal = await cp.getByTestId("manual-copy-fallback").locator("input").inputValue();
+  assert(fallbackVal === "tamerlanrakhim135@gmail.com", `Clipboard fallback value mismatch: ${fallbackVal}`);
+  console.log("CHECK_CLIPBOARD_FALLBACK: ok");
+  await clipCtx.close();
 } finally {
   await browser.close();
 }

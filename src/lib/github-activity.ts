@@ -9,6 +9,7 @@ export interface EngineeringCommitItem {
 
 export interface EngineeringActivityResult {
   source: "github" | "snapshot";
+  updatedAt: string;
   items: EngineeringCommitItem[];
 }
 
@@ -20,26 +21,28 @@ const TARGET_REPOS = [
   "telegram-audit-archiver",
 ] as const;
 
+export const SNAPSHOT_UPDATED_AT = "2026-11-29T13:30:00Z";
+
 /**
  * Verified snapshot observed directly from GitHub REST API (2026-11-29).
- * Used automatically whenever GitHub API returns an error / rate-limit or simulateGithubError=1.
+ * Served immediately on SSR so first paint never blocks on external GitHub requests.
  */
 export const FALLBACK_ACTIVITY: EngineeringCommitItem[] = [
   {
-    id: "4884da2",
-    repo: "pre-release-auditor",
-    type: "feat",
-    title: "style: place logic card bottom-left to keep form unobstructed",
-    dateIso: "2026-11-29T12:20:00Z",
-    url: "https://github.com/Aspart7/pre-release-auditor/commit/4884da2ff4f6e3d121579efcdf4d2009d3391cdd",
-  },
-  {
-    id: "57d2c7b",
+    id: "4ab8404",
     repo: "temirlan-about",
     type: "feat",
-    title: "Merge PR #6: reusable hero showcase scene, compact nav, clean resume brief",
-    dateIso: "2026-11-29T11:25:00Z",
-    url: "https://github.com/Aspart7/temirlan-about/commit/57d2c7b15314b0531e91b0fb1448e9c518ef8e11",
+    title: "feat(portfolio): add 2 Claude certs & make all mobile scenes immediately visible and interactive",
+    dateIso: "2026-11-29T13:28:00Z",
+    url: "https://github.com/Aspart7/temirlan-about/commit/4ab8404a554add28dc77ed0717a13a02b572a57b",
+  },
+  {
+    id: "c7a23cc",
+    repo: "pre-release-auditor",
+    type: "fix",
+    title: "fix(ui): keep 'Запись тестового прогона' badge explicit and wrap mobile evidence cards",
+    dateIso: "2026-11-29T13:22:00Z",
+    url: "https://github.com/Aspart7/pre-release-auditor/commit/c7a23cc6d959b02c57e7f25cd0401f2cc701b6fd",
   },
   {
     id: "734271d",
@@ -75,6 +78,14 @@ export const FALLBACK_ACTIVITY: EngineeringCommitItem[] = [
   },
 ];
 
+export function getSnapshotActivity(): EngineeringActivityResult {
+  return {
+    source: "snapshot",
+    updatedAt: SNAPSHOT_UPDATED_AT,
+    items: FALLBACK_ACTIVITY,
+  };
+}
+
 function classifyCommit(message: string): EngineeringCommitItem["type"] {
   const lower = message.trim().toLowerCase();
   if (lower.startsWith("fix")) return "fix";
@@ -98,12 +109,12 @@ export async function getEngineeringActivity(options?: {
   forceFallback?: boolean;
 }): Promise<EngineeringActivityResult> {
   if (options?.forceFallback) {
-    return { source: "snapshot", items: FALLBACK_ACTIVITY };
+    return getSnapshotActivity();
   }
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    const timeoutId = setTimeout(() => controller.abort(), 3200);
 
     const results = await Promise.all(
       TARGET_REPOS.map(async (repo) => {
@@ -148,11 +159,11 @@ export async function getEngineeringActivity(options?: {
       .slice(0, 6);
 
     if (merged.length === 0) {
-      return { source: "snapshot", items: FALLBACK_ACTIVITY };
+      return getSnapshotActivity();
     }
 
-    return { source: "github", items: merged };
+    return { source: "github", updatedAt: new Date().toISOString(), items: merged };
   } catch {
-    return { source: "snapshot", items: FALLBACK_ACTIVITY };
+    return getSnapshotActivity();
   }
 }

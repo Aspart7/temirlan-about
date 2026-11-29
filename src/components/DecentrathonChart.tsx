@@ -136,16 +136,16 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
               </div>
               <p
                 data-testid="decentrathon-kpi-headline"
-                className="font-display text-3xl font-bold tracking-tight tabular-nums text-[#FFB45B] sm:text-5xl"
+                className="ui-transition font-display text-3xl font-bold tracking-tight tabular-nums text-[#FFB45B] sm:text-5xl"
               >
                 {activeHeadline}
               </p>
-              <p className="max-w-xl text-sm leading-relaxed text-[#E3DFD6]">{activeDetail}</p>
+              <p className="ui-transition max-w-xl text-sm leading-relaxed text-[#E3DFD6]">{activeDetail}</p>
             </div>
 
             <div className="space-y-4 rounded-2xl border border-[#F4F0E8]/12 bg-[#151D30] p-5">
               {showSpeed && (
-                <div className="space-y-2.5 border-b border-[#F4F0E8]/10 pb-4 last:border-b-0 last:pb-0">
+                <div className="ui-transition space-y-2.5 border-b border-[#F4F0E8]/10 pb-4 last:border-b-0 last:pb-0">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-sm font-semibold text-[#F4F0E8]">
                       {data.speedLabel}
@@ -165,7 +165,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
-                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25"
+                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25 transition-transform duration-500 ease-out"
                           style={{ transform: "scaleX(1)" }}
                         />
                       </div>
@@ -178,7 +178,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
                           data-testid="decentrathon-speed-bar"
-                          className="bar-scale h-full w-full rounded-full bg-[#FFB45B]"
+                          className="bar-scale h-full w-full rounded-full bg-[#FFB45B] transition-transform duration-500 ease-out"
                           style={{
                             transform: `scaleX(${(entered || reducedMotion ? speedScale : 0.92).toFixed(4)})`,
                           }}
@@ -190,7 +190,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
               )}
 
               {showVram && (
-                <div className="space-y-2.5 pt-1">
+                <div className="ui-transition space-y-2.5 pt-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-sm font-semibold text-[#F4F0E8]">
                       {data.vramLabel}
@@ -210,7 +210,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
-                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25"
+                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25 transition-transform duration-500 ease-out"
                           style={{ transform: "scaleX(1)" }}
                         />
                       </div>
@@ -223,7 +223,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
                           data-testid="decentrathon-vram-bar"
-                          className="bar-scale h-full w-full rounded-full bg-emerald-400"
+                          className="bar-scale h-full w-full rounded-full bg-emerald-400 transition-transform duration-500 ease-out"
                           style={{
                             transform: `scaleX(${(entered || reducedMotion ? vramScale : 0.35).toFixed(4)})`,
                           }}
