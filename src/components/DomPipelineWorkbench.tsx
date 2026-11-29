@@ -2,20 +2,26 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { LocaleContent, PinStepItem } from "@/data/profile";
-import { useInViewOnce, useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
+import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
+import {
+  buildDeepLinkReportUrl,
+  type Locale,
+  type LocaleContent,
+  type PinStepItem,
+} from "@/data/profile";
+import { useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
 
 interface DomPipelineWorkbenchProps {
   demo: LocaleContent["funnelDemo"];
+  locale: Locale;
 }
 
-export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
+export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const frameBoxRef = useRef<HTMLDivElement | null>(null);
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const pinRef = useRef<HTMLDivElement | null>(null);
 
-  const entered = useInViewOnce(sectionRef);
   const isVisible = useIsVisible(sectionRef);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -71,194 +77,224 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
         <div className="flex flex-col justify-between gap-4 border-b border-[#101625]/12 pb-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl space-y-1.5">
+          <div className="max-w-2xl space-y-2">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#9A5200]">
-              {demo.zeroAuthTag}
+              FunnelLens · {demo.zeroAuthTag}
             </p>
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#101625] sm:text-4xl">
-              {demo.pinStepsHeading}
+              {demo.title}
             </h2>
-            <p className="text-sm text-[#4B5264] sm:text-base">{demo.pinStepsSubheading}</p>
-          </div>
-
-          <div
-            className="inline-flex shrink-0 self-start rounded-xl border border-[#101625]/15 bg-white p-1 shadow-sm"
-            role="tablist"
-            aria-label={demo.pinStepsHeading}
-          >
-            {demo.pinSteps.map((step) => {
-              const active = pinStep === step.id;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setPinStep(step.id)}
-                  className={`ui-transition inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold sm:text-sm ${
-                    active
-                      ? "bg-[#101625] text-[#FFB45B] shadow-sm"
-                      : "text-[#4B5264] hover:bg-[#FAF6EE] hover:text-[#101625]"
-                  }`}
-                >
-                  <span className="font-mono text-[11px] opacity-80">{step.stepNumber}</span>
-                  <span>{step.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Interactive Packet-Flow Pipeline Bar: capture.ts -> rubric.ts -> PinCanvas.tsx */}
-        <div className="mt-6 rounded-2xl border border-[#101625]/12 bg-white p-4 shadow-sm">
-          <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-5">
-            <button
-              type="button"
-              onClick={() => setPinStep("element")}
-              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
-                activeStepIdx === 0
-                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
-                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
-              }`}
-            >
-              <span className="block text-[10px] opacity-75">01</span>
-              <span className="font-bold">capture.ts</span>
-            </button>
-
-            <div className="hidden items-center justify-center md:flex">
-              <svg viewBox="0 0 80 16" className="h-4 w-full">
-                <line x1="2" y1="8" x2="78" y2="8" stroke="#CBD5E1" strokeWidth="2" />
-                {!reducedMotion && isVisible && (
-                  <circle r="3.5" cy="8" fill="#D97706">
-                    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 4 0 L 74 0" />
-                  </circle>
-                )}
-              </svg>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setPinStep("coords")}
-              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
-                activeStepIdx === 1
-                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
-                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
-              }`}
-            >
-              <span className="block text-[10px] opacity-75">02</span>
-              <span className="font-bold">rubric.ts</span>
-            </button>
-
-            <div className="hidden items-center justify-center md:flex">
-              <svg viewBox="0 0 80 16" className="h-4 w-full">
-                <line x1="2" y1="8" x2="78" y2="8" stroke="#CBD5E1" strokeWidth="2" />
-                {!reducedMotion && isVisible && (
-                  <circle r="3.5" cy="8" fill="#101625">
-                    <animateMotion
-                      dur="1.4s"
-                      begin="0.45s"
-                      repeatCount="indefinite"
-                      path="M 4 0 L 74 0"
-                    />
-                  </circle>
-                )}
-              </svg>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setPinStep("pin")}
-              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
-                activeStepIdx === 2
-                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
-                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
-              }`}
-            >
-              <span className="block text-[10px] opacity-75">03</span>
-              <span className="font-bold">PinCanvas.tsx</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Visual Workbench + "Break the Pin" Interactive Width Challenge */}
-        <div className="mt-7 grid items-start gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
-            <div className="inline-flex items-center rounded-lg border border-[#101625]/15 bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#9A5200]">
-              {activeStepData.codeRef}
-            </div>
-
-            <h3 className="font-display text-xl font-bold text-[#101625] sm:text-2xl">
-              {activeStepData.title}
-            </h3>
-
             <p className="text-sm leading-relaxed text-[#334155] sm:text-base">
-              {activeStepData.description}
+              {demo.leadSentence}
             </p>
-
-            {/* Mini-Game Control: Try to Break the Pin (1280px -> 390px) */}
-            <div className="space-y-3 rounded-2xl border border-[#101625]/20 bg-white p-4 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-display text-sm font-bold text-[#101625]">
-                  {demo.breakPinTitle}
-                </p>
-                <span
-                  data-testid="break-pin-width-badge"
-                  className="rounded-md bg-[#101625] px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-[#FFB45B]"
-                >
-                  {frameWidth}px
-                </span>
-              </div>
-
-              <input
-                type="range"
-                min={390}
-                max={1280}
-                step={10}
-                value={frameWidth}
-                onChange={(e) => setFrameWidth(Number(e.target.value))}
-                aria-label={demo.widthSliderLabel}
-                data-testid="break-pin-slider"
-                className="h-2 w-full cursor-pointer accent-[#101625]"
-              />
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex gap-1.5">
-                  {[1280, 703, 390].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setFrameWidth(preset)}
-                      className={`ui-transition rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold ${
-                        frameWidth === preset
-                          ? "bg-[#101625] text-[#FFB45B]"
-                          : "bg-[#FAF6EE] text-[#4B5264] hover:text-[#101625]"
-                      }`}
-                    >
-                      {preset}px
-                    </button>
-                  ))}
-                </div>
-                <span className="font-mono text-[11px] font-semibold text-emerald-700">
-                  ✓ {demo.pinLockedBadge} (Δ {pinDriftPx}px)
-                </span>
-              </div>
-
-              <p className="text-xs text-[#4B5264]">{demo.breakPinHint}</p>
-            </div>
           </div>
 
-          {/* Resizable Frame Testing Real Percentage Coordinate Stability */}
-          <div
-            className={`flex flex-col items-center lg:col-span-7 ${
-              entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-            } transition-all duration-500`}
-          >
+          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-end">
+            <a
+              href={buildDeepLinkReportUrl(locale)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ui-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#101625] px-4 py-2 text-xs font-bold text-[#F4F0E8] hover:bg-[#1E2942]"
+            >
+              <span>{demo.openFullReport}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#FFB45B]" />
+            </a>
+            <a
+              href="https://github.com/Aspart7/funnellens"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ui-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#101625]/20 bg-white px-3.5 py-2 font-mono text-xs font-semibold text-[#101625] hover:border-[#9A5200]"
+            >
+              <Github className="h-3.5 w-3.5" />
+              <span>{demo.githubRepo}</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Visual Story Frame + Concise Finding Summary */}
+        <div className="mt-7 grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="space-y-4 lg:col-span-5">
+            <div className="space-y-2.5 rounded-2xl border border-[#101625]/15 bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-md bg-[#FFF6E8] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#9A5200]">
+                  {demo.pinQuestion}
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-[#4B5264]">
+                  {demo.ruleBadge}
+                </span>
+              </div>
+              <h3 className="font-display text-lg font-bold text-[#101625] sm:text-xl">
+                {demo.explanationTitle}
+              </h3>
+              <p className="text-sm leading-relaxed text-[#334155]">
+                {demo.explanationBody}
+              </p>
+              <p className="border-t border-[#101625]/10 pt-2.5 text-xs font-medium text-emerald-800">
+                ✓ {demo.afterResultSummary}
+              </p>
+            </div>
+
+            <details
+              data-testid="funnellens-tech-details"
+              className="rounded-2xl border border-[#101625]/18 bg-white p-4 shadow-sm"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-xs font-bold text-[#101625]">
+                <span>{demo.technicalDetailsToggle} · capture.ts → rubric.ts → PinCanvas.tsx</span>
+                <ChevronDown className="h-4 w-4 text-[#9A5200]" />
+              </summary>
+
+              <div className="mt-4 space-y-4 border-t border-[#101625]/10 pt-4">
+                <dl className="grid grid-cols-1 gap-2 font-mono text-[11px]">
+                  <div className="rounded-lg bg-[#FAF6EE] px-3 py-2 text-[#101625]">
+                    {demo.caseChain.task}
+                  </div>
+                  <div className="rounded-lg bg-[#FAF6EE] px-3 py-2 text-[#101625]">
+                    {demo.caseChain.action}
+                  </div>
+                  <div className="rounded-lg bg-[#FAF6EE] px-3 py-2 text-[#101625]">
+                    {demo.caseChain.check}
+                  </div>
+                  <div className="rounded-lg bg-[#101625] px-3 py-2 text-[#FFB45B]">
+                    {demo.caseChain.code}
+                  </div>
+                </dl>
+
+                {/* Step Tabs + Packet-Flow Pipeline Bar */}
+                <div
+                  className="inline-flex max-w-full flex-wrap rounded-xl border border-[#101625]/15 bg-[#FAF6EE] p-1"
+                  role="tablist"
+                  aria-label={demo.pinStepsHeading}
+                >
+                  {demo.pinSteps.map((step) => {
+                    const active = pinStep === step.id;
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setPinStep(step.id)}
+                        className={`ui-transition inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+                          active
+                            ? "bg-[#101625] text-[#FFB45B] shadow-sm"
+                            : "text-[#4B5264] hover:bg-white hover:text-[#101625]"
+                        }`}
+                      >
+                        <span className="font-mono text-[10px] opacity-80">{step.stepNumber}</span>
+                        <span>{step.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-3 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPinStep("element")}
+                    className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] ${
+                      activeStepIdx === 0
+                        ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
+                        : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625] opacity-80 hover:opacity-100"
+                    }`}
+                  >
+                    <span className="block text-[10px] opacity-75">01</span>
+                    <span className="block truncate font-bold">capture.ts</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPinStep("coords")}
+                    className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] ${
+                      activeStepIdx === 1
+                        ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
+                        : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625] opacity-80 hover:opacity-100"
+                    }`}
+                  >
+                    <span className="block text-[10px] opacity-75">02</span>
+                    <span className="block truncate font-bold">rubric.ts</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPinStep("pin")}
+                    className={`ui-transition min-w-0 rounded-xl border p-2 text-left font-mono text-[11px] ${
+                      activeStepIdx === 2
+                        ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
+                        : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625] opacity-80 hover:opacity-100"
+                    }`}
+                  >
+                    <span className="block text-[10px] opacity-75">03</span>
+                    <span className="block truncate font-bold">PinCanvas.tsx</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2 rounded-xl border border-[#101625]/12 bg-[#FAF6EE] p-3">
+                  <div className="font-mono text-[11px] font-bold text-[#9A5200]">
+                    {activeStepData.codeRef}
+                  </div>
+                  <p className="text-xs font-bold text-[#101625]">{activeStepData.title}</p>
+                  <p className="text-xs leading-relaxed text-[#334155]">{activeStepData.description}</p>
+                </div>
+
+                {/* Break-the-Pin Width Control */}
+                <div className="space-y-2.5 rounded-xl border border-[#101625]/15 bg-[#FAF6EE] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-display text-xs font-bold text-[#101625]">
+                      {demo.breakPinTitle}
+                    </p>
+                    <span
+                      data-testid="break-pin-width-badge"
+                      className="rounded-md bg-[#101625] px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#FFB45B]"
+                    >
+                      {frameWidth}px
+                    </span>
+                  </div>
+
+                  <input
+                    type="range"
+                    min={390}
+                    max={1280}
+                    step={10}
+                    value={frameWidth}
+                    onChange={(e) => setFrameWidth(Number(e.target.value))}
+                    aria-label={demo.widthSliderLabel}
+                    data-testid="break-pin-slider"
+                    className="h-2 w-full cursor-pointer accent-[#101625]"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex gap-1.5">
+                      {[1280, 703, 390].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setFrameWidth(preset)}
+                          className={`ui-transition rounded-lg px-2 py-1 font-mono text-[10.5px] font-semibold ${
+                            frameWidth === preset
+                              ? "bg-[#101625] text-[#FFB45B]"
+                              : "bg-white text-[#4B5264] hover:text-[#101625]"
+                          }`}
+                        >
+                          {preset}px
+                        </button>
+                      ))}
+                    </div>
+                    <span className="font-mono text-[10.5px] font-semibold text-emerald-700">
+                      ✓ {demo.pinLockedBadge} (Δ {pinDriftPx}px)
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#4B5264]">{demo.breakPinHint}</p>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          {/* Resizable Frame Testing Real Percentage Coordinate Stability (Always Visible) */}
+          <div className="flex min-w-0 flex-col items-center lg:col-span-7">
             <div
               ref={frameBoxRef}
               data-testid="resizable-ledgerlane-frame"
               data-pin-drift={pinDriftPx}
-              style={{ width: `${widthPct}%`, minWidth: "265px", maxWidth: "100%" }}
-              className="relative aspect-[16/10] overflow-hidden rounded-2xl border-2 border-[#101625]/25 bg-white shadow-xl transition-[width] duration-200 ease-out"
+              style={{ width: `${widthPct}%`, minWidth: "240px", maxWidth: "100%" }}
+              className="touch-pan-y relative aspect-[16/10] overflow-hidden rounded-2xl border-2 border-[#101625]/25 bg-white shadow-xl transition-[width] duration-200 ease-out"
             >
               <Image
                 src="/demos/ledgerlane.svg"

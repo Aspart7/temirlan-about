@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Clock, GitCommitHorizontal, Send } from "lucide-react";
 import type { Locale, LocaleContent } from "@/data/profile";
 import type { EngineeringActivityResult } from "@/lib/github-activity";
-import { useInViewOnce, useIsVisible } from "@/hooks/useMotionGuards";
+import { useIsVisible } from "@/hooks/useMotionGuards";
 
 interface EngineeringActivityFeedProps {
   data: LocaleContent["activity"];
-  activity: EngineeringActivityResult;
+  initialActivity: EngineeringActivityResult;
   locale: Locale;
+  simulateError?: boolean;
 }
 
 const SHORT_MONTHS: Record<Locale, readonly string[]> = {
@@ -28,15 +29,47 @@ function formatShortDate(iso: string, locale: Locale): string {
   return `${day} ${month}`;
 }
 
+function formatUpdatedStamp(iso: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return dt.toISOString().replace("T", " ").slice(0, 16) + " UTC";
+}
+
 export function EngineeringActivityFeed({
   data,
-  activity,
+  initialActivity,
   locale,
+  simulateError = false,
 }: EngineeringActivityFeedProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const entered = useInViewOnce(sectionRef);
   const isVisible = useIsVisible(sectionRef);
+  const [activity, setActivity] = useState<EngineeringActivityResult>(initialActivity);
   const [astanaTime, setAstanaTime] = useState<string>("—:—:—");
+
+  // Off-critical-path async GitHub refresh (falls back gracefully to verified snapshot on failure)
+  useEffect(() => {
+    if (simulateError) {
+      setActivity(initialActivity);
+      return;
+    }
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch("/api/activity", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = (await res.json()) as EngineeringActivityResult;
+        if (!cancelled && Array.isArray(json.items) && json.items.length > 0) {
+          setActivity(json);
+        }
+      } catch {
+        // Retain snapshot cleanly on offline/rate-limit failure
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialActivity, simulateError]);
 
   useEffect(() => {
     const updateClock = () => {
@@ -81,22 +114,30 @@ export function EngineeringActivityFeed({
                   {data.title}
                 </h2>
               </div>
-              <span
-                data-testid="activity-source-badge"
-                className={`rounded-full border px-3 py-1 font-mono text-[11px] font-semibold ${
-                  activity.source === "github"
-                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
-                    : "border-[#FFB45B]/35 bg-[#FFB45B]/10 text-[#FFB45B]"
-                }`}
-              >
-                {activity.source === "github" ? data.liveBadge : data.fallbackBadge}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  data-testid="activity-source-badge"
+                  className={`rounded-full border px-3 py-1 font-mono text-[11px] font-semibold ${
+                    activity.source === "github"
+                      ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                      : "border-[#FFB45B]/35 bg-[#FFB45B]/10 text-[#FFB45B]"
+                  }`}
+                >
+                  {activity.source === "github" ? data.liveBadge : data.fallbackBadge}
+                </span>
+                <span
+                  data-testid="activity-updated-at"
+                  className="font-mono text-[10px] text-[#8E8B82]"
+                >
+                  {formatUpdatedStamp(activity.updatedAt)}
+                </span>
+              </div>
             </div>
 
             <p className="text-xs text-[#B5B1A7] sm:text-sm">{data.subtitle}</p>
 
             <ul className="divide-y divide-[#F4F0E8]/10 overflow-hidden rounded-2xl border border-[#F4F0E8]/12 bg-[#0B101C]">
-              {activity.items.map((item, idx) => {
+              {activity.items.map((item) => {
                 const badgeClass =
                   item.type === "feat"
                     ? "bg-emerald-500/15 text-emerald-300"
@@ -107,14 +148,9 @@ export function EngineeringActivityFeed({
                 return (
                   <li
                     key={`${item.repo}-${item.id}`}
-                    style={{
-                      transitionDelay: `${Math.min(idx * 55, 280)}ms`,
-                    }}
-                    className={`ui-transition flex flex-col justify-between gap-2 px-4 py-3 sm:flex-row sm:items-center ${
-                      entered ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
-                    }`}
+                    className="ui-transition flex flex-col justify-between gap-2 px-4 py-3 sm:flex-row sm:items-center"
                   >
-                    <div className="flex min-w-0 items-start gap-2.5 sm:items-center">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 sm:flex-nowrap">
                       <span
                         className={`shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${badgeClass}`}
                       >
@@ -123,7 +159,9 @@ export function EngineeringActivityFeed({
                       <span className="shrink-0 font-mono text-[11px] font-semibold text-[#FFB45B]">
                         {item.repo}
                       </span>
-                      <span className="truncate text-xs text-[#E3DFD6]">{item.title}</span>
+                      <span className="line-clamp-2 min-w-0 text-xs text-[#E3DFD6] sm:line-clamp-none sm:truncate">
+                        {item.title}
+                      </span>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-3 self-end font-mono text-[11px] sm:self-center">

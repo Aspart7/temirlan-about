@@ -52,7 +52,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [entered, reducedMotion, focus]);
+  }, [entered, reducedMotion]);
 
   const showSpeed = focus === "all" || focus === "speed";
   const showVram = focus === "all" || focus === "vram";
@@ -94,7 +94,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
           </div>
 
           <div
-            className="inline-flex shrink-0 self-start rounded-xl border border-[#F4F0E8]/15 bg-[#151D30] p-1"
+            className="inline-flex max-w-full flex-wrap self-start rounded-xl border border-[#F4F0E8]/15 bg-[#151D30] p-1"
             role="tablist"
             aria-label={data.baselineTitle}
           >
@@ -124,28 +124,28 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
         </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[#FFB45B]/45 bg-[#FFB45B]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FFB45B]">
+                <span className="max-w-full break-words rounded-full border border-[#FFB45B]/45 bg-[#FFB45B]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FFB45B]">
                   {data.teamResultShort}
                 </span>
-                <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                <span className="max-w-full break-words rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
                   {data.myContributionShort}
                 </span>
               </div>
               <p
                 data-testid="decentrathon-kpi-headline"
-                className="font-display text-3xl font-bold tracking-tight tabular-nums text-[#FFB45B] sm:text-5xl"
+                className="ui-transition font-display text-3xl font-bold tracking-tight tabular-nums text-[#FFB45B] sm:text-5xl"
               >
                 {activeHeadline}
               </p>
-              <p className="max-w-xl text-sm leading-relaxed text-[#E3DFD6]">{activeDetail}</p>
+              <p className="ui-transition max-w-xl text-sm leading-relaxed text-[#E3DFD6]">{activeDetail}</p>
             </div>
 
             <div className="space-y-4 rounded-2xl border border-[#F4F0E8]/12 bg-[#151D30] p-5">
               {showSpeed && (
-                <div className="space-y-2.5 border-b border-[#F4F0E8]/10 pb-4 last:border-b-0 last:pb-0">
+                <div className="ui-transition space-y-2.5 border-b border-[#F4F0E8]/10 pb-4 last:border-b-0 last:pb-0">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-sm font-semibold text-[#F4F0E8]">
                       {data.speedLabel}
@@ -165,22 +165,22 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
-                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25"
-                          style={{ transform: entered ? "scaleX(1)" : "scaleX(0)" }}
+                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25 transition-transform duration-500 ease-out"
+                          style={{ transform: "scaleX(1)" }}
                         />
                       </div>
                     </div>
                     <div>
-                      <div className="mb-1 flex justify-between font-medium text-[#F4F0E8]">
+                      <div className="mb-1 flex flex-wrap justify-between gap-1 font-medium text-[#F4F0E8]">
                         <span>Team Toak (QLoRA)</span>
                         <span className="font-mono text-[#FFB45B]">{data.speedAfter}</span>
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
                           data-testid="decentrathon-speed-bar"
-                          className="bar-scale h-full w-full rounded-full bg-[#FFB45B]"
+                          className="bar-scale h-full w-full rounded-full bg-[#FFB45B] transition-transform duration-500 ease-out"
                           style={{
-                            transform: entered ? `scaleX(${speedScale.toFixed(4)})` : "scaleX(0)",
+                            transform: `scaleX(${(entered || reducedMotion ? speedScale : 0.92).toFixed(4)})`,
                           }}
                         />
                       </div>
@@ -190,7 +190,7 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
               )}
 
               {showVram && (
-                <div className="space-y-2.5 pt-1">
+                <div className="ui-transition space-y-2.5 pt-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-sm font-semibold text-[#F4F0E8]">
                       {data.vramLabel}
@@ -210,22 +210,22 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
-                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25"
-                          style={{ transform: entered ? "scaleX(1)" : "scaleX(0)" }}
+                          className="bar-scale h-full w-full rounded-full bg-[#F4F0E8]/25 transition-transform duration-500 ease-out"
+                          style={{ transform: "scaleX(1)" }}
                         />
                       </div>
                     </div>
                     <div>
-                      <div className="mb-1 flex justify-between font-medium text-[#F4F0E8]">
+                      <div className="mb-1 flex flex-wrap justify-between gap-1 font-medium text-[#F4F0E8]">
                         <span>Team Toak (~1 GB)</span>
                         <span className="font-mono text-emerald-400">{data.vramAfter}</span>
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-[#0D1321]">
                         <div
                           data-testid="decentrathon-vram-bar"
-                          className="bar-scale h-full w-full rounded-full bg-emerald-400"
+                          className="bar-scale h-full w-full rounded-full bg-emerald-400 transition-transform duration-500 ease-out"
                           style={{
-                            transform: entered ? `scaleX(${vramScale.toFixed(4)})` : "scaleX(0)",
+                            transform: `scaleX(${(entered || reducedMotion ? vramScale : 0.35).toFixed(4)})`,
                           }}
                         />
                       </div>
@@ -238,25 +238,39 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-[#FFB45B]/35 bg-[#151D30] p-6 shadow-xl lg:col-span-5">
-            <div className="space-y-3">
+          <div className="space-y-4 rounded-2xl border border-[#FFB45B]/35 bg-[#151D30] p-6 shadow-xl lg:col-span-5">
+            <div className="space-y-1.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B5B1A7]">
+                {data.experimentTitle}
+              </p>
+              <p className="text-xs leading-relaxed text-[#D8D3C9]">{data.experimentBody}</p>
+            </div>
+
+            <div className="space-y-1.5 border-t border-[#F4F0E8]/10 pt-3">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
                 {data.myRoleTitle}
               </p>
-              <p className="text-sm leading-relaxed text-[#F4F0E8] sm:text-base">
-                {data.myRoleBody}
+              <p className="text-sm leading-relaxed text-[#F4F0E8]">{data.myRoleBody}</p>
+            </div>
+
+            <div className="space-y-1.5 border-t border-[#F4F0E8]/10 pt-3">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                {data.metricMeaningTitle}
               </p>
+              <p className="text-xs leading-relaxed text-[#E3DFD6]">{data.metricMeaningBody}</p>
             </div>
-            <div className="mt-6 flex flex-wrap gap-2 border-t border-[#F4F0E8]/10 pt-4">
-              {data.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-md border border-[#F4F0E8]/14 bg-[#0D1321] px-2.5 py-1 font-mono text-[11px] text-[#E3DFD6]"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+
+            <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/75 px-3 py-2 font-mono text-[10.5px]">
+              <summary className="cursor-pointer list-none font-semibold text-[#B5B1A7] hover:text-[#F4F0E8]">
+                {data.stack.join(" · ")}
+              </summary>
+              <div className="mt-2 space-y-1.5 border-t border-[#F4F0E8]/10 pt-2 text-[#D8D3C9]">
+                <p>{data.caseChain.task}</p>
+                <p>{data.caseChain.action}</p>
+                <p>{data.caseChain.check}</p>
+                <p className="text-[#FFB45B]">{data.caseChain.code}</p>
+              </div>
+            </details>
           </div>
         </div>
       </div>

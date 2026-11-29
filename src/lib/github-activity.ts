@@ -9,21 +9,41 @@ export interface EngineeringCommitItem {
 
 export interface EngineeringActivityResult {
   source: "github" | "snapshot";
+  updatedAt: string;
   items: EngineeringCommitItem[];
 }
 
 const TARGET_REPOS = [
+  "pre-release-auditor",
   "temirlan-about",
   "funnellens",
   "web-security-auditor",
   "telegram-audit-archiver",
 ] as const;
 
+export const SNAPSHOT_UPDATED_AT = "2026-11-29T13:30:00Z";
+
 /**
  * Verified snapshot observed directly from GitHub REST API (2026-11-29).
- * Used automatically whenever GitHub API returns an error / rate-limit or simulateGithubError=1.
+ * Served immediately on SSR so first paint never blocks on external GitHub requests.
  */
 export const FALLBACK_ACTIVITY: EngineeringCommitItem[] = [
+  {
+    id: "4ab8404",
+    repo: "temirlan-about",
+    type: "feat",
+    title: "feat(portfolio): add 2 Claude certs & make all mobile scenes immediately visible and interactive",
+    dateIso: "2026-11-29T13:28:00Z",
+    url: "https://github.com/Aspart7/temirlan-about/commit/4ab8404a554add28dc77ed0717a13a02b572a57b",
+  },
+  {
+    id: "c7a23cc",
+    repo: "pre-release-auditor",
+    type: "fix",
+    title: "fix(ui): keep 'Запись тестового прогона' badge explicit and wrap mobile evidence cards",
+    dateIso: "2026-11-29T13:22:00Z",
+    url: "https://github.com/Aspart7/pre-release-auditor/commit/c7a23cc6d959b02c57e7f25cd0401f2cc701b6fd",
+  },
   {
     id: "734271d",
     repo: "funnellens",
@@ -33,28 +53,12 @@ export const FALLBACK_ACTIVITY: EngineeringCommitItem[] = [
     url: "https://github.com/Aspart7/funnellens/commit/734271d88c6c1bde6b06dc1887f23b2d4bfb6ea9",
   },
   {
-    id: "11bfe79",
-    repo: "temirlan-about",
-    type: "feat",
-    title: "feat: dark editorial portfolio (#101625/#F4F0E8/#FFB45B), interactive phone demo (#3)",
-    dateIso: "2026-11-28T20:57:44Z",
-    url: "https://github.com/Aspart7/temirlan-about/commit/11bfe79c1763ddabcb4c738565cdfb74244f0080",
-  },
-  {
     id: "cc566ce",
     repo: "funnellens",
     type: "feat",
     title: "feat(integrations): wire Firebase Google Auth, Stripe Test Checkout & Trigger config (#7)",
     dateIso: "2026-11-28T20:35:57Z",
     url: "https://github.com/Aspart7/funnellens/commit/cc566ced617d0a6a9807ad6b9ea0222dcbc86888",
-  },
-  {
-    id: "6128a89",
-    repo: "funnellens",
-    type: "fix",
-    title: "fix(ui): add app icon.svg and prevent LedgerLane pin #1/#2 overlap (#6)",
-    dateIso: "2026-11-28T10:44:42Z",
-    url: "https://github.com/Aspart7/funnellens/commit/6128a89e96a39a81a30557fc0dd123caf1522b9e",
   },
   {
     id: "6bc9d7b",
@@ -73,6 +77,14 @@ export const FALLBACK_ACTIVITY: EngineeringCommitItem[] = [
     url: "https://github.com/Aspart7/web-security-auditor/commit/59249ec23a8c3ba0e397d3811794e4a09748770a",
   },
 ];
+
+export function getSnapshotActivity(): EngineeringActivityResult {
+  return {
+    source: "snapshot",
+    updatedAt: SNAPSHOT_UPDATED_AT,
+    items: FALLBACK_ACTIVITY,
+  };
+}
 
 function classifyCommit(message: string): EngineeringCommitItem["type"] {
   const lower = message.trim().toLowerCase();
@@ -97,12 +109,12 @@ export async function getEngineeringActivity(options?: {
   forceFallback?: boolean;
 }): Promise<EngineeringActivityResult> {
   if (options?.forceFallback) {
-    return { source: "snapshot", items: FALLBACK_ACTIVITY };
+    return getSnapshotActivity();
   }
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    const timeoutId = setTimeout(() => controller.abort(), 3200);
 
     const results = await Promise.all(
       TARGET_REPOS.map(async (repo) => {
@@ -147,11 +159,11 @@ export async function getEngineeringActivity(options?: {
       .slice(0, 6);
 
     if (merged.length === 0) {
-      return { source: "snapshot", items: FALLBACK_ACTIVITY };
+      return getSnapshotActivity();
     }
 
-    return { source: "github", items: merged };
+    return { source: "github", updatedAt: new Date().toISOString(), items: merged };
   } catch {
-    return { source: "snapshot", items: FALLBACK_ACTIVITY };
+    return getSnapshotActivity();
   }
 }

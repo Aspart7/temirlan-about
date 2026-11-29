@@ -6,6 +6,7 @@ import { ArrowUpRight, Award, Check, Mail, Search, Send, Sparkles } from "lucide
 import {
   LOCALES,
   PROFILE_CONTENT,
+  PUBLIC_PORTFOLIO_ORIGIN,
   type Locale,
   type ViewMode,
 } from "@/data/profile";
@@ -34,6 +35,7 @@ interface PortfolioClientProps {
   initialLocale: Locale;
   initialView: ViewMode;
   initialActivity: EngineeringActivityResult;
+  simulateGithubError?: boolean;
 }
 
 const PORTFOLIO_SECTION_IDS = [
@@ -70,11 +72,13 @@ export function PortfolioClient({
   initialLocale,
   initialView,
   initialActivity,
+  simulateGithubError = false,
 }: PortfolioClientProps) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [view, setView] = useState<ViewMode>(initialView);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [manualCopyText, setManualCopyText] = useState<string | null>(null);
   const [activeTimelineIdx, setActiveTimelineIdx] = useState(0);
   const [headerCompact, setHeaderCompact] = useState(false);
   const [crossfading, setCrossfading] = useState(false);
@@ -84,8 +88,26 @@ export function PortfolioClient({
 
   const timelineRef = useRef<HTMLElement | null>(null);
   const learningRef = useRef<HTMLDivElement | null>(null);
+  const paletteTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const paletteOpenerRef = useRef<HTMLElement | null>(null);
   const timelineEntered = useInViewOnce(timelineRef);
   const learningEntered = useInViewOnce(learningRef);
+
+  const openPalette = useCallback(() => {
+    paletteOpenerRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : paletteTriggerRef.current;
+    setPaletteOpen(true);
+  }, []);
+
+  const closePalette = useCallback(() => {
+    setPaletteOpen(false);
+    const opener = paletteOpenerRef.current ?? paletteTriggerRef.current;
+    requestAnimationFrame(() => {
+      opener?.focus();
+    });
+  }, []);
 
   const { reduced, userOverride, toggleReducedMotion } = useReducedMotionControl();
   const content = PROFILE_CONTENT[locale];
@@ -219,33 +241,57 @@ export function PortfolioClient({
     window.setTimeout(() => setToast(null), 2400);
   }, []);
 
-  const copyEmail = useCallback(() => {
-    void navigator.clipboard?.writeText("tamerlanrakhim135@gmail.com");
-    setEmailCopied(true);
-    window.setTimeout(() => setEmailCopied(false), 1800);
-    showToast(content.hero.copiedEmail);
-  }, [content.hero.copiedEmail, showToast]);
+  const tryCopyText = useCallback(async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        setManualCopyText(null);
+        return true;
+      }
+    } catch {
+      // Clipboard denied or unavailable; surface manual selection input
+    }
+    setManualCopyText(text);
+    return false;
+  }, []);
 
-  const copyBriefLink = useCallback(() => {
-    const url = new URL(window.location.href);
+  const copyEmail = useCallback(async (): Promise<boolean> => {
+    const ok = await tryCopyText("tamerlanrakhim135@gmail.com");
+    if (ok) {
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 1800);
+      showToast(content.hero.copiedEmail);
+    }
+    return ok;
+  }, [content.hero.copiedEmail, showToast, tryCopyText]);
+
+  const copyBriefLink = useCallback(async (): Promise<boolean> => {
+    const url = new URL("/", PUBLIC_PORTFOLIO_ORIGIN);
     url.searchParams.set("lang", locale);
     url.searchParams.set("view", "brief");
-    void navigator.clipboard?.writeText(url.toString());
-    showToast(content.brief.copiedLink);
-  }, [content.brief.copiedLink, locale, showToast]);
+    const ok = await tryCopyText(url.toString());
+    if (ok) {
+      showToast(content.brief.copiedLink);
+    }
+    return ok;
+  }, [content.brief.copiedLink, locale, showToast, tryCopyText]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
-      } else if (e.key === "Escape") {
-        setPaletteOpen(false);
+        if (paletteOpen) {
+          closePalette();
+        } else {
+          openPalette();
+        }
+      } else if (e.key === "Escape" && paletteOpen) {
+        closePalette();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [paletteOpen, openPalette, closePalette]);
 
   const navItems = isBrief
     ? [
@@ -389,7 +435,7 @@ export function PortfolioClient({
                   : "border-[#F4F0E8]/15 bg-[#151D30]"
               }`}
               role="group"
-              aria-label="Language switcher"
+              aria-label={content.nav.langSwitcherLabel}
             >
               {LOCALES.map((item) => (
                 <button
@@ -435,8 +481,10 @@ export function PortfolioClient({
 
             {/* Search / Ctrl+K Trigger */}
             <button
+              ref={paletteTriggerRef}
               type="button"
-              onClick={() => setPaletteOpen(true)}
+              data-testid="palette-trigger"
+              onClick={openPalette}
               aria-label={content.nav.cmdHint}
               className={`ui-transition inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl border px-2 py-1 text-xs font-semibold active:scale-[0.97] sm:px-2.5 ${
                 isBrief
@@ -470,18 +518,19 @@ export function PortfolioClient({
               handleSelectView("portfolio", resolved);
             }}
             onCopyBriefLink={copyBriefLink}
+            onCopyEmail={copyEmail}
           />
         ) : (
           <div>
             <HeroInterfaceSlice
               hero={content.hero}
-              demo={content.funnelDemo}
+              preRelease={content.preReleaseDemo}
               locale={locale}
               onCopyEmail={copyEmail}
               onSwitchToBrief={() => handleSelectView("brief")}
             />
 
-            <DomPipelineWorkbench demo={content.funnelDemo} />
+            <DomPipelineWorkbench demo={content.funnelDemo} locale={locale} />
 
             <DecentrathonChart data={content.decentrathon} />
 
@@ -537,13 +586,6 @@ export function PortfolioClient({
                             key={`${entry.period}-${entry.title}`}
                             onMouseEnter={() => setActiveTimelineIdx(idx)}
                             onClick={() => setActiveTimelineIdx(idx)}
-                            style={{
-                              clipPath:
-                                timelineEntered || reduced
-                                  ? "inset(0 0 0% 0 round 16px)"
-                                  : "inset(0 0 18% 0 round 16px)",
-                              transitionDelay: `${Math.min(idx * 45, 200)}ms`,
-                            }}
                             className={`ui-transition relative cursor-pointer rounded-2xl border p-4 ${
                               active
                                 ? "border-[#FFB45B]/50 bg-[#151D30] shadow-lg"
@@ -612,10 +654,10 @@ export function PortfolioClient({
                           onPointerLeave={(e) => {
                             e.currentTarget.style.transform = "";
                           }}
-                          className="ui-transition group flex min-h-[58px] items-center justify-between gap-3 rounded-xl border border-[#F4F0E8]/12 bg-[#151D30] p-3.5 hover:border-[#FFB45B]/55 active:scale-[0.99]"
+                          className="ui-transition group flex min-h-[58px] flex-col items-start justify-between gap-2 rounded-xl border border-[#F4F0E8]/12 bg-[#151D30] p-3.5 hover:border-[#FFB45B]/55 active:scale-[0.99] sm:flex-row sm:items-center sm:gap-3"
                         >
-                          <div>
-                            <p className="text-xs font-semibold text-[#F4F0E8] group-hover:text-[#FFB45B] sm:text-sm">
+                          <div className="min-w-0 break-words">
+                            <p className="break-words text-xs font-semibold text-[#F4F0E8] group-hover:text-[#FFB45B] sm:text-sm">
                               {cert.title}
                             </p>
                             <p className="text-[11px] text-[#B5B1A7]">
@@ -749,8 +791,9 @@ export function PortfolioClient({
 
             <EngineeringActivityFeed
               data={content.activity}
-              activity={initialActivity}
+              initialActivity={initialActivity}
               locale={locale}
+              simulateError={simulateGithubError}
             />
           </div>
         )}
@@ -769,7 +812,7 @@ export function PortfolioClient({
       {paletteOpen && (
         <CommandPalette
           open={paletteOpen}
-          onClose={() => setPaletteOpen(false)}
+          onClose={closePalette}
           content={content}
           locale={locale}
           view={view}
@@ -778,6 +821,40 @@ export function PortfolioClient({
           onCopyEmail={copyEmail}
           onCopyBriefLink={copyBriefLink}
         />
+      )}
+
+      {manualCopyText && (
+        <div
+          role="dialog"
+          aria-label={content.nav.manualCopyLabel}
+          data-testid="manual-copy-fallback"
+          className={`print-hide fixed bottom-5 left-5 right-5 z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border p-3 shadow-2xl ${
+            isBrief
+              ? "border-[#141824]/20 bg-white text-[#141824]"
+              : "border-[#FFB45B]/45 bg-[#151D30] text-[#F4F0E8]"
+          }`}
+        >
+          <input
+            type="text"
+            readOnly
+            value={manualCopyText}
+            aria-label={content.nav.manualCopyLabel}
+            onFocus={(e) => e.currentTarget.select()}
+            className={`min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 font-mono text-xs ${
+              isBrief
+                ? "border-[#141824]/15 bg-[#FAF6EE] text-[#141824]"
+                : "border-[#F4F0E8]/20 bg-[#0D1321] text-[#F4F0E8]"
+            }`}
+          />
+          <button
+            type="button"
+            onClick={() => setManualCopyText(null)}
+            aria-label={content.nav.manualCopyCloseLabel}
+            className="min-h-[32px] shrink-0 rounded-lg border border-current/20 px-2.5 py-1 text-xs font-semibold"
+          >
+            ✕
+          </button>
+        </div>
       )}
 
       {toast && (

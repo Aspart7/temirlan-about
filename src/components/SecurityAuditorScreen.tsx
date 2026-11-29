@@ -23,6 +23,7 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
     "$ py web_auditor.py http://127.0.0.1:8080/vulnerable"
   );
   const [gaugeScore, setGaugeScore] = useState<number>(0);
+  const prevScoreRef = useRef<number>(0);
 
   const fullCmd = `$ py web_auditor.py http://127.0.0.1:8080/${target}`;
   const targetScore = target === "hardened" ? 96 : 0;
@@ -52,15 +53,20 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
     return () => window.clearInterval(id);
   }, [entered, fullCmd, reducedMotion]);
 
-  // Smooth SVG score gauge sweep between 0 and 96
+  // Smooth SVG score gauge sweep from previous score to targetScore (instant when reduced-motion)
   useEffect(() => {
-    if (!entered) return;
     if (reducedMotion) {
+      prevScoreRef.current = targetScore;
       setGaugeScore(targetScore);
       return;
     }
 
-    const startVal = target === "hardened" ? 0 : 96;
+    const startVal = prevScoreRef.current;
+    if (startVal === targetScore) {
+      setGaugeScore(targetScore);
+      return;
+    }
+
     const start = performance.now();
     let raf = 0;
 
@@ -68,17 +74,19 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
       const t = Math.min(1, (now - start) / MOTION_DURATIONS.lg);
       const ease = 1 - Math.pow(1 - t, 3);
       const current = Math.round(startVal + (targetScore - startVal) * ease);
+      prevScoreRef.current = current;
       setGaugeScore(current);
       if (t < 1) {
         raf = requestAnimationFrame(tick);
       } else {
+        prevScoreRef.current = targetScore;
         setGaugeScore(targetScore);
       }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [entered, reducedMotion, target, targetScore]);
+  }, [reducedMotion, targetScore]);
 
   const activeRows = target === "vulnerable" ? data.vulnerableFindings : data.hardenedChecks;
   const selectedRow = activeRows.find((r) => r.id === selectedId) ?? activeRows[0];
@@ -126,22 +134,18 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
           </a>
         </div>
 
-        <div
-          className={`mt-7 overflow-hidden rounded-2xl border border-[#F4F0E8]/18 bg-[#090E19] shadow-2xl transition-all duration-500 ${
-            entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-          }`}
-        >
+        <div className="mt-7 overflow-hidden rounded-2xl border border-[#F4F0E8]/18 bg-[#090E19] shadow-2xl">
           {/* Top Terminal Bar + Target Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F4F0E8]/12 bg-[#0F1626] px-4 py-3">
-            <div className="flex items-center gap-2.5 font-mono text-xs">
-              <Terminal className="h-4 w-4 text-[#FFB45B]" />
-              <span data-testid="auditor-cli-command" className="text-[#F4F0E8]">
+            <div className="flex min-w-0 items-center gap-2.5 font-mono text-xs">
+              <Terminal className="h-4 w-4 shrink-0 text-[#FFB45B]" />
+              <span data-testid="auditor-cli-command" className="break-all text-[#F4F0E8] sm:break-normal">
                 {typedCmd}
               </span>
             </div>
 
             <div
-              className="inline-flex rounded-xl border border-[#F4F0E8]/15 bg-[#151D30] p-1"
+              className="inline-flex max-w-full flex-wrap rounded-xl border border-[#F4F0E8]/15 bg-[#151D30] p-1"
               role="tablist"
               aria-label={data.title}
             >
@@ -251,13 +255,13 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-12">
-            {/* Rows List With Stagger Entrance */}
-            <div className="divide-y divide-[#F4F0E8]/10 border-b border-[#F4F0E8]/10 lg:col-span-6 lg:border-b-0 lg:border-r">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Rows List (Always Visible on Mobile & Desktop) */}
+            <div className="min-w-0 divide-y divide-[#F4F0E8]/10 border-b border-[#F4F0E8]/10 lg:col-span-6 lg:border-b-0 lg:border-r">
               <div className="px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-[#B5B1A7]">
                 {data.selectRowHint}
               </div>
-              {activeRows.map((row, idx) => {
+              {activeRows.map((row) => {
                 const active = selectedRow?.id === row.id;
                 const badgeCls =
                   row.status === "PASS"
@@ -274,10 +278,7 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
                     type="button"
                     onClick={() => setSelectedId(row.id)}
                     aria-pressed={active}
-                    style={{ transitionDelay: `${Math.min(idx * 45, 220)}ms` }}
                     className={`ui-transition flex min-h-[54px] w-full items-center justify-between gap-3 border-l-4 px-4 py-3 text-left ${
-                      entered ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
-                    } ${
                       active
                         ? "border-l-[#FFB45B] bg-[#162038] text-[#F4F0E8]"
                         : "border-l-transparent text-[#D8D3C9] hover:bg-[#10182B]"

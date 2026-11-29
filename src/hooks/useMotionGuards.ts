@@ -103,7 +103,7 @@ export function usePrefersReducedMotion(): boolean {
  */
 export function useInViewOnce(
   ref: RefObject<HTMLElement | null>,
-  rootMargin = "0px 0px -8% 0px"
+  rootMargin = "120px 0px 120px 0px"
 ): boolean {
   const reduced = usePrefersReducedMotion();
   const [hasEntered, setHasEntered] = useState(false);
@@ -114,23 +114,50 @@ export function useInViewOnce(
       return;
     }
     const node = ref.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
+    if (!node) {
       setHasEntered(true);
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setHasEntered(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin }
-    );
+    const checkRect = () => {
+      const r = node.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      if (r.top <= vh + 120 && r.bottom >= -120) {
+        setHasEntered(true);
+        return true;
+      }
+      return false;
+    };
 
-    observer.observe(node);
-    return () => observer.disconnect();
+    if (checkRect()) return;
+
+    const safetyTimer = window.setTimeout(() => setHasEntered(true), 1200);
+    const onScroll = () => {
+      if (checkRect()) {
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setHasEntered(true);
+            observer?.disconnect();
+          }
+        },
+        { threshold: 0, rootMargin }
+      );
+      observer.observe(node);
+    }
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+      window.removeEventListener("scroll", onScroll);
+      observer?.disconnect();
+    };
   }, [reduced, ref, rootMargin]);
 
   return reduced || hasEntered;

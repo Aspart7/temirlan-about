@@ -1,6 +1,6 @@
 import { PortfolioClient } from "@/components/PortfolioClient";
 import type { Locale, ViewMode } from "@/data/profile";
-import { getEngineeringActivity } from "@/lib/github-activity";
+import { getSnapshotActivity } from "@/lib/github-activity";
 
 function resolveLocale(raw?: string | string[]): Locale {
   const val = Array.isArray(raw) ? raw[0] : raw;
@@ -34,15 +34,15 @@ export default async function HomePage({
     ? resolved.simulateGithubError[0]
     : resolved.simulateGithubError;
 
-  const initialActivity = await getEngineeringActivity({
-    forceFallback: forceFallbackRaw === "1",
-  });
+  // Serve synchronous verified snapshot on SSR; client refreshes live GitHub commits asynchronously.
+  const initialActivity = getSnapshotActivity();
 
   return (
     <PortfolioClient
       initialLocale={initialLocale}
       initialView={initialView}
       initialActivity={initialActivity}
+      simulateGithubError={forceFallbackRaw === "1"}
     />
   );
 }

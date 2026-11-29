@@ -27,12 +27,11 @@ interface ShowcaseAuditSceneProps {
 }
 
 /**
- * Reusable interactive UI-audit stage:
- * - Static finished composition on first paint (captured screen, DOM anchor outline,
- *   one amber pin, leader line, and calm proof slot)
- * - Sequential open -> Before/After clip-path comparison changing BOTH highlighted
- *   screenshot zone and result explanation
- * - Collapsible <details> keeps technical IDs cleanly out of sight until expanded
+ * Reusable interactive UI-audit showcase:
+ * - Static finished composition on load (screen capture, DOM highlight,
+ *   single amber pin, SVG leader line, and calm proof card)
+ * - Sequential open -> Before/After switch updating screenshot/highlight & result
+ * - Direct deep links into additional auditor report tabs + collapsible <details>
  */
 export function ShowcaseAuditScene({
   config,
@@ -77,9 +76,11 @@ export function ShowcaseAuditScene({
   };
 
   const activeBox = isFixed ? config.targetBoxAfter : config.targetBoxBefore;
+  const activeImgSrc =
+    isFixed && config.screenshotAfterSrc ? config.screenshotAfterSrc : config.screenshotSrc;
 
   return (
-    <div id="hero-slice-stage" className="space-y-4">
+    <div id="hero-slice-stage" className="scroll-mt-16 space-y-4">
       {/* Desktop / Tablet Scene (>= md) */}
       <div className="hidden md:block">
         <div
@@ -144,7 +145,7 @@ export function ShowcaseAuditScene({
                 className="relative aspect-[16/10] w-full select-none bg-[#F8FAFC]"
               >
                 <Image
-                  src={config.screenshotSrc}
+                  src={activeImgSrc}
                   alt={config.screenshotAlt}
                   width={1280}
                   height={800}
@@ -194,7 +195,7 @@ export function ShowcaseAuditScene({
                 )}
 
                 {/* Layer 2: DOM Highlight Zone Switching Dynamically Between Before / After */}
-                <div className="slice-layer-2 pointer-events-none absolute inset-0 bg-[#0D1321]/8">
+                <div className="slice-layer-2 pointer-events-none absolute inset-0 bg-[#0D1321]/6">
                   <div
                     data-testid="showcase-active-zone"
                     data-state={isFixed ? "after" : "before"}
@@ -207,7 +208,9 @@ export function ShowcaseAuditScene({
                     className={`absolute rounded-lg border-2 transition-all duration-300 ${
                       isFixed
                         ? "border-emerald-500 bg-emerald-500/12 shadow-[0_0_24px_rgba(16,185,129,0.28)]"
-                        : "border-[#FFB45B] bg-[#FFB45B]/15 shadow-[0_0_24px_rgba(255,180,91,0.35)]"
+                        : `border-[#FFB45B] bg-[#FFB45B]/15 shadow-[0_0_24px_rgba(255,180,91,0.35)] ${
+                            !reducedMotion && !explained ? "ring-2 ring-[#FFB45B]/45 ring-offset-1 ring-offset-transparent" : ""
+                          }`
                     }`}
                   />
                 </div>
@@ -219,7 +222,7 @@ export function ShowcaseAuditScene({
                   onClick={onActivatePin}
                   aria-expanded={explained}
                   style={{ left: `${config.pin.leftPct}%`, top: `${config.pin.topPct}%` }}
-                  className={`ui-transition absolute z-20 inline-flex min-h-[36px] -translate-x-8 -translate-y-[115%] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold shadow-xl hover:scale-105 focus-visible:scale-105 ${
+                  className={`ui-transition absolute z-20 inline-flex min-h-[36px] translate-x-1 -translate-y-[115%] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold shadow-xl hover:scale-105 focus-visible:scale-105 ${
                     isFixed
                       ? "border-emerald-400/75 bg-[#0D1321]/95 text-[#F4F0E8]"
                       : "border-[#FFB45B]/75 bg-[#0D1321]/95 text-[#F4F0E8]"
@@ -236,36 +239,15 @@ export function ShowcaseAuditScene({
                   </span>
                   <span>{config.pin.question}</span>
                 </button>
+              </div>
 
-                {/* Crisp Leader Line Connecting Highlighted Target -> Proof Card */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none absolute inset-0 z-10 h-full w-full"
-                >
-                  <path
-                    d={`M ${config.pin.leftPct} ${config.pin.topPct} L ${config.pin.leftPct} ${config.pin.leaderTargetYPct} L ${config.pin.leaderTargetXPct} ${config.pin.leaderTargetYPct}`}
-                    fill="none"
-                    stroke={isFixed ? "#34D399" : "#FFB45B"}
-                    strokeWidth="0.45"
-                    strokeDasharray="1.8 1.2"
-                    className="slice-line-draw transition-colors duration-300"
-                  />
-                  <circle
-                    cx={config.pin.leaderTargetXPct}
-                    cy={config.pin.leaderTargetYPct}
-                    r="0.9"
-                    fill={isFixed ? "#34D399" : "#FFB45B"}
-                  />
-                </svg>
-
-                {/* Layer 3: Calm Floating Evidence Card (One Action at Idle, Expanded Proof & Collapsible Tech IDs on Click) */}
-                <div
-                  data-testid="showcase-proof-card"
-                  className="slice-layer-3 absolute bottom-3 right-3 z-20 w-[44%] min-w-[295px] rounded-xl border border-[#FFB45B]/45 bg-[#0D1321]/95 p-3.5 text-[#F4F0E8] shadow-2xl backdrop-blur-md"
-                >
-                  <div className="flex items-center justify-between gap-2">
+              {/* Layer 3: Docked Split Proof & Story Panel Below Unobstructed Screenshot */}
+              <div
+                data-testid="showcase-proof-card"
+                className="slice-layer-3 border-t border-[#FFB45B]/25 bg-[#0D1321] p-4 text-[#F4F0E8]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
                         isFixed
@@ -275,96 +257,178 @@ export function ShowcaseAuditScene({
                     >
                       {isFixed ? config.proof.afterStateLabel : config.proof.beforeStateLabel}
                     </span>
-                    <span className="font-mono text-[10px] text-[#B5B1A7]">
-                      {config.projectName}
-                    </span>
+                    {config.proof.runSourceNote && (
+                      <span
+                        data-testid="showcase-run-source"
+                        className="font-mono text-[10.5px] text-[#B5B1A7]"
+                      >
+                        {config.proof.runSourceNote}
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono text-[10px] text-[#8E8B82]">
+                    {config.projectName}
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2.5">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="rounded-xl border border-emerald-500/30 bg-[#151D30]/80 px-3 py-2">
+                      <span className="block font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                        UI
+                      </span>
+                      <p className="mt-0.5 text-sm font-semibold text-[#F4F0E8]">
+                        {config.proof.uiShownLabel ?? config.proof.traceSequence}
+                      </p>
+                    </div>
+                    <div
+                      data-testid="desktop-storage-counter"
+                      className={`ui-transition flex items-center justify-between gap-3 rounded-xl border px-3 py-2 ${
+                        isFixed
+                          ? "border-emerald-500/45 bg-emerald-950/45 text-emerald-200"
+                          : "border-[#FFB45B]/45 bg-[#151D30] text-[#FFB45B]"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[#B5B1A7]">
+                          {config.proof.storageCounterLabel ?? "В хранилище:"}
+                        </span>
+                        <p
+                          data-testid="showcase-result-copy"
+                          className="min-w-0 font-display text-sm font-bold leading-snug text-[#F4F0E8] xl:text-base"
+                        >
+                          {isFixed ? config.proof.headlineAfter : config.proof.headlineBefore}
+                        </p>
+                      </div>
+                      <span
+                        key={isFixed ? "desktop-1" : "desktop-0"}
+                        className={`text-xl font-extrabold tabular-nums ${
+                          !reducedMotion ? "counter-pop-in" : ""
+                        } ${isFixed ? "text-emerald-300" : "text-[#FFB45B]"}`}
+                      >
+                        {isFixed ? "1" : "0"}
+                      </span>
+                    </div>
                   </div>
 
-                  {explained ? (
-                    <div className="mt-2 space-y-2">
-                      <p
-                        data-testid="showcase-result-copy"
-                        className="font-display text-sm font-bold leading-snug text-[#F4F0E8]"
-                      >
-                        {isFixed ? config.proof.headlineAfter : config.proof.headlineBefore}
-                      </p>
-
-                      {/* Accessible Before / After Slider */}
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={wipePct}
-                        onChange={(e) => onWipePctChange(Number(e.target.value))}
-                        aria-label={config.proof.wipeSliderLabel}
-                        className="h-1.5 w-full cursor-pointer accent-[#FFB45B]"
-                      />
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={handleToggleFix}
-                          className={`ui-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${
-                            !isFixed
-                              ? "bg-[#FFB45B] text-[#101625] hover:bg-[#ffc37a]"
-                              : "border border-[#F4F0E8]/25 bg-[#151D30] text-[#F4F0E8] hover:bg-[#1C2740]"
-                          }`}
-                        >
-                          {isFixed ? (
-                            <>
-                              <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
-                              <span>{config.proof.toggleToBeforeLabel}</span>
-                            </>
-                          ) : (
-                            <>
-                              <span>{config.proof.toggleToAfterLabel}</span>
-                              <ArrowRight className="h-3.5 w-3.5" />
-                            </>
-                          )}
-                        </button>
-
-                        <a
-                          href={config.links.primaryHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ui-transition inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#FFB45B]/35 px-2.5 py-1 text-xs font-semibold text-[#FFB45B] hover:bg-[#FFB45B]/10"
-                        >
-                          <span>{config.links.primaryLabel}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      </div>
-
-                      <details
-                        data-testid="showcase-tech-details"
-                        className="rounded-lg border border-[#F4F0E8]/12 bg-[#151D30]/80 px-2.5 py-1.5 text-[11px]"
-                      >
-                        <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] font-semibold text-[#B5B1A7] hover:text-[#F4F0E8]">
-                          <span>{config.proof.detailsToggleLabel}</span>
-                          <ChevronDown className="h-3 w-3" />
-                        </summary>
-                        <dl className="mt-1.5 space-y-1 border-t border-[#F4F0E8]/10 pt-1.5 font-mono text-[10px]">
-                          {config.proof.technicalDetails.map((row) => (
-                            <div key={row.label} className="flex items-center justify-between gap-2">
-                              <dt className="text-[#8E8B82]">{row.label}</dt>
-                              <dd className="text-[#E3DFD6]">{row.value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </details>
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-xs leading-relaxed text-[#D8D3C9]">
-                      {config.proof.idleHint}
+                  {config.proof.standUiCaption && (
+                    <p
+                      data-testid="desktop-stand-ui-caption"
+                      className="font-mono text-[11px] text-[#B5B1A7]"
+                    >
+                      {config.proof.standUiCaption}
                     </p>
                   )}
+
+                  <p className="text-xs leading-relaxed text-[#D8D3C9]">
+                    {explained
+                      ? isFixed
+                        ? config.proof.subtitleAfter
+                        : config.proof.subtitleBefore
+                      : config.proof.idleHint}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={handleToggleFix}
+                      className={`ui-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
+                        !isFixed
+                          ? "bg-[#FFB45B] text-[#101625] hover:bg-[#ffc37a]"
+                          : "border border-[#F4F0E8]/25 bg-[#151D30] text-[#F4F0E8] hover:bg-[#1C2740]"
+                      }`}
+                    >
+                      {isFixed ? (
+                        <>
+                          <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
+                          <span>{config.proof.toggleToBeforeLabel}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{config.proof.toggleToAfterLabel}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </button>
+
+                    <a
+                      href={config.links.primaryHref}
+                      data-testid="showcase-primary-report-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ui-transition inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#F4F0E8]/20 bg-[#151D30] px-3 py-1.5 font-mono text-xs font-semibold text-[#F4F0E8] hover:border-[#FFB45B]/55 hover:text-[#FFB45B]"
+                    >
+                      <span>{config.links.primaryLabel}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
                 </div>
+
+                <details
+                  data-testid="showcase-tech-details"
+                  className="mt-3 rounded-lg border border-[#F4F0E8]/12 bg-[#151D30]/80 px-3 py-1.5 text-[11px]"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] font-semibold text-[#B5B1A7] hover:text-[#F4F0E8]">
+                    <span>{config.proof.detailsToggleLabel}</span>
+                    <ChevronDown className="h-3 w-3" />
+                  </summary>
+                  <div className="mt-2 space-y-2 border-t border-[#F4F0E8]/10 pt-2 font-mono text-[10px]">
+                    {config.proof.caseChain && (
+                      <dl className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        <div className="rounded bg-[#0D1321] px-2.5 py-1.5">
+                          <dd className="text-[#E3DFD6]">{config.proof.caseChain.task}</dd>
+                        </div>
+                        <div className="rounded bg-[#0D1321] px-2.5 py-1.5">
+                          <dd className="text-[#E3DFD6]">{config.proof.caseChain.action}</dd>
+                        </div>
+                        <div className="rounded bg-[#0D1321] px-2.5 py-1.5">
+                          <dd className="text-[#E3DFD6]">{config.proof.caseChain.check}</dd>
+                        </div>
+                        <div className="rounded bg-[#0D1321] px-2.5 py-1.5">
+                          <dd className="text-[#FFB45B]">{config.proof.caseChain.code}</dd>
+                        </div>
+                      </dl>
+                    )}
+                    <dl className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                      {config.proof.technicalDetails.map((row) => (
+                        <div key={row.label} className="rounded bg-[#0D1321] px-2 py-1.5">
+                          <dt className="text-[#8E8B82]">{row.label}</dt>
+                          <dd className="mt-0.5 text-[#E3DFD6]">{row.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {(config.proof.tabLinks?.length || config.links.repoHref) && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        {config.proof.tabLinks?.map((lnk) => (
+                          <a
+                            key={lnk.href}
+                            href={lnk.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded border border-[#F4F0E8]/18 bg-[#0D1321] px-2 py-0.5 text-[#E3DFD6] hover:border-[#FFB45B]/55 hover:text-[#FFB45B]"
+                          >
+                            {lnk.label} ↗
+                          </a>
+                        ))}
+                        <a
+                          href={config.links.repoHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded border border-[#F4F0E8]/18 bg-[#0D1321] px-2 py-0.5 text-[#B5B1A7] hover:border-[#FFB45B]/55 hover:text-[#F4F0E8]"
+                        >
+                          {config.links.repoLabel}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </details>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Mobile (< md, 390px) Zoomed Interactive Form Slice */}
+      {/* Mobile (< md, 390px) Zoomed Interactive Stage */}
       <div className="space-y-3 md:hidden">
         {renderMobileStage({
           isFixed,
@@ -373,31 +437,13 @@ export function ShowcaseAuditScene({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#B5B1A7]">
+      <div className="hidden flex-wrap items-center justify-end gap-2 text-xs text-[#B5B1A7] md:flex">
         <a
           href={config.links.howItWorksHref}
           className="font-mono font-semibold text-[#FFB45B] hover:underline"
         >
           {config.links.howItWorksLabel}
         </a>
-        <div className="flex items-center gap-3 font-mono">
-          <a
-            href={config.links.primaryHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#F4F0E8]"
-          >
-            {config.links.primaryLabel} ↗
-          </a>
-          <a
-            href={config.links.repoHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#F4F0E8]"
-          >
-            {config.links.repoLabel} ↗
-          </a>
-        </div>
       </div>
     </div>
   );
