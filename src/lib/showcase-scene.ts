@@ -53,6 +53,9 @@ export interface ShowcaseSceneConfig {
     idleHint: string;
     toggleToAfterLabel: string;
     toggleToBeforeLabel: string;
+    compactBeforeLabel?: string;
+    compactAfterLabel?: string;
+    storageCounterLabel?: string;
     wipeSliderLabel: string;
     detailsToggleLabel: string;
     technicalDetails: ShowcaseTechDetail[];

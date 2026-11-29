@@ -80,7 +80,7 @@ export function ShowcaseAuditScene({
     isFixed && config.screenshotAfterSrc ? config.screenshotAfterSrc : config.screenshotSrc;
 
   return (
-    <div id="hero-slice-stage" className="space-y-4">
+    <div id="hero-slice-stage" className="scroll-mt-16 space-y-4">
       {/* Desktop / Tablet Scene (>= md) */}
       <div className="hidden md:block">
         <div
@@ -275,24 +275,45 @@ export function ShowcaseAuditScene({
                   </span>
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1 space-y-1">
+                <div className="mt-3 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <p
                       data-testid="showcase-result-copy"
-                      className="font-display text-base font-bold leading-snug text-[#F4F0E8] sm:text-lg"
+                      className="min-w-0 font-display text-lg font-bold leading-snug text-[#F4F0E8] xl:text-xl"
                     >
                       {isFixed ? config.proof.headlineAfter : config.proof.headlineBefore}
                     </p>
-                    <p className="text-xs leading-snug text-[#D8D3C9]">
-                      {explained
-                        ? isFixed
-                          ? config.proof.subtitleAfter
-                          : config.proof.subtitleBefore
-                        : config.proof.idleHint}
-                    </p>
+                    <div
+                      data-testid="desktop-storage-counter"
+                      className={`ui-transition inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1 font-mono text-xs font-bold ${
+                        isFixed
+                          ? "border-emerald-500/45 bg-emerald-950/50 text-emerald-200"
+                          : "border-[#FFB45B]/45 bg-[#151D30] text-[#FFB45B]"
+                      }`}
+                    >
+                      <span className="text-[11px] font-semibold text-[#D8D3C9]">
+                        {config.proof.storageCounterLabel ?? "В хранилище:"}
+                      </span>
+                      <span
+                        key={isFixed ? "desktop-1" : "desktop-0"}
+                        className={`text-base font-extrabold tabular-nums ${
+                          !reducedMotion ? "counter-pop-in" : ""
+                        } ${isFixed ? "text-emerald-300" : "text-[#FFB45B]"}`}
+                      >
+                        {isFixed ? "1" : "0"}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs leading-relaxed text-[#D8D3C9]">
+                    {explained
+                      ? isFixed
+                        ? config.proof.subtitleAfter
+                        : config.proof.subtitleBefore
+                      : config.proof.idleHint}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
                     <button
                       type="button"
                       onClick={handleToggleFix}

@@ -113,9 +113,14 @@ try {
 
   const beforeResult = await p.getByTestId("showcase-result-copy").innerText();
   const beforeZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
+  const desktopCopyBox = await p.getByTestId("showcase-result-copy").boundingBox();
+  const desktopCounterBefore = await p.getByTestId("desktop-storage-counter").innerText();
   assert(
-    beforeResult.includes("На сервере сохранено 0 заявок"),
-    `Unexpected beforeResult copy: ${beforeResult}`
+    beforeResult.includes("На сервере сохранено 0 заявок") &&
+      desktopCopyBox &&
+      desktopCopyBox.height <= 36 &&
+      desktopCounterBefore.includes("0"),
+    `Unexpected beforeResult copy/wrap/counter: copy=${beforeResult}, height=${desktopCopyBox?.height}, counter=${desktopCounterBefore}`
   );
   // Technical links stay cleanly inside expandable <details>
   const secTabLink = await detailsEl.locator("a[href*='pre-release-auditor.vercel.app/?demo=1&tab=security']").count();
@@ -281,18 +286,61 @@ try {
       redState.secOpacity === "1",
     `Reduced motion state not immediately visible/final: ${JSON.stringify(redState)}`
   );
+  const redMobBefore = await rp.getByTestId("mobile-storage-counter").innerText();
+  assert(redMobBefore.includes("0"), `Expected reduced motion mobile counter 0, got ${redMobBefore}`);
+  await rp.getByTestId("mobile-toggle-after").click();
+  const redMobAfter = await rp.getByTestId("mobile-storage-counter").evaluate((el) => ({
+    text: el.textContent || "",
+    hasPopClass: Boolean(el.querySelector(".counter-pop-in")),
+  }));
+  assert(
+    redMobAfter.text.includes("1") && !redMobAfter.hasPopClass,
+    `Reduced motion counter did not update instantaneously without animation class: ${JSON.stringify(redMobAfter)}`
+  );
   console.log("CHECK_REDUCED_MOTION_FINAL_VISIBLE_STATE: true", JSON.stringify(redState));
   await redCtx.close();
 
-  // Mobile 360 / 390 / 430 Portfolio full-scroll scenes + touch interaction + scroll-back check
+  // Mobile 360 / 390 / 430 Portfolio full-scroll scenes + first CTA tap -> proof+toggle in viewport -> 0 -> 1 -> 0
   const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const m = await mob.newPage();
   m.on("pageerror", (e) => errors.push(`mob pageerror: ${e.message}`));
   m.on("console", (l) => {
     if (l.type() === "error") errors.push(`mob console: ${l.text()}`);
   });
+  for (const testW of [360, 390]) {
+    await m.setViewportSize({ width: testW, height: 844 });
+    await m.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
+    assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), `Mobile ${testW} Portfolio overflow`);
+    await m.locator("[data-audit-target='cta · primary']").tap();
+    await m.waitForTimeout(450);
+    const inViewReport = await m.evaluate(() => {
+      const stage = document.querySelector("[data-testid='mobile-proof-stage']");
+      const toggle = document.querySelector("[data-testid='mobile-before-after-toggle']");
+      const counter = document.querySelector("[data-testid='mobile-storage-counter']");
+      if (!stage || !toggle || !counter) return { ok: false, reason: "Missing mobile elements" };
+      const tr = toggle.getBoundingClientRect();
+      const cr = counter.getBoundingClientRect();
+      return {
+        ok: tr.top >= 0 && cr.bottom <= window.innerHeight + 2,
+        toggleTop: Math.round(tr.top),
+        counterBottom: Math.round(cr.bottom),
+        counterText: counter.textContent?.trim(),
+      };
+    });
+    assert(inViewReport.ok && inViewReport.counterText?.includes("0"), `Mobile ${testW} CTA did not bring proof+toggle into viewport: ${JSON.stringify(inViewReport)}`);
+
+    await m.getByTestId("mobile-toggle-after").tap();
+    await m.waitForTimeout(250);
+    const afterMobText = await m.getByTestId("mobile-storage-counter").innerText();
+    assert(afterMobText.includes("1") && (await m.locator("#mobile-explained-card").innerText()).includes("Сохранена 1 заявка"), `Mobile ${testW} 0->1 failed: ${afterMobText}`);
+
+    await m.getByTestId("mobile-toggle-before").tap();
+    await m.waitForTimeout(250);
+    const revertMobText = await m.getByTestId("mobile-storage-counter").innerText();
+    assert(revertMobText.includes("0") && (await m.locator("#mobile-explained-card").innerText()).includes("На сервере сохранено 0 заявок"), `Mobile ${testW} 1->0 failed: ${revertMobText}`);
+  }
+  console.log("CHECK_MOBILE_360_390_CTA_TOGGLE_0_1_0: passed");
   await m.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
-  assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "Mobile 390 Portfolio overflow");
   const mobPinVisible = await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).isVisible();
   assert(mobPinVisible, "Mobile Pre-Release Auditor zoomed pin not visible");
   await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).tap();

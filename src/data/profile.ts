@@ -194,6 +194,9 @@ export interface LocaleContent {
     idleHint: string;
     toggleToAfterLabel: string;
     toggleToBeforeLabel: string;
+    compactBeforeLabel: string;
+    compactAfterLabel: string;
+    storageCounterLabel: string;
     openFullReportLabel: string;
     tabSecurityLabel: string;
     tabParamsLabel: string;
@@ -599,6 +602,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Нажмите на янтарный пин у «Заявка отправлена», чтобы увидеть доказательство.",
       toggleToAfterLabel: "Проверить исправленную версию",
       toggleToBeforeLabel: "Вернуться к исходной версии",
+      compactBeforeLabel: "До",
+      compactAfterLabel: "После",
+      storageCounterLabel: "В хранилище:",
       openFullReportLabel: "Открыть полный отчёт аудитора ↗",
       tabSecurityLabel: "Уязвимости: API и minimist",
       tabParamsLabel: "Параметры: cookie, CSP, nosniff",
@@ -1202,6 +1208,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Click the amber pin on “Заявка отправлена” to inspect what reached the server.",
       toggleToAfterLabel: "Check fixed version",
       toggleToBeforeLabel: "Return to original version",
+      compactBeforeLabel: "Before",
+      compactAfterLabel: "After",
+      storageCounterLabel: "Stored:",
       openFullReportLabel: "Open full auditor report ↗",
       tabSecurityLabel: "Vulnerabilities: API & minimist",
       tabParamsLabel: "Parameters: cookie, CSP, nosniff",
@@ -1717,6 +1726,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
         "Дәлелді көру үшін «Заявка отправлена» жанындағы янтарь пинді басыңыз.",
       toggleToAfterLabel: "Түзетілген нұсқаны тексеру",
       toggleToBeforeLabel: "Бастапқы нұсқаға оралу",
+      compactBeforeLabel: "Дейін",
+      compactAfterLabel: "Кейін",
+      storageCounterLabel: "Сақтау орнында:",
       openFullReportLabel: "Аудитордың толық есебі ↗",
       tabSecurityLabel: "Осалдықтар: API және minimist",
       tabParamsLabel: "Параметрлер: cookie, CSP, nosniff",
@@ -2223,6 +2235,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       idleHint: "点击「Заявка отправлена」旁的琥珀色图钉查看真实存储结果。",
       toggleToAfterLabel: "检测修复版",
       toggleToBeforeLabel: "切回原版问题场景",
+      compactBeforeLabel: "修复前",
+      compactAfterLabel: "修复后",
+      storageCounterLabel: "存储记录：",
       openFullReportLabel: "打开完整审计报告 ↗",
       tabSecurityLabel: "安全漏洞：API 契约与 minimist",
       tabParamsLabel: "站点参数：Cookie、CSP 与 nosniff",

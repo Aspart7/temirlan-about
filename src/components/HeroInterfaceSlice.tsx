@@ -98,7 +98,7 @@ export function HeroInterfaceSlice({
     setExplained(true);
     const stageEl = document.getElementById("hero-slice-stage");
     if (stageEl) {
-      stageEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+      stageEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
     }
   };
 
@@ -162,6 +162,9 @@ export function HeroInterfaceSlice({
         idleHint: preRelease.idleHint,
         toggleToAfterLabel: preRelease.toggleToAfterLabel,
         toggleToBeforeLabel: preRelease.toggleToBeforeLabel,
+        compactBeforeLabel: preRelease.compactBeforeLabel,
+        compactAfterLabel: preRelease.compactAfterLabel,
+        storageCounterLabel: preRelease.storageCounterLabel,
         wipeSliderLabel: preRelease.toggleToAfterLabel,
         detailsToggleLabel: preRelease.detailsToggleLabel,
         technicalDetails: [
@@ -393,88 +396,162 @@ export function HeroInterfaceSlice({
               )}
               renderMobileStage={({ isFixed: mobFixed, onActivatePin: activateMob, onToggleFix }) => (
                 <div className="touch-pan-y space-y-3">
-                  <div className="overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] text-[#0F172A] shadow-xl">
-                    <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2">
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#0D1321] font-mono text-[10px] font-bold text-[#FFB45B]">
+                  <div
+                    data-testid="mobile-proof-stage"
+                    className="overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] text-[#0F172A] shadow-xl"
+                  >
+                    {/* Header: Stand Name + Compact Accessible До / После Switcher Right Next to Confirmation */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#0D1321] font-mono text-[10px] font-bold text-[#FFB45B]">
                           KF
                         </span>
-                        <span className="text-xs font-bold text-slate-900">Kaspian Flow</span>
+                        <span className="truncate text-xs font-bold text-slate-900">Kaspian Flow</span>
                       </div>
-                      <span
-                        className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                          !mobFixed
-                            ? "bg-amber-100 text-amber-900"
-                            : "bg-emerald-100 text-emerald-900"
-                        }`}
+
+                      <div
+                        data-testid="mobile-before-after-toggle"
+                        role="group"
+                        aria-label={preRelease.projectName}
+                        className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 font-mono text-[11px] font-bold"
                       >
-                        {!mobFixed ? preRelease.beforeBadge : preRelease.afterBadge}
-                      </span>
+                        <button
+                          type="button"
+                          data-testid="mobile-toggle-before"
+                          aria-pressed={!mobFixed}
+                          onClick={() => {
+                            if (mobFixed) onToggleFix();
+                          }}
+                          className={`ui-transition min-h-[30px] rounded-md px-2.5 py-0.5 ${
+                            !mobFixed
+                              ? "bg-[#0D1321] text-[#FFB45B] shadow-sm"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          {preRelease.compactBeforeLabel} (0)
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="mobile-toggle-after"
+                          aria-pressed={mobFixed}
+                          onClick={() => {
+                            if (!mobFixed) onToggleFix();
+                          }}
+                          className={`ui-transition min-h-[30px] rounded-md px-2.5 py-0.5 ${
+                            mobFixed
+                              ? "bg-emerald-700 text-white shadow-sm"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          {preRelease.compactAfterLabel} (1)
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Large readable zoomed Kaspian Flow confirmation banner on 390px */}
-                    <div className="relative space-y-2.5 p-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-display text-sm font-extrabold leading-snug text-slate-900">
-                          {preRelease.mobileFormTitle}
-                        </p>
-                        {!reducedMotion && (
-                          <span className="h-2 w-2 shrink-0 rounded-full bg-[#FFB45B] shadow-[0_0_8px_#FFB45B]" />
-                        )}
+                    {/* Large readable zoomed Kaspian Flow UI confirmation + live UI->Storage connection on 360-390px */}
+                    <div className="space-y-2.5 p-3">
+                      <p className="font-display text-xs font-extrabold leading-snug text-slate-800">
+                        {preRelease.mobileFormTitle}
+                      </p>
+
+                      {/* Visible UI Banner + Pin */}
+                      <div
+                        className={`ui-transition space-y-2 rounded-xl border-2 bg-white p-2.5 ${
+                          mobFixed
+                            ? "border-emerald-500 shadow-[0_0_16px_rgba(16,185,129,0.16)]"
+                            : "border-dashed border-amber-500 shadow-[0_0_16px_rgba(245,158,11,0.14)]"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={activateMob}
+                          aria-expanded={explained}
+                          className="ui-transition inline-flex min-h-[38px] w-full items-center justify-between gap-2 rounded-full bg-[#0D1321] px-3 py-1 text-xs font-bold text-[#F4F0E8] shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B]"
+                        >
+                          <span className="inline-flex min-w-0 items-center gap-2">
+                            <span
+                              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-extrabold ${
+                                mobFixed
+                                  ? "bg-emerald-400 text-[#0D1321]"
+                                  : !reducedMotion
+                                    ? "amber-pin-pulse bg-[#FFB45B] text-[#101625]"
+                                    : "bg-[#FFB45B] text-[#101625]"
+                              }`}
+                            >
+                              {mobFixed ? "✓" : "!"}
+                            </span>
+                            <span className="truncate">{preRelease.pinQuestion}</span>
+                          </span>
+                          <span
+                            className={`shrink-0 font-mono text-[10px] ${
+                              mobFixed ? "text-emerald-300" : "text-[#FFB45B]"
+                            }`}
+                          >
+                            {mobFixed ? preRelease.afterStateLabel : preRelease.beforeStateLabel}
+                          </span>
+                        </button>
+
+                        <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/70 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-950">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Check className="h-4 w-4 shrink-0 text-emerald-700" />
+                            <span>{preRelease.mobileBannerText}</span>
+                          </span>
+                          <span className="font-mono text-[10px] font-bold uppercase text-emerald-800">
+                            UI 200 OK
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="relative overflow-hidden rounded-xl">
-                        <div className="space-y-2.5 rounded-xl border-2 border-dashed border-amber-500 bg-white p-3 transition-colors">
-                          <button
-                            type="button"
-                            onClick={activateMob}
-                            aria-expanded={explained}
-                            className="ui-transition inline-flex min-h-[42px] w-full items-center justify-between gap-2 rounded-full bg-[#0D1321] px-3 py-1.5 text-xs font-bold text-[#F4F0E8] shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B]"
-                          >
-                            <span className="inline-flex items-center gap-2">
-                              <span className="amber-pin-pulse inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FFB45B] font-mono text-[11px] font-extrabold text-[#101625]">
-                                !
-                              </span>
-                              <span>{preRelease.pinQuestion}</span>
-                            </span>
-                            <span className="font-mono text-[10px] text-[#FFB45B]">
-                              {preRelease.beforeStateLabel}
-                            </span>
-                          </button>
-
-                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-900">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Check className="h-4 w-4 shrink-0 text-emerald-700" />
-                              <span>{preRelease.mobileBannerText}</span>
-                            </span>
-                            <span className="font-mono text-[11px] font-bold text-rose-700">
-                              0
-                            </span>
-                          </div>
-                        </div>
-
-                        <div
-                          style={{
-                            clipPath: `inset(0 ${100 - wipePct}% 0 0)`,
-                            transition: reducedMotion
-                              ? "none"
-                              : "clip-path 360ms cubic-bezier(0.16, 1, 0.3, 1)",
-                          }}
-                          className="pointer-events-none absolute inset-0 space-y-2 rounded-xl border-2 border-emerald-500 bg-white p-3"
+                      {/* Animated UI -> Storage Connector + Large Live Storage Result Counter */}
+                      <div className="px-2">
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 200 22"
+                          className="h-5 w-full overflow-visible"
                         >
-                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-900">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Check className="h-4 w-4 shrink-0 text-emerald-700" />
-                              <span>{preRelease.mobileBannerText}</span>
-                            </span>
-                            <span className="font-mono text-[11px] font-bold text-emerald-800">
-                              1
-                            </span>
-                          </div>
-                          <p className="font-display text-sm font-bold text-slate-900">
-                            {preRelease.headlineAfter}
-                          </p>
+                          <line
+                            x1="36"
+                            y1="2"
+                            x2="164"
+                            y2="18"
+                            stroke={mobFixed ? "#059669" : "#D97706"}
+                            strokeWidth="2"
+                            className={!reducedMotion ? "connector-flow-dash" : undefined}
+                          />
+                          <circle cx="36" cy="2" r="3" fill="#059669" />
+                          <circle cx="164" cy="18" r="3.5" fill={mobFixed ? "#059669" : "#E11D48"} />
+                        </svg>
+                      </div>
+
+                      <div
+                        data-testid="mobile-storage-counter"
+                        aria-live="polite"
+                        className={`ui-transition flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 ${
+                          mobFixed
+                            ? "border-emerald-500 bg-emerald-950 text-white"
+                            : "border-amber-500 bg-[#0D1321] text-[#F4F0E8]"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#B5B1A7]">
+                            {mobFixed ? preRelease.afterBadge : preRelease.beforeBadge}
+                          </span>
+                          <span className="font-display text-sm font-bold text-[#F4F0E8]">
+                            {preRelease.storageCounterLabel}
+                          </span>
                         </div>
+                        <span
+                          key={mobFixed ? "mob-count-1" : "mob-count-0"}
+                          className={`inline-flex h-10 min-w-[44px] items-center justify-center rounded-lg px-2.5 font-mono text-2xl font-extrabold tabular-nums ${
+                            !reducedMotion ? "counter-pop-in" : ""
+                          } ${
+                            mobFixed
+                              ? "bg-emerald-500 text-[#0D1321]"
+                              : "bg-rose-500/20 text-[#FFB45B] ring-1 ring-[#FFB45B]/50"
+                          }`}
+                        >
+                          {mobFixed ? "1" : "0"}
+                        </span>
                       </div>
                     </div>
                   </div>
