@@ -384,6 +384,11 @@ export interface LocaleContent {
     keyProjects: BriefProjectItem[];
     experience: BriefExperienceItem[];
     skillGroups: BriefSkillGroup[];
+    readiness: {
+      title: string;
+      rows: { label: string; value: string }[];
+      reposTitle: string;
+    };
     contactSub: string;
   };
   palette: {
@@ -1153,6 +1158,24 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           provenIn: "Decentrathon 6.0 (Team Toak)",
         },
       ],
+      readiness: {
+        title: "Готовность к работе и исходный код",
+        rows: [
+          {
+            label: "Формат и старт",
+            value: "Астана (UTC+5) · Удалённо или гибрид · старт сразу · 20–40 ч/нед.",
+          },
+          {
+            label: "Процесс и PR",
+            value: "Работаю короткими PR с тестами (Playwright / Vitest) · готов к тестовому заданию.",
+          },
+          {
+            label: "Команда и языки",
+            value: "Интервью на RU / EN / KK · сборные AITU по баскетболу и армрестлингу.",
+          },
+        ],
+        reposTitle: "Открытый код:",
+      },
       contactSub: "Telegram @yobxes, почта и GitHub открываются напрямую.",
     },
     palette: {
@@ -1704,6 +1727,24 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           provenIn: "Decentrathon 6.0 (Team Toak)",
         },
       ],
+      readiness: {
+        title: "Work Format, Process & Source Code",
+        rows: [
+          {
+            label: "Availability",
+            value: "Astana (UTC+5) · Remote or hybrid · Ready to start immediately (20–40 hrs/wk).",
+          },
+          {
+            label: "Engineering flow",
+            value: "Small tested PRs (Playwright & Vitest), code review ready, open to a test task.",
+          },
+          {
+            label: "Teamwork",
+            value: "Interviews in EN / RU / KK · AITU varsity basketball & arm wrestling teams.",
+          },
+        ],
+        reposTitle: "Repositories:",
+      },
       contactSub: "Telegram @yobxes, email, and GitHub open directly.",
     },
     palette: {
@@ -2247,6 +2288,24 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           provenIn: "Decentrathon 6.0",
         },
       ],
+      readiness: {
+        title: "Жұмыс форматы және бастапқы код",
+        rows: [
+          {
+            label: "Формат және бастау",
+            value: "Астана (UTC+5) · Қашықтан / гибрид · бірден қосылуға дайын · аптасына 20–40 сағ.",
+          },
+          {
+            label: "Жұмыс үдерісі",
+            value: "Playwright / Vitest тесттері бар шағын PR-лар · тест тапсырмасына дайынмын.",
+          },
+          {
+            label: "Команда",
+            value: "Сұхбат KK / RU / EN · AITU баскетбол және армрестлинг құрамалары.",
+          },
+        ],
+        reposTitle: "Репозиторийлер:",
+      },
       contactSub: "Telegram @yobxes, пошта және GitHub тікелей ашылады.",
     },
     palette: {
@@ -2788,6 +2847,24 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           provenIn: "Decentrathon 6.0",
         },
       ],
+      readiness: {
+        title: "合作方式与开源代码入口",
+        rows: [
+          {
+            label: "出勤与地点",
+            value: "阿斯塔纳 (UTC+5) · 远程或混合办公 · 可立即入职 · 每周 20–40 小时。",
+          },
+          {
+            label: "开发习惯",
+            value: "小步提交含 Playwright / Vitest 测试的 PR · 可随时配合技术笔试与代码评审。",
+          },
+          {
+            label: "团队协作",
+            value: "支持 EN / RU / KK 面试 · AITU 校篮球队与掰手腕校队成员。",
+          },
+        ],
+        reposTitle: "公开仓库：",
+      },
       contactSub: "Telegram @yobxes、邮箱与 GitHub 均可直接打开。",
     },
     palette: {

@@ -76,6 +76,17 @@ try {
   assert(navCount === 3, `Expected 3 header nav links, got ${navCount}`);
   console.log("CHECK_HEADER_NAV_LINKS:", navCount);
 
+  // Assert dark Hero fits inside standard 1366x768 laptop viewport with zero dark overhang below fold
+  await p.setViewportSize({ width: 1366, height: 768 });
+  await p.waitForTimeout(150);
+  const heroLaptopBottom = await p.evaluate(() => {
+    const hero = document.getElementById("hero-stage");
+    return hero ? Math.round(hero.getBoundingClientRect().bottom) : 9999;
+  });
+  assert(heroLaptopBottom <= 768, `Dark Hero spilled below 1366x768 fold: bottom=${heroLaptopBottom}`);
+  console.log("CHECK_HERO_FITS_LAPTOP_1366x768:", heroLaptopBottom);
+  await p.setViewportSize({ width: 1440, height: 900 });
+
   // Assert Hero canvas rects match actual DOM rects within 2px & no decorative CTA pins exist
   const canvasRectCheck = await p.evaluate(() => {
     const hero = document.getElementById("hero-stage");
@@ -271,6 +282,7 @@ try {
       (await p.getByTestId("featured-project-details").innerText()).includes("Set-Cookie"),
     "Featured project expandable technical details missing Playwright/Set-Cookie"
   );
+  assert(await p.locator("#brief-readiness").isVisible(), "Missing #brief-readiness bottom-left HR card");
   const topFactsCount = await p.getByTestId("brief-top-facts").locator("a, button").count();
   assert(topFactsCount === 3, `Expected 3 top facts in HR header, got ${topFactsCount}`);
   await p.getByTestId("brief-top-facts").locator("button").first().click();

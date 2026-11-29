@@ -80,14 +80,14 @@ export function ShowcaseAuditScene({
     isFixed && config.screenshotAfterSrc ? config.screenshotAfterSrc : config.screenshotSrc;
 
   return (
-    <div id="hero-slice-stage" className="scroll-mt-16 space-y-4">
-      {/* Desktop / Tablet Scene (>= md) */}
-      <div className="hidden md:block">
+    <div id="hero-slice-stage" className="scroll-mt-16 space-y-3">
+      {/* Desktop / Tablet Scene (>= md) sized so entire hero fits inside a 1366x768 laptop viewport */}
+      <div className="mx-auto hidden w-full max-w-[590px] xl:max-w-[610px] md:block">
         <div
           onPointerMove={handlePointerTilt}
           onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
           style={{ perspective: "1400px" }}
-          className="relative py-1"
+          className="relative"
         >
           <div
             style={{
@@ -99,7 +99,7 @@ export function ShowcaseAuditScene({
             }}
             className="relative"
           >
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#B5B1A7]">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono text-[9.5px] text-[#B5B1A7]">
               <span className="text-[#FFB45B]">{config.layerLabels.screen}</span>
               <span>{config.layerLabels.anchor}</span>
               <span>{config.layerLabels.note}</span>
@@ -244,7 +244,7 @@ export function ShowcaseAuditScene({
               {/* Layer 3: Docked Split Proof & Story Panel Below Unobstructed Screenshot */}
               <div
                 data-testid="showcase-proof-card"
-                className="slice-layer-3 border-t border-[#FFB45B]/25 bg-[#0D1321] p-4 text-[#F4F0E8]"
+                className="slice-layer-3 border-t border-[#FFB45B]/25 bg-[#0D1321] p-3 text-[#F4F0E8]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -260,7 +260,7 @@ export function ShowcaseAuditScene({
                     {config.proof.runSourceNote && (
                       <span
                         data-testid="showcase-run-source"
-                        className="font-mono text-[10.5px] text-[#B5B1A7]"
+                        className="font-mono text-[10px] text-[#B5B1A7]"
                       >
                         {config.proof.runSourceNote}
                       </span>
@@ -271,38 +271,38 @@ export function ShowcaseAuditScene({
                   </span>
                 </div>
 
-                <div className="mt-3 space-y-2.5">
+                <div className="mt-2 space-y-2">
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div className="rounded-xl border border-emerald-500/30 bg-[#151D30]/80 px-3 py-2">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                    <div className="rounded-xl border border-emerald-500/30 bg-[#151D30]/80 px-2.5 py-1.5">
+                      <span className="block font-mono text-[9.5px] uppercase tracking-wider text-emerald-300">
                         UI
                       </span>
-                      <p className="mt-0.5 text-sm font-semibold text-[#F4F0E8]">
+                      <p className="mt-0.5 text-xs font-semibold text-[#F4F0E8]">
                         {config.proof.uiShownLabel ?? config.proof.traceSequence}
                       </p>
                     </div>
                     <div
                       data-testid="desktop-storage-counter"
-                      className={`ui-transition flex items-center justify-between gap-3 rounded-xl border px-3 py-2 ${
+                      className={`ui-transition flex items-center justify-between gap-2.5 rounded-xl border px-2.5 py-1.5 ${
                         isFixed
                           ? "border-emerald-500/45 bg-emerald-950/45 text-emerald-200"
                           : "border-[#FFB45B]/45 bg-[#151D30] text-[#FFB45B]"
                       }`}
                     >
                       <div className="min-w-0">
-                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[#B5B1A7]">
+                        <span className="block font-mono text-[9.5px] uppercase tracking-wider text-[#B5B1A7]">
                           {config.proof.storageCounterLabel ?? "В хранилище:"}
                         </span>
                         <p
                           data-testid="showcase-result-copy"
-                          className="min-w-0 font-display text-sm font-bold leading-snug text-[#F4F0E8] xl:text-base"
+                          className="min-w-0 font-display text-xs font-bold leading-snug text-[#F4F0E8] xl:text-sm"
                         >
                           {isFixed ? config.proof.headlineAfter : config.proof.headlineBefore}
                         </p>
                       </div>
                       <span
                         key={isFixed ? "desktop-1" : "desktop-0"}
-                        className={`text-xl font-extrabold tabular-nums ${
+                        className={`text-lg font-extrabold tabular-nums ${
                           !reducedMotion ? "counter-pop-in" : ""
                         } ${isFixed ? "text-emerald-300" : "text-[#FFB45B]"}`}
                       >
@@ -314,59 +314,61 @@ export function ShowcaseAuditScene({
                   {config.proof.standUiCaption && (
                     <p
                       data-testid="desktop-stand-ui-caption"
-                      className="font-mono text-[11px] text-[#B5B1A7]"
+                      className="font-mono text-[10.5px] text-[#B5B1A7]"
                     >
                       {config.proof.standUiCaption}
                     </p>
                   )}
 
-                  <p className="text-xs leading-relaxed text-[#D8D3C9]">
-                    {explained
-                      ? isFixed
-                        ? config.proof.subtitleAfter
-                        : config.proof.subtitleBefore
-                      : config.proof.idleHint}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleToggleFix}
+                        className={`ui-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
+                          !isFixed
+                            ? "bg-[#FFB45B] text-[#101625] hover:bg-[#ffc37a]"
+                            : "border border-[#F4F0E8]/25 bg-[#151D30] text-[#F4F0E8] hover:bg-[#1C2740]"
+                        }`}
+                      >
+                        {isFixed ? (
+                          <>
+                            <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
+                            <span>{config.proof.toggleToBeforeLabel}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>{config.proof.toggleToAfterLabel}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </>
+                        )}
+                      </button>
 
-                  <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={handleToggleFix}
-                      className={`ui-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
-                        !isFixed
-                          ? "bg-[#FFB45B] text-[#101625] hover:bg-[#ffc37a]"
-                          : "border border-[#F4F0E8]/25 bg-[#151D30] text-[#F4F0E8] hover:bg-[#1C2740]"
-                      }`}
-                    >
-                      {isFixed ? (
-                        <>
-                          <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
-                          <span>{config.proof.toggleToBeforeLabel}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>{config.proof.toggleToAfterLabel}</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </>
-                      )}
-                    </button>
+                      <a
+                        href={config.links.primaryHref}
+                        data-testid="showcase-primary-report-link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ui-transition inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#F4F0E8]/20 bg-[#151D30] px-3 py-1 font-mono text-xs font-semibold text-[#F4F0E8] hover:border-[#FFB45B]/55 hover:text-[#FFB45B]"
+                      >
+                        <span>{config.links.primaryLabel}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
 
-                    <a
-                      href={config.links.primaryHref}
-                      data-testid="showcase-primary-report-link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ui-transition inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#F4F0E8]/20 bg-[#151D30] px-3 py-1.5 font-mono text-xs font-semibold text-[#F4F0E8] hover:border-[#FFB45B]/55 hover:text-[#FFB45B]"
-                    >
-                      <span>{config.links.primaryLabel}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
+                    <p className="hidden text-[11px] text-[#B5B1A7] xl:block">
+                      {explained
+                        ? isFixed
+                          ? config.proof.subtitleAfter
+                          : config.proof.subtitleBefore
+                        : config.proof.idleHint}
+                    </p>
                   </div>
                 </div>
 
                 <details
                   data-testid="showcase-tech-details"
-                  className="mt-3 rounded-lg border border-[#F4F0E8]/12 bg-[#151D30]/80 px-3 py-1.5 text-[11px]"
+                  className="mt-2 rounded-lg border border-[#F4F0E8]/12 bg-[#151D30]/80 px-2.5 py-1 text-[11px]"
                 >
                   <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] font-semibold text-[#B5B1A7] hover:text-[#F4F0E8]">
                     <span>{config.proof.detailsToggleLabel}</span>
@@ -435,15 +437,6 @@ export function ShowcaseAuditScene({
           onActivatePin,
           onToggleFix: handleToggleFix,
         })}
-      </div>
-
-      <div className="hidden flex-wrap items-center justify-end gap-2 text-xs text-[#B5B1A7] md:flex">
-        <a
-          href={config.links.howItWorksHref}
-          className="font-mono font-semibold text-[#FFB45B] hover:underline"
-        >
-          {config.links.howItWorksLabel}
-        </a>
       </div>
     </div>
   );

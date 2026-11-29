@@ -144,6 +144,116 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
             </div>
 
             <div className="space-y-4 rounded-2xl border border-[#F4F0E8]/12 bg-[#151D30] p-5">
+              {/* Animated SVG Benchmark Telemetry Curve Comparison */}
+              <div className="rounded-xl border border-[#F4F0E8]/10 bg-[#0D1321]/90 p-3.5">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#B5B1A7]">
+                  <span>{data.baselineTitle}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center gap-1 text-[#FFB45B]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#FFB45B]" />
+                      <span>Runtime 58.1%</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-emerald-400">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      <span>VRAM 7.3%</span>
+                    </span>
+                  </div>
+                </div>
+                <svg
+                  viewBox="0 0 420 128"
+                  className="h-[112px] w-full overflow-visible"
+                  role="img"
+                  aria-label={data.baselineTitle}
+                >
+                  <defs>
+                    <linearGradient id="speedFillGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#FFB45B" stopOpacity="0.24" />
+                      <stop offset="100%" stopColor="#FFB45B" stopOpacity="0" />
+                    </linearGradient>
+                    <linearGradient id="vramFillGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#34D399" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#34D399" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Horizontal reference grid (100% baseline / 50% / 10%) */}
+                  <line x1="28" y1="18" x2="404" y2="18" stroke="rgba(244,240,232,0.16)" strokeDasharray="4 4" strokeWidth="1" />
+                  <line x1="28" y1="64" x2="404" y2="64" stroke="rgba(244,240,232,0.08)" strokeWidth="1" />
+                  <line x1="28" y1="108" x2="404" y2="108" stroke="rgba(244,240,232,0.14)" strokeWidth="1" />
+
+                  <text x="0" y="21" fill="#8E8B82" fontSize="9" fontFamily="monospace">100%</text>
+                  <text x="4" y="67" fill="#8E8B82" fontSize="9" fontFamily="monospace">50%</text>
+                  <text x="8" y="111" fill="#8E8B82" fontSize="9" fontFamily="monospace">0%</text>
+
+                  {/* Baseline 100% trajectory */}
+                  <path
+                    d="M 28 18 L 154 18 L 280 18 L 404 18"
+                    fill="none"
+                    stroke="rgba(244,240,232,0.28)"
+                    strokeWidth="1.5"
+                    className={!reducedMotion ? "chart-dash-flow" : undefined}
+                  />
+
+                  {/* Runtime Speedup Trajectory (100% -> 76% -> 64% -> 58.1%) */}
+                  <g opacity={showSpeed ? 1 : 0.2} style={{ transition: "opacity 220ms ease" }}>
+                    <path
+                      d="M 28 18 C 108 18, 178 44, 280 51 C 334 55, 372 56, 404 57 L 404 108 L 28 108 Z"
+                      fill="url(#speedFillGrad)"
+                    />
+                    <path
+                      d="M 28 18 C 108 18, 178 44, 280 51 C 334 55, 372 56, 404 57"
+                      fill="none"
+                      stroke="#FFB45B"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      style={{
+                        strokeDasharray: 460,
+                        strokeDashoffset: entered || reducedMotion ? 0 : 460,
+                        transition: reducedMotion ? "none" : "stroke-dashoffset 850ms cubic-bezier(0.16, 1, 0.3, 1)",
+                      }}
+                    />
+                    <circle cx="404" cy="57" r="4.5" fill="#FFB45B" />
+                    {!reducedMotion && showSpeed && (
+                      <circle cx="404" cy="57" r="9" fill="rgba(255,180,91,0.28)">
+                        <animate attributeName="r" values="5;11;5" dur="2.2s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.7;0.1;0.7" dur="2.2s" repeatCount="indefinite" />
+                      </circle>
+                    )}
+                  </g>
+
+                  {/* VRAM Reduction Trajectory (100% -> 42% -> 14% -> 7.3%) */}
+                  <g opacity={showVram ? 1 : 0.2} style={{ transition: "opacity 220ms ease" }}>
+                    <path
+                      d="M 28 18 C 96 58, 176 86, 280 98 C 336 101, 374 102, 404 102 L 404 108 L 28 108 Z"
+                      fill="url(#vramFillGrad)"
+                    />
+                    <path
+                      d="M 28 18 C 96 58, 176 86, 280 98 C 336 101, 374 102, 404 102"
+                      fill="none"
+                      stroke="#34D399"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      style={{
+                        strokeDasharray: 460,
+                        strokeDashoffset: entered || reducedMotion ? 0 : 460,
+                        transition: reducedMotion ? "none" : "stroke-dashoffset 950ms cubic-bezier(0.16, 1, 0.3, 1) 120ms",
+                      }}
+                    />
+                    <circle cx="404" cy="102" r="4.5" fill="#34D399" />
+                    {!reducedMotion && showVram && (
+                      <circle cx="404" cy="102" r="9" fill="rgba(52,211,153,0.28)">
+                        <animate attributeName="r" values="5;11;5" dur="2.4s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.7;0.1;0.7" dur="2.4s" repeatCount="indefinite" />
+                      </circle>
+                    )}
+                  </g>
+
+                  <text x="28" y="123" fill="#8E8B82" fontSize="9" fontFamily="monospace">Base run</text>
+                  <text x="195" y="123" fill="#8E8B82" fontSize="9" fontFamily="monospace">Tuning QLoRA</text>
+                  <text x="358" y="123" fill="#F4F0E8" fontSize="9" fontFamily="monospace">Final (~1 GB)</text>
+                </svg>
+              </div>
+
               {showSpeed && (
                 <div className="ui-transition space-y-2.5 border-b border-[#F4F0E8]/10 pb-4 last:border-b-0 last:pb-0">
                   <div className="flex items-baseline justify-between gap-2">

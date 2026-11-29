@@ -240,10 +240,10 @@ export function HeroInterfaceSlice({
         />
       )}
 
-      <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-5 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
+      <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-4 sm:px-8 sm:py-6 lg:px-10 lg:py-5">
+        <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-8">
           {/* LEFT: Editorial Identity, Portrait, Short Mobile Pitch, ONE Primary CTA */}
-          <div className="space-y-3.5 sm:space-y-5 lg:col-span-5">
+          <div className="space-y-3 sm:space-y-4 lg:col-span-5">
             <div className="flex items-center gap-3.5 sm:gap-4">
               <div
                 data-audit-target="img · portrait"

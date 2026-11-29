@@ -467,6 +467,49 @@ export function RecruiterBriefView({
                 ))}
               </div>
             </section>
+
+            <section
+              id="brief-readiness"
+              className="print-hide min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
+            >
+              <h2 className="font-display text-sm font-bold text-[#141824] sm:text-base">
+                {brief.readiness.title}
+              </h2>
+              <dl className="mt-2.5 space-y-2 border-t border-[#141824]/10 pt-2.5 text-xs leading-snug">
+                {brief.readiness.rows.map((row) => (
+                  <div key={row.label} className="min-w-0">
+                    <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-[#9A5200]">
+                      {row.label}
+                    </dt>
+                    <dd className="mt-0.5 break-words text-[#1F2937]">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-3 border-t border-[#141824]/10 pt-2.5">
+                <p className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[#4B5264]">
+                  {brief.readiness.reposTitle}
+                </p>
+                <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                  {[
+                    { name: "pre-release-auditor", url: "https://github.com/Aspart7/pre-release-auditor" },
+                    { name: "funnellens", url: "https://github.com/Aspart7/funnellens" },
+                    { name: "web-security-auditor", url: "https://github.com/Aspart7/web-security-auditor" },
+                    { name: "telegram-audit-archiver", url: "https://github.com/Aspart7/telegram-audit-archiver" },
+                  ].map((repo) => (
+                    <a
+                      key={repo.name}
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ui-transition inline-flex items-center gap-1 rounded-lg border border-[#141824]/14 bg-[#FAF6EE] px-2.5 py-1 font-semibold text-[#141824] hover:border-[#9A5200] hover:text-[#9A5200]"
+                    >
+                      <span>{repo.name}</span>
+                      <ArrowUpRight className="h-3 w-3 text-[#9A5200]" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </section>
           </div>
 
           <div className="min-w-0 space-y-4 md:col-span-6">

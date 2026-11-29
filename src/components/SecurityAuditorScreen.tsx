@@ -134,10 +134,25 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
           </a>
         </div>
 
-        <div className="mt-7 overflow-hidden rounded-2xl border border-[#F4F0E8]/18 bg-[#090E19] shadow-2xl">
+        <div className="relative mt-7 overflow-hidden rounded-2xl border border-[#F4F0E8]/18 bg-[#090E19] shadow-2xl">
+          {/* Subtle animated scanner sweep line across terminal bar */}
+          {!reducedMotion && entered && (
+            <div
+              aria-hidden="true"
+              className="terminal-scan-beam pointer-events-none absolute top-0 z-10 h-[2px] w-40 bg-gradient-to-r from-transparent via-[#FFB45B] to-transparent"
+            />
+          )}
+
           {/* Top Terminal Bar + Target Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F4F0E8]/12 bg-[#0F1626] px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5 font-mono text-xs">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  target === "hardened"
+                    ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                    : "amber-pin-pulse bg-[#FFB45B]"
+                }`}
+              />
               <Terminal className="h-4 w-4 shrink-0 text-[#FFB45B]" />
               <span data-testid="auditor-cli-command" className="break-all text-[#F4F0E8] sm:break-normal">
                 {typedCmd}
@@ -182,7 +197,24 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F4F0E8]/10 bg-[#0C1220] px-4 py-3">
             <div className="flex items-center gap-3.5">
               <div className="relative flex h-16 w-16 items-center justify-center">
-                <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+                <svg
+                  className={`h-16 w-16 -rotate-90 transition-all duration-500 ${
+                    target === "hardened"
+                      ? "drop-shadow-[0_0_12px_rgba(52,211,153,0.45)]"
+                      : "drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
+                  }`}
+                  viewBox="0 0 64 64"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={radius + 4}
+                    fill="none"
+                    stroke="rgba(255, 180, 91, 0.14)"
+                    strokeDasharray="3 5"
+                    strokeWidth="1"
+                  />
                   <circle
                     cx="32"
                     cy="32"
@@ -201,6 +233,7 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
                     strokeLinecap="round"
                     strokeDasharray={circumference}
                     strokeDashoffset={strokeOffset}
+                    style={{ transition: "stroke 300ms ease" }}
                   />
                 </svg>
                 <span
