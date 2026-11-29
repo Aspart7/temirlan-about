@@ -303,27 +303,11 @@ export function ShowcaseAuditScene({
                         </p>
                       )}
 
-                      {config.proof.traceSequence && (
-                        <p className="rounded bg-[#151D30] px-2 py-1 font-mono text-[9.5px] text-[#FFB45B]">
-                          {config.proof.traceSequence}
-                        </p>
-                      )}
-
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={wipePct}
-                        onChange={(e) => onWipePctChange(Number(e.target.value))}
-                        aria-label={config.proof.wipeSliderLabel}
-                        className="h-1.5 w-full cursor-pointer accent-[#FFB45B]"
-                      />
-
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
                         <button
                           type="button"
                           onClick={handleToggleFix}
-                          className={`ui-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${
+                          className={`ui-transition inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
                             !isFixed
                               ? "bg-[#FFB45B] text-[#101625] hover:bg-[#ffc37a]"
                               : "border border-[#F4F0E8]/25 bg-[#151D30] text-[#F4F0E8] hover:bg-[#1C2740]"
@@ -341,33 +325,7 @@ export function ShowcaseAuditScene({
                             </>
                           )}
                         </button>
-
-                        <a
-                          href={config.links.primaryHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ui-transition inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#FFB45B]/35 px-2.5 py-1 text-xs font-semibold text-[#FFB45B] hover:bg-[#FFB45B]/10"
-                        >
-                          <span>{config.links.primaryLabel}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
                       </div>
-
-                      {config.proof.tabLinks && config.proof.tabLinks.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono text-[10px]">
-                          {config.proof.tabLinks.map((lnk) => (
-                            <a
-                              key={lnk.href}
-                              href={lnk.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded border border-[#F4F0E8]/18 bg-[#151D30] px-2 py-0.5 text-[#E3DFD6] hover:border-[#FFB45B]/55 hover:text-[#FFB45B]"
-                            >
-                              {lnk.label} ↗
-                            </a>
-                          ))}
-                        </div>
-                      )}
 
                       <details
                         data-testid="showcase-tech-details"
@@ -377,14 +335,44 @@ export function ShowcaseAuditScene({
                           <span>{config.proof.detailsToggleLabel}</span>
                           <ChevronDown className="h-3 w-3" />
                         </summary>
-                        <dl className="mt-1.5 space-y-1 border-t border-[#F4F0E8]/10 pt-1.5 font-mono text-[10px]">
-                          {config.proof.technicalDetails.map((row) => (
-                            <div key={row.label} className="flex items-center justify-between gap-2">
-                              <dt className="text-[#8E8B82]">{row.label}</dt>
-                              <dd className="text-[#E3DFD6]">{row.value}</dd>
+                        <div className="mt-1.5 space-y-2 border-t border-[#F4F0E8]/10 pt-1.5 font-mono text-[10px]">
+                          {config.proof.traceSequence && (
+                            <p className="rounded bg-[#0D1321] px-2 py-1 text-[9.5px] text-[#FFB45B]">
+                              {config.proof.traceSequence}
+                            </p>
+                          )}
+                          <dl className="space-y-1">
+                            {config.proof.technicalDetails.map((row) => (
+                              <div key={row.label} className="flex items-center justify-between gap-2">
+                                <dt className="text-[#8E8B82]">{row.label}</dt>
+                                <dd className="text-[#E3DFD6]">{row.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                          {(config.proof.tabLinks?.length || config.links.repoHref) && (
+                            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                              {config.proof.tabLinks?.map((lnk) => (
+                                <a
+                                  key={lnk.href}
+                                  href={lnk.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="rounded border border-[#F4F0E8]/18 bg-[#0D1321] px-2 py-0.5 text-[#E3DFD6] hover:border-[#FFB45B]/55 hover:text-[#FFB45B]"
+                                >
+                                  {lnk.label} ↗
+                                </a>
+                              ))}
+                              <a
+                                href={config.links.repoHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded border border-[#F4F0E8]/18 bg-[#0D1321] px-2 py-0.5 text-[#B5B1A7] hover:border-[#FFB45B]/55 hover:text-[#F4F0E8]"
+                              >
+                                {config.links.repoLabel}
+                              </a>
                             </div>
-                          ))}
-                        </dl>
+                          )}
+                        </div>
                       </details>
                     </div>
                   ) : (
@@ -420,24 +408,15 @@ export function ShowcaseAuditScene({
         >
           {config.links.howItWorksLabel}
         </a>
-        <div className="flex items-center gap-3 font-mono">
-          <a
-            href={config.links.primaryHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#F4F0E8]"
-          >
-            {config.links.primaryLabel} ↗
-          </a>
-          <a
-            href={config.links.repoHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#F4F0E8]"
-          >
-            {config.links.repoLabel} ↗
-          </a>
-        </div>
+        <a
+          href={config.links.primaryHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ui-transition inline-flex items-center gap-1 font-mono font-semibold text-[#E3DFD6] hover:text-[#FFB45B]"
+        >
+          <span>{config.links.primaryLabel}</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
       </div>
     </div>
   );

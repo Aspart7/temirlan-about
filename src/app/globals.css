@@ -335,6 +335,20 @@ body[data-view="brief"] :focus-visible {
     margin-top: 6px !important;
   }
 
+  .print-lang-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .print-cert-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
   a {
     color: #111827 !important;
     text-decoration: none !important;

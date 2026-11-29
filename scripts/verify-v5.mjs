@@ -80,27 +80,21 @@ try {
   const beforeResult = await p.getByTestId("showcase-result-copy").innerText();
   const beforeZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
   assert(
-    beforeResult.includes("Ожидали 1 заявку · Сохранено 0"),
+    beforeResult.includes("На сервере сохранено 0 заявок"),
     `Unexpected beforeResult copy: ${beforeResult}`
   );
+  // Technical links stay cleanly inside expandable <details>
+  const secTabLink = await detailsEl.locator("a[href*='pre-release-auditor.vercel.app/?demo=1&tab=security']").count();
+  const paramsTabLink = await detailsEl.locator("a[href*='pre-release-auditor.vercel.app/?demo=1&tab=params']").count();
+  assert(secTabLink >= 1 && paramsTabLink >= 1, `Missing auditor tab links inside <details>: sec=${secTabLink}, params=${paramsTabLink}`);
+
   await p.locator("#hero-stage").getByRole("button", { name: /Проверить исправленную версию/i }).first().click();
   await p.waitForTimeout(400);
   const afterResult = await p.getByTestId("showcase-result-copy").innerText();
   const afterZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
   assert(beforeZone === "before" && afterZone === "after", `Active highlight did not switch: ${beforeZone}->${afterZone}`);
-  assert(afterResult.includes("Сохранено 1"), `Unexpected afterResult copy: ${afterResult}`);
+  assert(afterResult.includes("Сохранена 1 заявка"), `Unexpected afterResult copy: ${afterResult}`);
 
-  const secTabLink = await p
-    .locator("#hero-stage a[href*='pre-release-auditor.vercel.app/?demo=1&tab=security']")
-    .count();
-  const paramsTabLink = await p
-    .locator("#hero-stage a[href*='pre-release-auditor.vercel.app/?demo=1&tab=params']")
-    .count();
-  assert(secTabLink >= 1 && paramsTabLink >= 1, `Missing auditor tab links: sec=${secTabLink}, params=${paramsTabLink}`);
-
-  const rangeSlider = p.locator("#hero-slice-stage input[type='range']").first();
-  await rangeSlider.focus();
-  await p.keyboard.press("ArrowLeft");
   console.log("CHECK_SHOWCASE_BEFORE_AFTER_AND_DETAILS: ok");
 
   // Assert FunnelLens #dom-mapping preserves live links + Break-the-Pin resizer keeps drift <= 2px
@@ -230,6 +224,68 @@ try {
   await m.locator("header [aria-label='Переключить режим просмотра']").getByRole("button", { name: "HR" }).tap();
   await m.waitForTimeout(250);
   assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "Mobile 390 HR overflow");
+
+  // Regression check: NO clipped cards/buttons/cert titles across 360, 390, 430 px x ALL 4 locales
+  for (const width of [360, 390, 430]) {
+    await m.setViewportSize({ width, height: 844 });
+    for (const loc of ["ru", "en", "kk", "zh"]) {
+      await m.goto(`${BASE_URL}/?lang=${loc}&view=brief`, { waitUntil: "networkidle" });
+      await m.evaluate(() => document.fonts.ready);
+      const boundsReport = await m.evaluate((vw) => {
+        const docOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        const violations = [];
+        const targets = document.querySelectorAll(
+          "main section, main article, main a, main button, main li, main p, main h1, main h2, main h3"
+        );
+        for (const el of targets) {
+          const style = window.getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.right > vw + 0.5 || r.left < -0.5) {
+            violations.push({
+              tag: el.tagName,
+              text: (el.textContent || "").trim().slice(0, 45),
+              left: Number(r.left.toFixed(1)),
+              right: Number(r.right.toFixed(1)),
+              vw,
+            });
+          }
+        }
+        const certLinks = document.querySelectorAll("#brief-certificates a");
+        const certViolations = [];
+        for (const certA of certLinks) {
+          const r = certA.getBoundingClientRect();
+          if (r.right > vw + 0.5 || certA.scrollWidth > certA.clientWidth + 1) {
+            certViolations.push({ type: "link", text: (certA.textContent || "").trim().slice(0, 40) });
+          }
+          const titleP = certA.querySelector("p");
+          if (titleP) {
+            const cs = window.getComputedStyle(titleP);
+            if (cs.textOverflow === "ellipsis" || titleP.scrollWidth > titleP.clientWidth + 1) {
+              certViolations.push({
+                type: "title",
+                text: (titleP.textContent || "").trim(),
+                scrollW: titleP.scrollWidth,
+                clientW: titleP.clientWidth,
+              });
+            }
+          }
+        }
+        return { docOverflow, violations, certViolations, certCount: certLinks.length };
+      }, width);
+      assert(!boundsReport.docOverflow, `HR doc overflow at ${width}px (${loc})`);
+      assert(
+        boundsReport.violations.length === 0,
+        `HR element clipping at ${width}px (${loc}): ${JSON.stringify(boundsReport.violations.slice(0, 3))}`
+      );
+      assert(
+        boundsReport.certCount === 4 && boundsReport.certViolations.length === 0,
+        `HR cert clipping at ${width}px (${loc}): ${JSON.stringify(boundsReport.certViolations)}`
+      );
+    }
+  }
+  console.log("CHECK_HR_MOBILE_BOUNDS_360_390_430_4LOCALES: passed");
   await mob.close();
 } finally {
   await browser.close();

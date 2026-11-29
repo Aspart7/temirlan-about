@@ -83,9 +83,9 @@ export function RecruiterBriefView({
   return (
     <div className="slice-layer-1 print-stack mx-auto max-w-[1040px] space-y-4 px-4 py-4 sm:px-6 sm:py-6">
       {/* Editorial Top Resume Header: Name, Role, 2-Line Summary, Download CV & Message */}
-      <section className="print-card rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm sm:p-6">
+      <section className="print-card min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm sm:p-6">
         <div className="print-header-row flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div className="flex items-start gap-4">
+          <div className="flex min-w-0 items-start gap-3 sm:gap-4">
             <div
               style={{ viewTransitionName: "candidate-portrait" } as React.CSSProperties}
               className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-xl border border-[#141824]/15 bg-[#FAF6EE] sm:w-20"
@@ -216,7 +216,7 @@ export function RecruiterBriefView({
           {brief.kpiStrip.map((kpi) => (
             <span
               key={kpi}
-              className="rounded-md border border-[#141824]/12 bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#141824]"
+              className="max-w-full break-words rounded-md border border-[#141824]/12 bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#141824]"
             >
               {kpi}
             </span>
@@ -225,11 +225,11 @@ export function RecruiterBriefView({
       </section>
 
       {/* Editorial Resume Body: Featured Project First, then Other Projects + Experience, Education, Certs */}
-      <div className="print-bento space-y-4">
+      <div className="print-bento min-w-0 space-y-4">
         {/* Main Project Section */}
         <section
           id="brief-projects"
-          className="print-card print-full-span rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm sm:p-5"
+          className="print-card print-full-span min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm sm:p-5"
         >
           {featuredProject && (
             <div className="space-y-2 border-b border-[#141824]/10 pb-3.5">
@@ -285,7 +285,7 @@ export function RecruiterBriefView({
           )}
 
           {/* Secondary Verified Projects */}
-          <div className="mt-3.5 grid gap-3 md:grid-cols-3">
+          <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-3">
             {secondaryProjects.map((project) => {
               const isExpanded = Boolean(expandedIds[project.id]);
               const isHashProof = project.proofUrl.startsWith("#");
@@ -293,7 +293,7 @@ export function RecruiterBriefView({
               return (
                 <article
                   key={project.id}
-                  className="rounded-xl border border-[#141824]/10 bg-[#FAF6EE]/60 p-3"
+                  className="min-w-0 rounded-xl border border-[#141824]/10 bg-[#FAF6EE]/60 p-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <h3 className="font-display text-sm font-bold text-[#141824]">
@@ -355,27 +355,27 @@ export function RecruiterBriefView({
         </section>
 
         {/* Two-Column Resume Lower Body: Left = Experience & Stack, Right = Education, Languages & Certs */}
-        <div className="print-two-col grid gap-4 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-6">
+        <div className="print-two-col grid grid-cols-1 gap-4 md:grid-cols-12">
+          <div className="min-w-0 space-y-4 md:col-span-6">
             <section
               id="brief-experience"
-              className="print-card rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
+              className="print-card min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
             >
               <h2 className="font-display text-sm font-bold text-[#141824] sm:text-base">
                 {brief.sectionTitles.experience}
               </h2>
               <div className="mt-2.5 space-y-2.5">
                 {brief.experience.map((exp) => (
-                  <div key={exp.id} className="text-xs leading-snug">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-bold text-[#141824]">
+                  <div key={exp.id} className="min-w-0 text-xs leading-snug">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <span className="min-w-0 break-words font-bold text-[#141824]">
                         {exp.title} <span className="font-normal text-[#9A5200]">· {exp.org}</span>
                       </span>
-                      <span className="shrink-0 font-mono text-[10.5px] text-[#4B5264]">
+                      <span className="font-mono text-[10.5px] text-[#4B5264]">
                         {exp.period}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[#374151]">{exp.summary}</p>
+                    <p className="mt-0.5 break-words text-[#374151]">{exp.summary}</p>
                   </div>
                 ))}
               </div>
@@ -383,33 +383,35 @@ export function RecruiterBriefView({
 
             <section
               id="brief-skills"
-              className="print-card rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
+              className="print-card min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
             >
               <h2 className="font-display text-sm font-bold text-[#141824] sm:text-base">
                 {brief.fitMatrixTitle}
               </h2>
               <div className="mt-2 divide-y divide-[#141824]/10">
                 {brief.fitMatrixRows.map((row) => (
-                  <div key={row.requirement} className="py-2 first:pt-0 last:pb-0">
+                  <div key={row.requirement} className="min-w-0 py-2 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
-                      <p className="font-semibold leading-snug text-[#141824]">{row.requirement}</p>
+                      <p className="min-w-0 break-words font-semibold leading-snug text-[#141824]">
+                        {row.requirement}
+                      </p>
                       <a
                         href={row.proofHref}
                         target={row.proofHref.startsWith("http") ? "_blank" : undefined}
                         rel={row.proofHref.startsWith("http") ? "noopener noreferrer" : undefined}
-                        className="inline-flex max-w-full shrink-0 items-center gap-0.5 font-mono text-[10.5px] font-bold text-[#9A5200] hover:underline"
+                        className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-0.5 break-words font-mono text-[10.5px] font-bold text-[#9A5200] hover:underline"
                       >
-                        <span>{row.proofLabel}</span>
-                        <ArrowUpRight className="print-hide h-3 w-3" />
+                        <span className="break-words">{row.proofLabel}</span>
+                        <ArrowUpRight className="print-hide h-3 w-3 shrink-0" />
                       </a>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#4B5264]">{row.note}</p>
+                    <p className="mt-0.5 break-words text-[11px] text-[#4B5264]">{row.note}</p>
                   </div>
                 ))}
               </div>
               <div className="mt-2.5 space-y-1 border-t border-[#141824]/10 pt-2">
                 {brief.skillGroups.map((group) => (
-                  <p key={group.title} className="text-[11px] leading-snug text-[#374151]">
+                  <p key={group.title} className="break-words text-[11px] leading-snug text-[#374151]">
                     <span className="font-bold text-[#141824]">{group.title}:</span> {group.items}
                   </p>
                 ))}
@@ -417,25 +419,25 @@ export function RecruiterBriefView({
             </section>
           </div>
 
-          <div className="space-y-4 md:col-span-6">
+          <div className="min-w-0 space-y-4 md:col-span-6">
             <section
               id="brief-education"
-              className="print-card rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
+              className="print-card min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
             >
               <h2 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#141824] sm:text-base">
-                <GraduationCap className="h-4 w-4 text-[#9A5200]" />
+                <GraduationCap className="h-4 w-4 shrink-0 text-[#9A5200]" />
                 <span>{brief.sectionTitles.education}</span>
               </h2>
               <div className="mt-2.5 space-y-2">
                 {educationItems.map((edu) => (
-                  <div key={edu.title} className="text-xs leading-snug">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-bold text-[#141824]">{edu.title}</span>
-                      <span className="shrink-0 font-mono text-[10.5px] text-[#4B5264]">
+                  <div key={edu.title} className="min-w-0 text-xs leading-snug">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <span className="min-w-0 break-words font-bold text-[#141824]">{edu.title}</span>
+                      <span className="font-mono text-[10.5px] text-[#4B5264]">
                         {edu.period}
                       </span>
                     </div>
-                    <p className="text-[#9A5200]">{edu.org}</p>
+                    <p className="break-words text-[#9A5200]">{edu.org}</p>
                   </div>
                 ))}
               </div>
@@ -444,9 +446,9 @@ export function RecruiterBriefView({
                 <h3 className="font-display text-xs font-bold text-[#141824]">
                   {brief.sectionTitles.languages}
                 </h3>
-                <ul className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                <ul className="print-lang-grid mt-1.5 grid grid-cols-1 gap-x-3 gap-y-1 text-xs sm:grid-cols-2">
                   {goalsAndAbout.languages.map((lang) => (
-                    <li key={lang.name} className="flex items-center justify-between gap-1">
+                    <li key={lang.name} className="flex min-w-0 flex-wrap items-baseline justify-between gap-1">
                       <span className="font-medium text-[#141824]">{lang.name}</span>
                       <span className="font-mono text-[10.5px] text-[#4B5264]">{lang.level}</span>
                     </li>
@@ -455,9 +457,12 @@ export function RecruiterBriefView({
               </div>
             </section>
 
-            <section className="print-card rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm">
+            <section
+              id="brief-certificates"
+              className="print-card min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
+            >
               <h2 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#141824] sm:text-base">
-                <Award className="h-4 w-4 text-[#9A5200]" />
+                <Award className="h-4 w-4 shrink-0 text-[#9A5200]" />
                 <span>{brief.sectionTitles.certificates}</span>
               </h2>
               <div className="mt-2.5 space-y-1.5">
@@ -467,11 +472,13 @@ export function RecruiterBriefView({
                     href={cert.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ui-transition flex items-center justify-between gap-2 rounded-lg border border-[#141824]/10 bg-[#FAF6EE]/70 px-3 py-1.5 text-xs hover:border-[#FFB45B]"
+                    className="ui-transition print-cert-row flex flex-col items-start gap-1.5 rounded-lg border border-[#141824]/10 bg-[#FAF6EE]/70 px-3 py-2 text-xs hover:border-[#FFB45B] sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#141824]">{cert.title}</p>
-                      <p className="text-[10.5px] text-[#4B5264]">
+                    <div className="min-w-0 break-words">
+                      <p className="break-words font-semibold leading-snug text-[#141824]">
+                        {cert.title}
+                      </p>
+                      <p className="break-words text-[10.5px] text-[#4B5264]">
                         {cert.issuer} · {cert.date}
                       </p>
                     </div>

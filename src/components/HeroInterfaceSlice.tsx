@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   Briefcase,
   Check,
   ChevronDown,
@@ -417,19 +416,19 @@ export function HeroInterfaceSlice({
                       </span>
                     </div>
 
-                    {/* Large readable zoomed Kaspian Flow confirmation banner + store contrast on 390px */}
+                    {/* Large readable zoomed Kaspian Flow confirmation banner on 390px */}
                     <div className="relative space-y-2.5 p-3.5">
                       <p className="font-display text-sm font-extrabold leading-snug text-slate-900">
                         {preRelease.mobileFormTitle}
                       </p>
 
                       <div className="relative overflow-hidden rounded-xl">
-                        <div className="space-y-2 rounded-xl border-2 border-dashed border-amber-500 bg-white p-3">
+                        <div className="space-y-2.5 rounded-xl border-2 border-dashed border-amber-500 bg-white p-3">
                           <button
                             type="button"
                             onClick={activateMob}
                             aria-expanded={explained}
-                            className="ui-transition inline-flex min-h-[42px] w-full items-center justify-between gap-2 rounded-full bg-[#0D1321] px-3 py-1.5 text-xs font-bold text-[#F4F0E8] shadow"
+                            className="ui-transition inline-flex min-h-[42px] w-full items-center justify-between gap-2 rounded-full bg-[#0D1321] px-3 py-1.5 text-xs font-bold text-[#F4F0E8] shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B]"
                           >
                             <span className="inline-flex items-center gap-2">
                               <span className="amber-pin-pulse inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FFB45B] font-mono text-[11px] font-extrabold text-[#101625]">
@@ -442,17 +441,15 @@ export function HeroInterfaceSlice({
                             </span>
                           </button>
 
-                          <div className="flex items-center justify-between rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-900">
                             <span className="inline-flex items-center gap-1.5">
-                              <Check className="h-4 w-4 text-emerald-700" />
+                              <Check className="h-4 w-4 shrink-0 text-emerald-700" />
                               <span>{preRelease.mobileBannerText}</span>
                             </span>
-                            <span className="font-mono text-[10px] text-rose-700">store: 0</span>
+                            <span className="font-mono text-[11px] font-bold text-rose-700">
+                              0
+                            </span>
                           </div>
-
-                          <p className="rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-[10.5px] text-slate-700">
-                            POST /api/stand/original/leads → 200 OK (silent drop)
-                          </p>
                         </div>
 
                         <div
@@ -464,19 +461,16 @@ export function HeroInterfaceSlice({
                           }}
                           className="pointer-events-none absolute inset-0 space-y-2 rounded-xl border-2 border-emerald-500 bg-white p-3"
                         >
-                          <div className="flex items-center justify-between rounded-xl border border-emerald-500 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-900">
                             <span className="inline-flex items-center gap-1.5">
-                              <Check className="h-4 w-4 text-emerald-700" />
+                              <Check className="h-4 w-4 shrink-0 text-emerald-700" />
                               <span>{preRelease.mobileBannerText}</span>
                             </span>
-                            <span className="font-mono text-[10px] font-bold text-emerald-800">
-                              store: 1
+                            <span className="font-mono text-[11px] font-bold text-emerald-800">
+                              1
                             </span>
                           </div>
-                          <p className="rounded-lg bg-emerald-50/60 px-2.5 py-1.5 font-mono text-[10.5px] text-emerald-900">
-                            POST /api/stand/fixed/leads → appendLead() ✓
-                          </p>
-                          <p className="font-display text-xs font-bold text-slate-900">
+                          <p className="font-display text-sm font-bold text-slate-900">
                             {preRelease.headlineAfter}
                           </p>
                         </div>
@@ -495,82 +489,71 @@ export function HeroInterfaceSlice({
                         </span>
                         <span className="text-[#B5B1A7]">{preRelease.projectName}</span>
                       </div>
-                      <p className="font-display text-sm font-bold text-[#F4F0E8]">
+                      <p className="font-display text-base font-bold text-[#F4F0E8]">
                         {mobFixed ? preRelease.headlineAfter : preRelease.headlineBefore}
                       </p>
                       <p className="text-xs leading-relaxed text-[#D8D3C9]">
                         {mobFixed ? preRelease.subtitleAfter : preRelease.subtitleBefore}
                       </p>
-                      <p className="rounded-lg bg-[#0D1321] px-2.5 py-1 font-mono text-[10px] text-[#FFB45B]">
-                        {preRelease.traceSequence}
-                      </p>
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={wipePct}
-                        onChange={(e) => setWipePct(Number(e.target.value))}
-                        aria-label={preRelease.toggleToAfterLabel}
-                        className="h-2 w-full cursor-pointer accent-[#FFB45B]"
-                      />
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={onToggleFix}
-                          className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold ${
-                            !mobFixed
-                              ? "bg-[#FFB45B] text-[#101625]"
-                              : "border border-[#F4F0E8]/20 bg-[#0D1321] text-[#F4F0E8]"
-                          }`}
-                        >
-                          {mobFixed ? (
-                            <>
-                              <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
-                              <span>{preRelease.toggleToBeforeLabel}</span>
-                            </>
-                          ) : (
-                            <>
-                              <span>{preRelease.toggleToAfterLabel}</span>
-                              <ArrowRight className="h-4 w-4" />
-                            </>
-                          )}
-                        </button>
-                        <a
-                          href={fullReportHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#FFB45B]/40 px-3 py-2 text-xs font-semibold text-[#FFB45B]"
-                        >
-                          <span>{preRelease.openFullReportLabel}</span>
-                          <ArrowUpRight className="h-4 w-4" />
-                        </a>
-                      </div>
-                      <div className="flex flex-wrap gap-2 font-mono text-[10px]">
-                        <a
-                          href={securityTabHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
-                        >
-                          {preRelease.tabSecurityLabel} ↗
-                        </a>
-                        <a
-                          href={paramsTabHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
-                        >
-                          {preRelease.tabParamsLabel} ↗
-                        </a>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={onToggleFix}
+                        className={`inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
+                          !mobFixed
+                            ? "bg-[#FFB45B] text-[#101625]"
+                            : "border border-[#F4F0E8]/20 bg-[#0D1321] text-[#F4F0E8]"
+                        }`}
+                      >
+                        {mobFixed ? (
+                          <>
+                            <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
+                            <span>{preRelease.toggleToBeforeLabel}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>{preRelease.toggleToAfterLabel}</span>
+                            <ArrowRight className="h-4 w-4" />
+                          </>
+                        )}
+                      </button>
+
                       <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/70 px-2.5 py-1.5 font-mono text-[10px]">
                         <summary className="flex cursor-pointer list-none items-center justify-between text-[#B5B1A7]">
                           <span>{preRelease.detailsToggleLabel}</span>
                           <ChevronDown className="h-3 w-3" />
                         </summary>
-                        <p className="mt-1 text-[#E3DFD6]">
-                          POST /api/stand/original/leads · 0 → 1 · PUBLIC_PROFILE_CONTRACT
-                        </p>
+                        <div className="mt-2 space-y-2 border-t border-[#F4F0E8]/10 pt-2">
+                          <p className="text-[#FFB45B]">{preRelease.traceSequence}</p>
+                          <p className="text-[#E3DFD6]">
+                            POST /api/stand/original/leads · 0 → 1 · PUBLIC_PROFILE_CONTRACT
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            <a
+                              href={securityTabHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
+                            >
+                              {preRelease.tabSecurityLabel} ↗
+                            </a>
+                            <a
+                              href={paramsTabHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
+                            >
+                              {preRelease.tabParamsLabel} ↗
+                            </a>
+                            <a
+                              href={PRE_RELEASE_REPO_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#B5B1A7]"
+                            >
+                              {preRelease.repoLabel}
+                            </a>
+                          </div>
+                        </div>
                       </details>
                     </div>
                   )}
