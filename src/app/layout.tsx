@@ -20,10 +20,11 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_DESCRIPTION =
+  "Два режима на одной странице: авторское портфолио с живым разбором FunnelLens и структурированный брифинг для рекрутера с PDF и прямыми доказательствами.";
+
 export const metadata: Metadata = {
   title: "Темирлан Рахым — Портфолио и резюме",
-  description:
-    "Два режима на одной странице: авторское портфолио с живым разбором FunnelLens и структурированный брифинг для рекрутера с PDF и прямыми доказательствами.",
 };
 
 export default function RootLayout({
@@ -33,6 +34,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" className={`${inter.variable} ${display.variable} ${mono.variable}`}>
+      <head>
+        <meta name="description" content={SITE_DESCRIPTION} />
+      </head>
       <body className="min-h-screen font-sans antialiased selection:bg-[#FFB45B]/25 selection:text-current">
         {children}
       </body>

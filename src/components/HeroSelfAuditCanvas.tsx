@@ -121,6 +121,7 @@ export function HeroSelfAuditCanvas({
     container.addEventListener("touchmove", onTouchMove, { passive: true });
 
     let prevNow = startTime;
+    let lastDraw = 0;
 
     const drawBox = (
       box: MeasuredTargetRect,
@@ -175,9 +176,14 @@ export function HeroSelfAuditCanvas({
     };
 
     const tick = (now: number) => {
+      const elapsed = now - startTime;
+      if (elapsed > 1800 && !pointerActive && now - lastDraw < 32) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
       const dt = Math.min(0.032, Math.max(0.004, (now - prevNow) / 1000));
       prevNow = now;
-      const elapsed = now - startTime;
 
       ctx.clearRect(0, 0, width, height);
 

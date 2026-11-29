@@ -12,23 +12,20 @@ interface EngineeringActivityFeedProps {
   locale: Locale;
 }
 
-const LOCALE_DATE_TAG: Record<Locale, string> = {
-  ru: "ru-RU",
-  en: "en-US",
-  kk: "kk-KZ",
-  zh: "zh-CN",
+const SHORT_MONTHS: Record<Locale, readonly string[]> = {
+  ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  kk: ["қаң", "ақп", "нау", "сәу", "мам", "мау", "шіл", "там", "қыр", "қаз", "қар", "жел"],
+  zh: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
 };
 
 function formatShortDate(iso: string, locale: Locale): string {
-  try {
-    const dt = new Date(iso);
-    return new Intl.DateTimeFormat(LOCALE_DATE_TAG[locale], {
-      month: "short",
-      day: "numeric",
-    }).format(dt);
-  } catch {
-    return iso.slice(0, 10);
-  }
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso.slice(0, 10);
+  const day = dt.getUTCDate();
+  const month = SHORT_MONTHS[locale][dt.getUTCMonth()] ?? "";
+  if (locale === "zh") return `${month}${day}日`;
+  return `${day} ${month}`;
 }
 
 export function EngineeringActivityFeed({
@@ -74,7 +71,7 @@ export function EngineeringActivityFeed({
       <div className="mx-auto max-w-[1380px] px-4 py-10 sm:px-8 sm:py-12 lg:px-10">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           {/* Left: Real GitHub Activity Table */}
-          <div className="space-y-4 lg:col-span-8">
+          <div className="min-w-0 space-y-4 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
@@ -151,7 +148,7 @@ export function EngineeringActivityFeed({
           </div>
 
           {/* Right: Live Astana (UTC+5) Clock & Honest Telegram Availability */}
-          <div className="flex flex-col justify-between space-y-5 rounded-2xl border border-[#F4F0E8]/14 bg-[#151D30] p-5 lg:col-span-4">
+          <div className="flex min-w-0 flex-col justify-between space-y-5 rounded-2xl border border-[#F4F0E8]/14 bg-[#151D30] p-5 lg:col-span-4">
             <div className="space-y-2">
               <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
                 <Clock className="h-3.5 w-3.5" />

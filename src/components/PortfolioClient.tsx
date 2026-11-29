@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Award, Check, Mail, Search, Send, Sparkles } from "lucide-react";
 import {
@@ -8,13 +9,20 @@ import {
   type Locale,
   type ViewMode,
 } from "@/data/profile";
-import { CommandPalette } from "@/components/CommandPalette";
 import { DecentrathonChart } from "@/components/DecentrathonChart";
 import { DomPipelineWorkbench } from "@/components/DomPipelineWorkbench";
 import { EngineeringActivityFeed } from "@/components/EngineeringActivityFeed";
 import { HeroInterfaceSlice } from "@/components/HeroInterfaceSlice";
-import { RecruiterBriefView } from "@/components/RecruiterBriefView";
 import { SecurityAuditorScreen } from "@/components/SecurityAuditorScreen";
+
+const CommandPalette = dynamic(
+  () => import("@/components/CommandPalette").then((mod) => mod.CommandPalette),
+  { ssr: false }
+);
+const RecruiterBriefView = dynamic(
+  () => import("@/components/RecruiterBriefView").then((mod) => mod.RecruiterBriefView),
+  { ssr: true }
+);
 import {
   useActiveSection,
   useInViewOnce,
@@ -30,10 +38,10 @@ interface PortfolioClientProps {
 
 const PORTFOLIO_SECTION_IDS = [
   "hero-stage",
-  "engineering-activity",
   "dom-mapping",
   "decentrathon",
   "security-auditor",
+  "engineering-activity",
   "timeline",
 ] as const;
 
@@ -168,6 +176,9 @@ export function PortfolioClient({
   const handleSelectView = useCallback(
     (nextView: ViewMode, sectionId?: string) => {
       const commitSwitch = () => {
+        if (!sectionId) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
         setView(nextView);
         syncUrlState(locale, nextView);
       };
@@ -196,7 +207,7 @@ export function PortfolioClient({
             return;
           }
         }
-        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        window.scrollTo({ top: 0, behavior: "auto" });
       }, 60);
     },
     [locale, reduced, syncUrlState]
@@ -244,16 +255,16 @@ export function PortfolioClient({
       ]
     : [
         { id: "hero-stage", label: content.nav.funnellens },
-        { id: "engineering-activity", label: content.nav.activity },
         { id: "dom-mapping", label: content.nav.domPipeline },
         { id: "decentrathon", label: content.nav.decentrathon },
         { id: "security-auditor", label: content.nav.security },
+        { id: "engineering-activity", label: content.nav.activity },
         { id: "timeline", label: content.nav.timeline },
       ];
 
   return (
     <div
-      className={`print-root min-h-screen transition-colors duration-200 ${
+      className={`print-root min-h-screen overflow-x-clip transition-colors duration-200 ${
         isBrief ? "bg-[#FAF6EE] text-[#141824]" : "bg-[#0D1321] text-[#F4F0E8]"
       }`}
     >
@@ -466,17 +477,17 @@ export function PortfolioClient({
               onSwitchToBrief={() => handleSelectView("brief")}
             />
 
-            <EngineeringActivityFeed
-              data={content.activity}
-              activity={initialActivity}
-              locale={locale}
-            />
-
             <DomPipelineWorkbench demo={content.funnelDemo} />
 
             <DecentrathonChart data={content.decentrathon} />
 
             <SecurityAuditorScreen data={content.securityAuditor} />
+
+            <EngineeringActivityFeed
+              data={content.activity}
+              activity={initialActivity}
+              locale={locale}
+            />
 
             <section
               id="timeline"
@@ -742,26 +753,28 @@ export function PortfolioClient({
       </main>
 
       <footer
-        className={`print-hide border-t py-6 text-center font-mono text-xs ${
+        className={`print-hide border-t text-center font-mono text-xs ${
           isBrief
-            ? "border-[#141824]/10 text-[#4B5264]"
-            : "border-[#F4F0E8]/10 text-[#8E8B82]"
+            ? "border-[#141824]/10 py-3 text-[#4B5264]"
+            : "border-[#F4F0E8]/10 py-6 text-[#8E8B82]"
         }`}
       >
         {content.footer}
       </footer>
 
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        content={content}
-        locale={locale}
-        view={view}
-        onSelectLocale={handleSelectLocale}
-        onSelectView={handleSelectView}
-        onCopyEmail={copyEmail}
-        onCopyBriefLink={copyBriefLink}
-      />
+      {paletteOpen && (
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          content={content}
+          locale={locale}
+          view={view}
+          onSelectLocale={handleSelectLocale}
+          onSelectView={handleSelectView}
+          onCopyEmail={copyEmail}
+          onCopyBriefLink={copyBriefLink}
+        />
+      )}
 
       {toast && (
         <div

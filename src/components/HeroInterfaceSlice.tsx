@@ -80,10 +80,10 @@ export function HeroInterfaceSlice({
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(() => setCanvasIdleReady(true), { timeout: 650 });
+      const id = w.requestIdleCallback(() => setCanvasIdleReady(true), { timeout: 1400 });
       return () => w.cancelIdleCallback?.(id);
     }
-    const timer = window.setTimeout(() => setCanvasIdleReady(true), 220);
+    const timer = window.setTimeout(() => setCanvasIdleReady(true), 1000);
     return () => window.clearTimeout(timer);
   }, [reducedMotion]);
 
@@ -184,7 +184,7 @@ export function HeroInterfaceSlice({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-0 h-[460px] w-[540px] rounded-full blur-3xl"
+        className="pointer-events-none absolute -right-24 top-0 h-[460px] w-[540px] rounded-full"
         style={{
           background:
             "radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.2), rgba(16, 22, 37, 0) 70%)",
@@ -192,7 +192,7 @@ export function HeroInterfaceSlice({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-4 right-[20%] h-[260px] w-[300px] rounded-full blur-3xl"
+        className="pointer-events-none absolute bottom-4 right-[20%] h-[260px] w-[300px] rounded-full"
         style={{
           background:
             "radial-gradient(circle, rgba(255, 180, 91, 0.18), rgba(16, 22, 37, 0) 72%)",
