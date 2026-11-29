@@ -1,19 +1,84 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
 import type { LocaleContent } from "@/data/profile";
-import { useInViewOnce } from "@/hooks/useMotionGuards";
+import { useInViewOnce, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
+import { MOTION_DURATIONS } from "@/lib/motion/tokens";
 
 interface SecurityAuditorScreenProps {
   data: LocaleContent["securityAuditor"];
 }
 
+const RESOLVED_ON_HARDENED = new Set(["CORS-POLICY", "HDR-CSP", "COOKIE-1-HTTPONLY"]);
+
 export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const entered = useInViewOnce(sectionRef);
+  const reducedMotion = usePrefersReducedMotion();
+
   const [target, setTarget] = useState<"vulnerable" | "hardened">("vulnerable");
   const [selectedId, setSelectedId] = useState<string>("CORS-POLICY");
+  const [typedCmd, setTypedCmd] = useState<string>(
+    "$ py web_auditor.py http://127.0.0.1:8080/vulnerable"
+  );
+  const [gaugeScore, setGaugeScore] = useState<number>(0);
+
+  const fullCmd = `$ py web_auditor.py http://127.0.0.1:8080/${target}`;
+  const targetScore = target === "hardened" ? 96 : 0;
+
+  // Auto-typing CLI command (<= 900ms, instant when reduced-motion is enabled)
+  useEffect(() => {
+    if (!entered) return;
+    if (reducedMotion) {
+      setTypedCmd(fullCmd);
+      return;
+    }
+
+    let idx = 8;
+    setTypedCmd(fullCmd.slice(0, idx));
+    const stepMs = Math.max(12, Math.floor(720 / Math.max(1, fullCmd.length - idx)));
+
+    const id = window.setInterval(() => {
+      idx += 2;
+      if (idx >= fullCmd.length) {
+        setTypedCmd(fullCmd);
+        window.clearInterval(id);
+      } else {
+        setTypedCmd(fullCmd.slice(0, idx));
+      }
+    }, stepMs);
+
+    return () => window.clearInterval(id);
+  }, [entered, fullCmd, reducedMotion]);
+
+  // Smooth SVG score gauge sweep between 0 and 96
+  useEffect(() => {
+    if (!entered) return;
+    if (reducedMotion) {
+      setGaugeScore(targetScore);
+      return;
+    }
+
+    const startVal = target === "hardened" ? 0 : 96;
+    const start = performance.now();
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / MOTION_DURATIONS.lg);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const current = Math.round(startVal + (targetScore - startVal) * ease);
+      setGaugeScore(current);
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setGaugeScore(targetScore);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [entered, reducedMotion, target, targetScore]);
 
   const activeRows = target === "vulnerable" ? data.vulnerableFindings : data.hardenedChecks;
   const selectedRow = activeRows.find((r) => r.id === selectedId) ?? activeRows[0];
@@ -25,6 +90,11 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
       setSelectedId(nextRows[0].id);
     }
   };
+
+  // SVG gauge geometry
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+  const strokeOffset = circumference - (gaugeScore / 100) * circumference;
 
   return (
     <section
@@ -56,18 +126,17 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
           </a>
         </div>
 
-        {/* Interactive Report Working Screen: Selectable Audit Rows (Left) + Recommendation Inspector (Right) */}
         <div
           className={`mt-7 overflow-hidden rounded-2xl border border-[#F4F0E8]/18 bg-[#090E19] shadow-2xl transition-all duration-500 ${
             entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
           }`}
         >
-          {/* Top Terminal Bar */}
+          {/* Top Terminal Bar + Target Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F4F0E8]/12 bg-[#0F1626] px-4 py-3">
             <div className="flex items-center gap-2.5 font-mono text-xs">
               <Terminal className="h-4 w-4 text-[#FFB45B]" />
-              <span className="text-[#F4F0E8]">
-                $ py web_auditor.py http://127.0.0.1:8080/{target}
+              <span data-testid="auditor-cli-command" className="text-[#F4F0E8]">
+                {typedCmd}
               </span>
             </div>
 
@@ -105,23 +174,90 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
             </div>
           </div>
 
-          {/* Score Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F4F0E8]/10 px-4 py-2 font-mono text-[11px]">
-            <span className={target === "vulnerable" ? "text-rose-400" : "text-emerald-400"}>
-              {target === "vulnerable" ? data.scoreVulnerable : data.scoreHardened}
-            </span>
-            <span className="text-[#B5B1A7]">
-              {target === "vulnerable" ? data.vulnerableCaption : data.hardenedCaption}
-            </span>
+          {/* Score Gauge Header Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F4F0E8]/10 bg-[#0C1220] px-4 py-3">
+            <div className="flex items-center gap-3.5">
+              <div className="relative flex h-16 w-16 items-center justify-center">
+                <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={radius}
+                    fill="none"
+                    stroke="rgba(244, 240, 232, 0.12)"
+                    strokeWidth="5"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={radius}
+                    fill="none"
+                    stroke={target === "hardened" ? "#34D399" : "#FB7185"}
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeOffset}
+                  />
+                </svg>
+                <span
+                  data-testid="auditor-gauge-score"
+                  className={`absolute font-mono text-sm font-bold tabular-nums ${
+                    target === "hardened" ? "text-emerald-300" : "text-rose-300"
+                  }`}
+                >
+                  {gaugeScore}
+                </span>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2">
+                  <span
+                    data-testid="auditor-gauge-grade"
+                    className={`rounded-md px-2 py-0.5 font-mono text-xs font-extrabold ${
+                      target === "hardened"
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-rose-500/20 text-rose-300"
+                    }`}
+                  >
+                    Grade {target === "hardened" ? "A+" : "F"}
+                  </span>
+                  <span className="font-mono text-xs text-[#F4F0E8]">
+                    {target === "vulnerable" ? data.scoreVulnerable : data.scoreHardened}
+                  </span>
+                </div>
+                <p className="mt-1 font-mono text-[11px] text-[#B5B1A7]">
+                  {target === "vulnerable" ? data.vulnerableCaption : data.hardenedCaption}
+                </p>
+              </div>
+            </div>
+
+            {/* Three Hardened Resolution Chips Crossing Out Resolved Checks When Switched to /hardened */}
+            <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+              {Array.from(RESOLVED_ON_HARDENED).map((ruleId) => {
+                const resolved = target === "hardened";
+                return (
+                  <span
+                    key={ruleId}
+                    className={`ui-transition rounded-md border px-2 py-1 ${
+                      resolved
+                        ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300 line-through"
+                        : "border-rose-500/35 bg-rose-500/15 text-rose-300"
+                    }`}
+                  >
+                    {ruleId}
+                  </span>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid lg:grid-cols-12">
-            {/* Clickable Rows List */}
+            {/* Rows List With Stagger Entrance */}
             <div className="divide-y divide-[#F4F0E8]/10 border-b border-[#F4F0E8]/10 lg:col-span-6 lg:border-b-0 lg:border-r">
               <div className="px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-[#B5B1A7]">
                 {data.selectRowHint}
               </div>
-              {activeRows.map((row) => {
+              {activeRows.map((row, idx) => {
                 const active = selectedRow?.id === row.id;
                 const badgeCls =
                   row.status === "PASS"
@@ -134,11 +270,14 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
 
                 return (
                   <button
-                    key={row.id}
+                    key={`${target}-${row.id}`}
                     type="button"
                     onClick={() => setSelectedId(row.id)}
                     aria-pressed={active}
+                    style={{ transitionDelay: `${Math.min(idx * 45, 220)}ms` }}
                     className={`ui-transition flex min-h-[54px] w-full items-center justify-between gap-3 border-l-4 px-4 py-3 text-left ${
+                      entered ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
+                    } ${
                       active
                         ? "border-l-[#FFB45B] bg-[#162038] text-[#F4F0E8]"
                         : "border-l-transparent text-[#D8D3C9] hover:bg-[#10182B]"
@@ -160,7 +299,6 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
               })}
             </div>
 
-            {/* Right: Inspector Panel for Highlighted Row */}
             {selectedRow && (
               <div key={selectedRow.id} className="slice-layer-1 space-y-4 p-5 lg:col-span-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">

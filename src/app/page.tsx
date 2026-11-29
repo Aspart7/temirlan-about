@@ -1,5 +1,6 @@
 import { PortfolioClient } from "@/components/PortfolioClient";
 import type { Locale, ViewMode } from "@/data/profile";
+import { getEngineeringActivity } from "@/lib/github-activity";
 
 function resolveLocale(raw?: string | string[]): Locale {
   const val = Array.isArray(raw) ? raw[0] : raw;
@@ -20,10 +21,28 @@ function resolveView(raw?: string | string[]): ViewMode {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[]; view?: string | string[] }>;
+  searchParams: Promise<{
+    lang?: string | string[];
+    view?: string | string[];
+    simulateGithubError?: string | string[];
+  }>;
 }) {
   const resolved = await searchParams;
   const initialLocale = resolveLocale(resolved.lang);
   const initialView = resolveView(resolved.view);
-  return <PortfolioClient initialLocale={initialLocale} initialView={initialView} />;
+  const forceFallbackRaw = Array.isArray(resolved.simulateGithubError)
+    ? resolved.simulateGithubError[0]
+    : resolved.simulateGithubError;
+
+  const initialActivity = await getEngineeringActivity({
+    forceFallback: forceFallbackRaw === "1",
+  });
+
+  return (
+    <PortfolioClient
+      initialLocale={initialLocale}
+      initialView={initialView}
+      initialActivity={initialActivity}
+    />
+  );
 }

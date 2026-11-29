@@ -65,6 +65,13 @@ export interface CertificateItem {
   url: string;
 }
 
+export interface VacancyFitRow {
+  requirement: string;
+  proofLabel: string;
+  proofHref: string;
+  note: string;
+}
+
 export interface BriefProjectItem {
   id: string;
   title: string;
@@ -99,6 +106,7 @@ export interface BriefSkillGroup {
 export interface LocaleContent {
   nav: {
     funnellens: string;
+    activity: string;
     domPipeline: string;
     decentrathon: string;
     security: string;
@@ -108,6 +116,8 @@ export interface LocaleContent {
     briefSkills: string;
     briefEducation: string;
     cmdHint: string;
+    reduceMotion: string;
+    reduceMotionActive: string;
   };
   modeSwitch: {
     ariaLabel: string;
@@ -133,6 +143,16 @@ export interface LocaleContent {
     layerNote: string;
     pinCtaHint: string;
   };
+  activity: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    liveBadge: string;
+    fallbackBadge: string;
+    clockLabel: string;
+    telegramStatus: string;
+    viewCommit: string;
+  };
   funnelDemo: {
     eyebrow: string;
     title: string;
@@ -145,6 +165,7 @@ export interface LocaleContent {
     explanationBody: string;
     showFixBtn: string;
     showOriginalBtn: string;
+    wipeSliderLabel: string;
     originalBadge: string;
     fixedBadge: string;
     phoneLabel: string;
@@ -160,6 +181,10 @@ export interface LocaleContent {
     howPinLandsLink: string;
     pinStepsHeading: string;
     pinStepsSubheading: string;
+    breakPinTitle: string;
+    breakPinHint: string;
+    widthSliderLabel: string;
+    pinLockedBadge: string;
     pinSteps: PinStepItem[];
   };
   decentrathon: {
@@ -221,7 +246,9 @@ export interface LocaleContent {
   };
   goalsAndAbout: {
     goalsTitle: string;
-    whyTeam: string;
+    whyTeamPrefix: string;
+    whyTeamMorphList: string[];
+    whyTeamSuffix: string;
     goals: string[];
     languagesTitle: string;
     languages: { name: string; level: string }[];
@@ -244,7 +271,12 @@ export interface LocaleContent {
     projectsBtn: string;
     copyLinkBtn: string;
     copiedLink: string;
+    copiedEmailBtn: string;
     portfolioSwitchBtn: string;
+    qrCaption: string;
+    kpiStrip: string[];
+    fitMatrixTitle: string;
+    fitMatrixRows: VacancyFitRow[];
     sectionTitles: {
       keyProjects: string;
       experience: string;
@@ -276,6 +308,7 @@ export interface LocaleContent {
       switchPortfolio: string;
       switchBrief: string;
       jumpFunnellens: string;
+      jumpActivity: string;
       jumpDomPipeline: string;
       openFullReport: string;
       jumpDecentrathon: string;
@@ -418,6 +451,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
   ru: {
     nav: {
       funnellens: "Разрез FunnelLens",
+      activity: "Активность GitHub",
       domPipeline: "Как работает пин",
       decentrathon: "Decentrathon",
       security: "Аудитор HTTP",
@@ -427,6 +461,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       briefSkills: "Навыки",
       briefEducation: "Образование",
       cmdHint: "Поиск",
+      reduceMotion: "Меньше анимации",
+      reduceMotionActive: "Анимация снижена",
     },
     modeSwitch: {
       ariaLabel: "Переключить режим просмотра",
@@ -453,6 +489,17 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       layerNote: "Слой 03 · Замечание и замена",
       pinCtaHint: "Нажмите на пин, чтобы открыть причину →",
     },
+    activity: {
+      eyebrow: "Не симуляция · GitHub REST API (ISR 3600 с)",
+      title: "Последняя инженерная активность",
+      subtitle:
+        "Реальные коммиты и PR из моих четырёх публичных репозиториев вместо выдуманных лент.",
+      liveBadge: "GitHub API · live",
+      fallbackBadge: "Сохранённый снапшот GitHub",
+      clockLabel: "Астана (UTC+5)",
+      telegramStatus: "Отвечаю в Telegram @yobxes",
+      viewCommit: "Коммит",
+    },
     funnelDemo: {
       eyebrow: "Интерактивный пример · без регистрации и вызова Gemini",
       title: "Как пин попадает на нужное место",
@@ -465,6 +512,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       explanationBody: "Человек ещё не видел продукт, а у него уже просят номер.",
       showFixBtn: "Показать исправление",
       showOriginalBtn: "Вернуть оригинал",
+      wipeSliderLabel: "Сдвиг границы сравнения: исходный экран и исправление",
       originalBadge: "Исходный экран",
       fixedBadge: "Исправлено",
       phoneLabel: "Work phone *",
@@ -480,7 +528,12 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       howPinLandsLink: "Как пин попадает на поле ↓",
       pinStepsHeading: "Как пин попадает на нужное место",
       pinStepsSubheading:
-        "Реальная механика FunnelLens: от DOM-узла Playwright (capture.ts) до серверной проверки и координат в PinCanvas.tsx",
+        "Интерактивная проверка «Попробуй сломать пин» + пайплайн capture.ts → rubric.ts → PinCanvas.tsx",
+      breakPinTitle: "Попробуй сломать пин: ширина фрейма",
+      breakPinHint:
+        "Тяните ширину с 1280 до 390 px — пин держится на поле Work phone * благодаря процентным координатам.",
+      widthSliderLabel: "Ширина макета LedgerLane",
+      pinLockedBadge: "Пин приклеен к #ll-phone-field",
       pinSteps: [
         {
           id: "element",
@@ -527,17 +580,17 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       speedValue: "1,72×",
       speedLabel: "ускорение прогона",
       speedBaseline: "База (100% времени)",
-      speedAfter: "58% времени · 1,72× быстрее",
+      speedAfter: "58% времени (1/1.72) · 1,72× быстрее",
       vramValue: "13,7×",
       vramLabel: "снижение пикового VRAM",
       vramBaseline: "База (100% памяти GPU)",
-      vramAfter: "7,3% памяти (~1 ГБ вместо базовой)",
+      vramAfter: "7,3% памяти (1/13.7) · ~1 ГБ",
       allHeadline: "1,72× быстрее · 13,7× меньше VRAM",
       allDetail: "Сократили длительность обучения и снизили пик видеопамяти до ~1 ГБ без потери качества.",
       speedHeadline: "1,72× быстрее",
-      speedDetail: "Время прогона снизилось до 58% от исходного запуска Qwen2 на одной GPU Kaggle T4.",
+      speedDetail: "Время прогона снизилось до 58,1% (1/1,72) от исходного запуска Qwen2 на одной GPU Kaggle T4.",
       vramHeadline: "13,7× меньше VRAM",
-      vramDetail: "Пиковое потребление видеопамяти сокращено до ~1 ГБ (7,3% от базового прогона).",
+      vramDetail: "Пиковое потребление видеопамяти сокращено до ~1 ГБ — 7,3% (1/13,7) от базового прогона.",
       metricTabs: {
         all: "Обе метрики",
         speed: "Время прогона",
@@ -552,7 +605,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "Рабочий отчёт · Python CLI без внешних зависимостей",
       title: "Web Security Headers Auditor",
       summary:
-        "Нажмите на любую строку реального JSON-отчёта со стенда /vulnerable или переключитесь на /hardened, чтобы увидеть причину и конкретный заголовок для исправления (4/4 unittest).",
+        "Нажмите на любую строку реального JSON-отчёта со стенда /vulnerable или переключитесь на /hardened, чтобы зачеркнуть уязвимые пункты и поднять итоговый гейдж до 96/100 (4/4 unittest).",
       repoLabel: "Код и отчёты на GitHub",
       tabVulnerable: "/vulnerable",
       tabHardened: "/hardened",
@@ -560,7 +613,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       scoreHardened: "Score: 96 / 100 · Grade A+ · Заголовки настроены",
       vulnerableCaption: "Выбранный стенд: /vulnerable (vulnerable_report.json)",
       hardenedCaption: "Выбранный стенд: /hardened (hardened_report.html)",
-      selectRowHint: "Выберите строку слева — справа раскроется правило OWASP и фикс",
+      selectRowHint: "Выберите строку — справа раскроется правило OWASP и фикс",
       evidenceLabel: "Факт из ответа сервера",
       remediationLabel: "Рекомендация к исправлению",
       owaspLabel: "Классификация",
@@ -709,9 +762,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "Что хочу развивать дальше",
-      whyTeam:
-        "Хочу расти в AI Product Engineer: доводить пользовательские функции от прототипа до продакшена на 20+ языков, проходить код-ревью и проверять каждый шаг в браузере.",
+      goalsTitle: "Зачем мне стажировка в SkyWhisper и MonoLotus",
+      whyTeamPrefix: "Хочу расти в AI Product Engineer: выпускать фичи на",
+      whyTeamMorphList: ["20+ языков", "20+ languages", "20+ тіл", "20+ 种语言", "20+ языков"],
+      whyTeamSuffix:
+        "с помощью Claude Code, проходить код-ревью и видеть реальную реакцию пользователей в продакшене.",
       goals: [
         "Выпускать фичи end-to-end на Next.js, TypeScript, Playwright, Firebase и Stripe",
         "Держать локализацию и вёрстку аккуратными на десктопе и телефоне",
@@ -733,77 +788,113 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
     brief: {
       statusBadge: "Открыт к стажировке и Junior AI Product / Web / Security ролям",
       name: "Темирлан Рахым",
-      roleTitle: "Студент 3 курса AITU (Кибербезопасность) · AI Product & Web Engineer",
+      roleTitle: "AI Product & Security · Студент 3 курса AITU",
       location: "Астана · Удалённо",
       intro:
-        "Делаю AI-инструменты для веба, утилиты для аудита безопасности на Python и воспроизводимые ML-прогоны. Предпочитаю доказывать навыки работающими ссылками и чистым кодом.",
+        "Собираю веб-инструменты с Gemini и Playwright, утилиты аудита безопасности на Python и воспроизводимые ML-прогоны. Все утверждения подтверждаются живыми ссылками и кодом.",
       downloadCvBtn: "Скачать CV",
-      cvLangLabel: "Язык PDF:",
-      cvPdfNote:
-        "PDF-файлы — актуальное резюме от 28 ноября (IT & Security); полная веб-версия с FunnelLens доступна через «Распечатать / сохранить в PDF».",
-      printPdfBtn: "Распечатать / сохранить в PDF",
-      contactBtn: "Связаться",
-      projectsBtn: "Посмотреть проекты",
-      copyLinkBtn: "Скопировать ссылку",
-      copiedLink: "Ссылка на режим «Для рекрутера» скопирована",
+      cvLangLabel: "PDF:",
+      cvPdfNote: "PDF-файлы от 28 нояб (RU/EN); кнопка печати формирует актуальную 1-стр. A4-версию с QR.",
+      printPdfBtn: "Печать / 1 стр. A4 PDF",
+      contactBtn: "Telegram @yobxes",
+      projectsBtn: "Режим «Портфолио»",
+      copyLinkBtn: "Поделиться ссылкой",
+      copiedLink: "Скопирована ссылка ?view=brief&lang=ru",
+      copiedEmailBtn: "Скопировать Email",
       portfolioSwitchBtn: "Открыть режим «Портфолио»",
+      qrCaption: "QR на портфолио",
+      kpiStrip: [
+        "1,72× быстрее прогон QLoRA",
+        "13,7× меньше VRAM (~1 ГБ)",
+        "0→96 HTTP Audit (A+)",
+        "4 языка (RU/EN/KK/ZH)",
+        "4 проверяемых сертификата",
+      ],
+      fitMatrixTitle: "Матрица соответствия вакансии (требование → доказательство)",
+      fitMatrixRows: [
+        {
+          requirement: "Продакшен-фичи на Next.js и Vercel",
+          proofLabel: "FunnelLens (Next.js 15 / Vercel)",
+          proofHref: buildDeepLinkReportUrl("ru"),
+          note: "Живой отчёт, Firebase Auth и Stripe Test Checkout",
+        },
+        {
+          requirement: "Локализация UI (20+ языков)",
+          proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
+          proofHref: "/?lang=kk",
+          note: "4 полных локали без хардкода и слома вёрстки на 390px",
+        },
+        {
+          requirement: "Git-культура: ветки, PR и ревью",
+          proofLabel: "GitHub PR #1–#8 в репозиториях",
+          proofHref: "https://github.com/Aspart7/temirlan-about/pulls?q=is%3Apr",
+          note: "Короткие ветки, раздельные коммиты и preview-сборки",
+        },
+        {
+          requirement: "Работа с AI-воркфлоу (Claude Code / Gemini)",
+          proofLabel: "Код FunnelLens и этого портфолио",
+          proofHref: "https://github.com/Aspart7/funnellens",
+          note: "Системные проверки схем, нормализация координат и итерации",
+        },
+        {
+          requirement: "Внимательность к деталям и тестирование",
+          proofLabel: "Playwright E2E + HTTP Auditor (4/4)",
+          proofHref: "https://github.com/Aspart7/web-security-auditor",
+          note: "Проверка DOM rect, A4-печати, Lighthouse и OWASP-заголовков",
+        },
+      ],
       sectionTitles: {
-        keyProjects: "Три ключевых проекта и личный вклад",
-        experience: "Практический опыт и сервис аудита",
-        skills: "Навыки, привязанные к задачам",
+        keyProjects: "Три ключевых проекта (без дублей)",
+        experience: "Опыт и сервис аудита",
+        skills: "Стек на практике",
         education: "Образование",
         languages: "Языки",
-        certificates: "Сертификаты (ссылки на проверку)",
-        contact: "Прямые контакты",
-        detailsOpen: "Технические подробности",
-        detailsClose: "Скрыть подробности",
-        provenLabel: "Где применено:",
+        certificates: "Сертификаты (проверка)",
+        contact: "Контакты",
+        detailsOpen: "Подробнее",
+        detailsClose: "Скрыть",
+        provenLabel: "Применено в:",
       },
       keyProjects: [
         {
           id: "funnellens",
           title: "FunnelLens",
-          period: "2026 · Next.js 15 / Gemini / Playwright",
-          badge: "Демо + код",
+          period: "2026 · Next.js 15 / Playwright / Gemini",
+          badge: "Демо + PR #1–#8",
           oneLineContribution:
-            "Лично спроектировал и собрал веб-сервис CRO-аудита первого экрана с привязкой замечаний AI к реальным DOM-узлам и серверным скорингом.",
-          proofLabel: "Открыть разбор friction.fields",
+            "Личный проект: сервис CRO-аудита с привязкой замечаний AI к реальным DOM-узлам и серверным скорингом.",
+          proofLabel: "friction.fields ↗",
           proofUrl: buildDeepLinkReportUrl("ru"),
-          secondaryProofLabel: "GitHub",
+          secondaryProofLabel: "GitHub ↗",
           secondaryProofUrl: "https://github.com/Aspart7/funnellens",
           details: [
-            "Playwright (capture.ts) переводит getBoundingClientRect() в проценты xPct / yPct / wPct / hPct относительно кадра 1280×800.",
-            "Серверная функция normalizeAndScoreAudit (rubric.ts) проверяет elementId и фиксирует веса 12 правил и 6 категорий.",
-            "Интерактивный отчёт поддерживает ?lang=ru|en|kk|zh&issue=<id>, Google Auth (Firebase) и Stripe Test Checkout.",
+            "capture.ts (Playwright) нормирует getBoundingClientRect() к процентам кадра 1280×800; rubric.ts проверяет elementId.",
           ],
         },
         {
           id: "decentrathon",
           title: "Decentrathon 6.0 — Soup Kernel Challenge (Team Toak)",
           period: "Окт 2026 · Astana Hub",
-          badge: "1,72× быстрее · 13,7× меньше VRAM",
+          badge: "1,72× / 13,7×",
           oneLineContribution:
-            "Личный вклад: настраивал воспроизводимые прогоны QLoRA на Kaggle T4 и профилировал время выполнения и пиковый VRAM между итерациями.",
-          teamContext: "Результат команды Toak: ускорение в 1,72× и ~1 ГБ VRAM (в 13,7× ниже базового) при сохранении точности.",
-          proofLabel: "График сравнения в портфолио",
+            "Мой вклад: воспроизводимые прогоны QLoRA на Kaggle T4 и профилирование времени с VRAM; результат команды — 1,72× быстрее и 13,7× меньше памяти.",
+          proofLabel: "График в портфолио",
           proofUrl: "#decentrathon",
           details: [
-            "Сравнивал время прогона и пиковую память GPU на ограниченной видеокарте Kaggle T4 после каждой итерации оптимизаций.",
-            "Контролировал воспроизводимость окружения Python / PyTorch / QLoRA для модели Qwen2.",
+            "Сравнение итераций Python / PyTorch / Qwen2 на одной GPU Kaggle T4 с сохранением точности модели.",
           ],
         },
         {
           id: "security-auditor",
           title: "Web Security Headers Auditor",
           period: "2026 · Python CLI",
-          badge: "Код + стенд 4/4 tests",
+          badge: "0→96 (4/4 tests)",
           oneLineContribution:
-            "Лично написал Python CLI без внешних зависимостей для проверки HTTP-заголовков, флагов cookie, CORS-отражения и TLS.",
-          proofLabel: "Код и отчёты на GitHub",
+            "Личный инструмент без внешних зависимостей: аудит OWASP HTTP-заголовков, cookie, CORS и TLS на стендах /vulnerable и /hardened.",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/web-security-auditor",
           details: [
-            "Локальный тестовый стенд показывает падение с 96/100 (Grade A+ на /hardened) до 0/100 (Grade F на /vulnerable) с CORS-POLICY и HDR-CSP.",
-            "Покрыто 4 unittest-проверками с экспортом в JSON и HTML и поддержкой инспекции через Burp Suite.",
+            "Экспорт JSON/HTML, 4 unittest и пошаговая проверка через Burp Suite.",
           ],
         },
       ],
@@ -814,44 +905,35 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           org: "ТОО «Колледж управления», Астана",
           period: "Лето 2026",
           summary:
-            "Настраивал и поддерживал 10+ рабочих станций Windows и корпоративные аккаунты LLM в специализированном AI-кабинете.",
-          details: [
-            "Вел учёт и структурировал таблицы успеваемости студентов и помогал готовить учебные силлабусы с использованием LLM.",
-          ],
+            "Обслуживал 10+ ПК Windows и корпоративные аккаунты LLM в AI-лаборатории, структурировал таблицы успеваемости и помогал с силлабусами.",
+          details: ["Windows, PowerShell и поддержка учебного процесса в ИИ-кабинете."],
         },
         {
           id: "telegram-archiver",
           title: "Telegram Audit Archiver",
-          org: "Собственный проект · Docker / Python / SQLite",
+          org: "Docker · Python · Telethon · SQLite",
           period: "2026",
           summary:
-            "Создал Docker-сервис на Telethon для аудита правок и удалений в модерируемых чатах с хранением в потокобезопасном SQLite.",
-          proofLabel: "GitHub",
+            "Контейнеризованный сервис аудита правок и удалений в чатах с потокобезопасным SQLite, TTL и non-root Dockerfile (4 unittest).",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/telegram-audit-archiver",
-          details: [
-            "Реализовал автоочистку записей по TTL, экранирование HTML, чтение секретов только из env, healthcheck и non-root Dockerfile (4 unittest).",
-          ],
+          details: ["Секреты только через env, экранирование HTML и healthcheck."],
         },
       ],
       skillGroups: [
         {
-          title: "Веб и AI-продукты",
-          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Stripe Test Mode, Firebase",
-          provenIn: "FunnelLens и интерактивное портфолио (RU/EN/KK/ZH)",
+          title: "Web / AI Product",
+          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Firebase, Stripe Test",
+          provenIn: "FunnelLens, temirlan-about",
         },
         {
-          title: "Python и бэкенд-утилиты",
-          items: "Python 3, SQL (SQLite), Docker, Telethon, unittest, REST/JSON, CLI без зависимостей",
-          provenIn: "Web Security Headers Auditor, Telegram Audit Archiver",
+          title: "Security & Backend",
+          items: "Python 3, SQLite, Docker, Telethon, OWASP Headers, CORS/TLS, Burp Suite, Wireshark, Nmap",
+          provenIn: "Web Security Auditor, Telegram Archiver, стажировка",
         },
         {
-          title: "Безопасность и эксплуатация",
-          items: "HTTP/HTTPS, OWASP Headers, CORS, TLS, Burp Suite, Wireshark, Nmap, Windows/PowerShell, Linux CLI",
-          provenIn: "AITU Кибербезопасность, стажировка в ТОО «Колледж управления»",
-        },
-        {
-          title: "ML-бенчмаркинг",
-          items: "PyTorch, QLoRA, Qwen2, профилирование runtime и VRAM на Kaggle T4",
+          title: "ML & Profiling",
+          items: "PyTorch, QLoRA, Qwen2, замеры runtime/VRAM на Kaggle T4",
           provenIn: "Decentrathon 6.0 (Team Toak)",
         },
       ],
@@ -870,19 +952,20 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "Переключить в режим «Портфолио»",
         switchBrief: "Переключить в режим «Для рекрутера» (HR)",
-        jumpFunnellens: "FunnelLens — обложка «Разрез интерфейса»",
-        jumpDomPipeline: "Как пин попадает на поле (Элемент → Координаты → Пин)",
+        jumpFunnellens: "Hero — 3D разрез интерфейса и DOM-сканер",
+        jumpActivity: "Последняя инженерная активность (GitHub + Астана)",
+        jumpDomPipeline: "Попробуй сломать пин (1280 → 390) и пайплайн",
         openFullReport: "Открыть отчёт friction.fields в FunnelLens",
         jumpDecentrathon: "Decentrathon 6.0 — сравнение runtime и VRAM",
-        jumpSecurity: "Web Security Headers Auditor — рабочий отчёт",
+        jumpSecurity: "Web Security Headers Auditor — отчёт 0→96",
         jumpTimeline: "Хронология: опыт, проекты и образование",
-        jumpBriefProjects: "Ключевые проекты и вклад (режим HR)",
-        jumpBriefExperience: "Практический опыт и навыки (режим HR)",
+        jumpBriefProjects: "Матрица соответствия и проекты (режим HR)",
+        jumpBriefExperience: "Опыт и стек (режим HR)",
         jumpBriefEducation: "Образование и сертификаты (режим HR)",
         downloadCvRu: "Скачать CV в PDF (Русский, 28 нояб)",
         downloadCvEn: "Скачать CV в PDF (English, Nov 28)",
-        printPdf: "Распечатать / сохранить полную веб-версию в PDF",
-        copyBriefLink: "Скопировать прямую ссылку на режим HR",
+        printPdf: "Печать / 1 стр. A4 PDF с QR-кодом",
+        copyBriefLink: "Поделиться прямой ссылкой на режим HR",
         openTelegram: "Открыть Telegram (@yobxes)",
         sendEmail: "Написать на почту (tamerlanrakhim135@gmail.com)",
         copyEmail: "Скопировать Email",
@@ -895,16 +978,19 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
 
   en: {
     nav: {
-      funnellens: "Interface Slice",
+      funnellens: "Self-Audit Hero",
+      activity: "GitHub Feed",
       domPipeline: "Pin Pipeline",
       decentrathon: "Decentrathon",
-      security: "Security Report",
+      security: "Security 0→96",
       timeline: "Timeline",
       briefKeyProjects: "Projects",
       briefExperience: "Experience",
       briefSkills: "Skills",
       briefEducation: "Education",
       cmdHint: "Search",
+      reduceMotion: "Reduce motion",
+      reduceMotionActive: "Motion reduced",
     },
     modeSwitch: {
       ariaLabel: "Switch site view mode",
@@ -931,6 +1017,16 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       layerNote: "Layer 03 · Floating Finding & Fix",
       pinCtaHint: "Click the pin to inspect why →",
     },
+    activity: {
+      eyebrow: "Real telemetry · GitHub REST API (ISR 3600s)",
+      title: "Recent Engineering Activity",
+      subtitle: "Live commits and PRs fetched across four public repositories instead of simulated feeds.",
+      liveBadge: "GitHub API · live",
+      fallbackBadge: "Verified GitHub snapshot",
+      clockLabel: "Astana (UTC+5)",
+      telegramStatus: "Replying on Telegram @yobxes",
+      viewCommit: "Commit",
+    },
     funnelDemo: {
       eyebrow: "Interactive Sample · no login or Gemini call required",
       title: "How a pin lands on the exact element",
@@ -943,6 +1039,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       explanationBody: "Visitors have not even seen the product yet, and the form already demands a phone number.",
       showFixBtn: "Show fix",
       showOriginalBtn: "Back to original",
+      wipeSliderLabel: "Before and after comparison wipe position",
       originalBadge: "Original",
       fixedBadge: "Fixed",
       phoneLabel: "Work phone *",
@@ -955,10 +1052,14 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       openFullReport: "Full report",
       openLiveApp: "Open FunnelLens",
       githubRepo: "GitHub",
-      howPinLandsLink: "See DOM coordinate mapping ↓",
+      howPinLandsLink: "Break-the-pin test ↓",
       pinStepsHeading: "How a pin lands on the exact element",
       pinStepsSubheading:
-        "Real FunnelLens pipeline: from Playwright DOM bounds (capture.ts) through server normalization to PinCanvas.tsx",
+        "Try breaking the pin: drag frame width 1280 → 390 px while capture.ts → rubric.ts → PinCanvas.tsx packets sync",
+      breakPinTitle: "Try to break the pin: container width",
+      breakPinHint: "Drag 1280px down to 390px — normalized percentage coords keep pin #2 locked onto Work phone *.",
+      widthSliderLabel: "LedgerLane capture container width",
+      pinLockedBadge: "Pin locked to #ll-phone-field",
       pinSteps: [
         {
           id: "element",
@@ -1005,17 +1106,17 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       speedValue: "1.72×",
       speedLabel: "faster runs",
       speedBaseline: "Baseline (100% duration)",
-      speedAfter: "58% duration · 1.72× speedup",
+      speedAfter: "58% duration (1/1.72) · 1.72× speedup",
       vramValue: "13.7×",
       vramLabel: "lower peak VRAM",
       vramBaseline: "Baseline (100% GPU VRAM)",
-      vramAfter: "7.3% memory (~1 GB footprint)",
+      vramAfter: "7.3% memory (1/13.7) · ~1 GB",
       allHeadline: "1.72× faster · 13.7× less VRAM",
       allDetail: "Cut wall-clock runtime and reduced peak VRAM down to ~1 GB with preserved accuracy.",
       speedHeadline: "1.72× faster",
-      speedDetail: "Training run duration dropped to 58% of the initial Kaggle T4 Qwen2 baseline.",
+      speedDetail: "Training run duration dropped to 58.1% (1/1.72) of the initial Kaggle T4 Qwen2 baseline.",
       vramHeadline: "13.7× lower VRAM",
-      vramDetail: "Peak GPU memory dropped to ~1 GB (~7.3% of baseline footprint).",
+      vramDetail: "Peak GPU memory dropped to ~1 GB — 7.3% (1/13.7) of baseline footprint.",
       metricTabs: {
         all: "Both metrics",
         speed: "Run duration",
@@ -1030,7 +1131,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "Working Report · Zero-dependency Python CLI",
       title: "Web Security Headers Auditor",
       summary:
-        "Select any finding from the /vulnerable JSON report or toggle to /hardened to inspect exact server evidence and remediation headers (4/4 unittest).",
+        "Select any finding from the /vulnerable JSON report or toggle to /hardened to strike through resolved findings and sweep the score gauge from 0 to 96/100 A+ (4/4 unittest).",
       repoLabel: "Source & sample reports",
       tabVulnerable: "/vulnerable",
       tabHardened: "/hardened",
@@ -1100,9 +1201,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "What I aim to ship next",
-      whyTeam:
-        "I want to grow into an AI Product Engineer — taking features from prototype to production across 20+ languages, learning through code review, and verifying UX in real browsers.",
+      goalsTitle: "Why SkyWhisper & MonoLotus",
+      whyTeamPrefix: "I want to grow into an AI Product Engineer — shipping consumer features across",
+      whyTeamMorphList: ["20+ languages", "20+ языков", "20+ тіл", "20+ 种语言", "20+ languages"],
+      whyTeamSuffix:
+        "with Claude Code, learning from mentor code reviews, and observing real production UX.",
       goals: [
         "Ship end-to-end features using Next.js, TypeScript, Playwright, Firebase & Stripe",
         "Keep multi-language layouts crisp across desktop and mobile viewports",
@@ -1124,77 +1227,113 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
     brief: {
       statusBadge: "Open to internships & junior AI Product / Web / Security roles",
       name: "Temirlan Rakhym",
-      roleTitle: "3rd-Year Cybersecurity Student at AITU · AI Product & Web Engineer",
+      roleTitle: "AI Product & Security · 3rd-Year Cybersecurity Student at AITU",
       location: "Astana · Remote",
       intro:
-        "I build AI tools for the web, Python security utilities, and reproducible ML benchmarks. I back every claim with live demos, code, and verifiable results.",
+        "I build Next.js/Playwright AI web apps, dependency-free Python security tooling, and reproducible GPU evaluations. Every claim links to live demos or code.",
       downloadCvBtn: "Download CV",
-      cvLangLabel: "PDF language:",
-      cvPdfNote:
-        "PDF downloads serve the Nov 28 IT & Security resume; use “Print / Save PDF” for the full web version including FunnelLens.",
-      printPdfBtn: "Print / Save PDF",
-      contactBtn: "Contact",
-      projectsBtn: "View projects",
-      copyLinkBtn: "Copy link",
-      copiedLink: "Copied Recruiter Brief link",
+      cvLangLabel: "PDF:",
+      cvPdfNote: "Nov 28 PDFs (RU/EN); Print generates the live 1-page A4 sheet with QR code.",
+      printPdfBtn: "Print / 1-Page A4 PDF",
+      contactBtn: "Telegram @yobxes",
+      projectsBtn: "Open Portfolio",
+      copyLinkBtn: "Share link",
+      copiedLink: "Copied ?view=brief&lang=en",
+      copiedEmailBtn: "Copy Email",
       portfolioSwitchBtn: "Open Portfolio view",
+      qrCaption: "Scan for live Portfolio",
+      kpiStrip: [
+        "1.72× faster QLoRA runs",
+        "13.7× lower VRAM (~1 GB)",
+        "0→96 HTTP Audit (A+)",
+        "4 languages (RU/EN/KK/ZH)",
+        "4 verifiable certificates",
+      ],
+      fitMatrixTitle: "Role Fit Matrix (Requirement → Verified Proof)",
+      fitMatrixRows: [
+        {
+          requirement: "Production Next.js & Vercel shipping",
+          proofLabel: "FunnelLens (Next.js 15 / Vercel)",
+          proofHref: buildDeepLinkReportUrl("en"),
+          note: "Live report deep-links, Firebase Auth & Stripe Test Checkout",
+        },
+        {
+          requirement: "Multi-language UI (20+ languages readiness)",
+          proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
+          proofHref: "/?lang=zh",
+          note: "4 full locales with grapheme awareness & zero 390px overflow",
+        },
+        {
+          requirement: "Git discipline: branches, PRs & code review",
+          proofLabel: "GitHub PRs #1–#8 across repos",
+          proofHref: "https://github.com/Aspart7/temirlan-about/pulls?q=is%3Apr",
+          note: "Small branches, conventional commits & preview deployments",
+        },
+        {
+          requirement: "AI coding workflows (Claude Code / Gemini)",
+          proofLabel: "FunnelLens & this portfolio repo",
+          proofHref: "https://github.com/Aspart7/funnellens",
+          note: "Deterministic DOM normalization & schema-checked critique",
+        },
+        {
+          requirement: "Testing & security attention to detail",
+          proofLabel: "Playwright E2E + HTTP Auditor (4/4)",
+          proofHref: "https://github.com/Aspart7/web-security-auditor",
+          note: "DOM rect verification, A4 print checks & OWASP header scoring",
+        },
+      ],
       sectionTitles: {
-        keyProjects: "Three Key Projects & My Contribution",
-        experience: "Practical Experience & Audit Tooling",
-        skills: "Skills Tied to Real Work",
+        keyProjects: "Three Key Projects (No Duplicates)",
+        experience: "Experience & Audit Tooling",
+        skills: "Applied Stack",
         education: "Education",
         languages: "Languages",
-        certificates: "Certificates (verifiable links)",
+        certificates: "Certificates (verify)",
         contact: "Direct Contacts",
-        detailsOpen: "Technical details",
-        detailsClose: "Hide details",
-        provenLabel: "Applied in:",
+        detailsOpen: "Details",
+        detailsClose: "Hide",
+        provenLabel: "Used in:",
       },
       keyProjects: [
         {
           id: "funnellens",
           title: "FunnelLens",
-          period: "2026 · Next.js 15 / Gemini / Playwright",
-          badge: "Live demo + repo",
+          period: "2026 · Next.js 15 / Playwright / Gemini",
+          badge: "Live + PRs #1–#8",
           oneLineContribution:
-            "Designed and built the first-screen CRO auditing web app linking Gemini critique to DOM node coordinates with deterministic server scoring.",
-          proofLabel: "Open friction.fields report",
+            "Built a first-screen CRO auditor binding AI findings to DOM node coordinates with deterministic server scoring.",
+          proofLabel: "friction.fields ↗",
           proofUrl: buildDeepLinkReportUrl("en"),
-          secondaryProofLabel: "GitHub",
+          secondaryProofLabel: "GitHub ↗",
           secondaryProofUrl: "https://github.com/Aspart7/funnellens",
           details: [
-            "Playwright (capture.ts) converts getBoundingClientRect() into percentage coordinates relative to 1280×800 captures.",
-            "normalizeAndScoreAudit (rubric.ts) validates every elementId and enforces 12 rules across 6 weighted categories.",
-            "Supports ?lang=ru|en|kk|zh&issue=<id> deep links, Firebase Auth, and Stripe Test Checkout.",
+            "capture.ts normalizes getBoundingClientRect() to 1280×800 percentage boxes; rubric.ts enforces elementIds.",
           ],
         },
         {
           id: "decentrathon",
           title: "Decentrathon 6.0 — Soup Kernel Challenge (Team Toak)",
           period: "Oct 2026 · Astana Hub",
-          badge: "1.72× faster · 13.7× less VRAM",
+          badge: "1.72× / 13.7×",
           oneLineContribution:
-            "My contribution: configured repeatable QLoRA runs on Kaggle T4 GPUs and profiled runtime and peak VRAM across optimization iterations.",
-          teamContext: "Team Toak result: 1.72× speedup and 13.7× lower GPU memory (~1 GB peak VRAM) with accuracy preserved.",
-          proofLabel: "See comparison chart",
+            "My contribution: configured repeatable Kaggle T4 QLoRA benchmarks and profiled runtime & peak VRAM; team hit 1.72× speedup & 13.7× less memory.",
+          proofLabel: "See chart in Portfolio",
           proofUrl: "#decentrathon",
           details: [
-            "Tracked wall-clock runtime and peak GPU VRAM between candidate configurations on constrained T4 hardware.",
-            "Kept Qwen2 evaluation runs reproducible across team iterations.",
+            "Tracked iteration speed and ~1 GB VRAM footprint on Qwen2 with accuracy preserved.",
           ],
         },
         {
           id: "security-auditor",
           title: "Web Security Headers Auditor",
           period: "2026 · Python CLI",
-          badge: "Repo + 4/4 tests",
+          badge: "0→96 (4/4 tests)",
           oneLineContribution:
-            "Built a zero-dependency Python CLI auditing OWASP security headers, cookie attributes, CORS reflection, and TLS setup.",
-          proofLabel: "Source & sample reports",
+            "Built a zero-dependency Python CLI scoring OWASP headers, cookie flags, CORS reflection, and TLS across /vulnerable and /hardened targets.",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/web-security-auditor",
           details: [
-            "Includes built-in /vulnerable (0/100 Grade F) and /hardened (96/100 Grade A+) HTTP test targets.",
-            "Verified with 4 unit tests, HTML/JSON report export, and Burp Suite workflow notes.",
+            "Exports JSON/HTML reports, runs 4 unit tests, and includes Burp Suite inspection notes.",
           ],
         },
       ],
@@ -1205,44 +1344,35 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           org: "College of Management LLP, Astana",
           period: "Summer 2026",
           summary:
-            "Configured and maintained 10+ Windows workstations and corporate LLM workspace accounts inside an on-site AI lab.",
-          details: [
-            "Organized and analyzed student grade spreadsheets and assisted instructors with course syllabi.",
-          ],
+            "Maintained 10+ Windows workstations and corporate LLM workspace accounts in an AI lab; structured student grade tables and syllabi.",
+          details: ["Windows admin, PowerShell, and spreadsheet workflows."],
         },
         {
           id: "telegram-archiver",
           title: "Telegram Audit Archiver",
-          org: "Personal project · Docker / Python / SQLite",
+          org: "Docker · Python · Telethon · SQLite",
           period: "2026",
           summary:
-            "Built a Dockerized Python/Telethon service that archives moderated chat messages and logs edits and deletions into thread-safe SQLite.",
-          proofLabel: "GitHub",
+            "Containerized chat auditor logging edits/deletions to thread-safe SQLite with TTL pruning and non-root Dockerfile (4 unittest).",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/telegram-audit-archiver",
-          details: [
-            "Implemented TTL retention cleanup, HTML escaping, env-only secret loading, healthcheck, and a non-root Dockerfile (4 unit tests).",
-          ],
+          details: ["Env-only secrets, HTML escaping, and container healthcheck."],
         },
       ],
       skillGroups: [
         {
-          title: "Web & AI Product Engineering",
-          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Stripe Test Mode, Firebase",
-          provenIn: "FunnelLens & multi-locale portfolio (RU/EN/KK/ZH)",
+          title: "Web / AI Product",
+          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Firebase, Stripe Test",
+          provenIn: "FunnelLens, temirlan-about",
         },
         {
-          title: "Python & Backend Tooling",
-          items: "Python 3, SQL (SQLite), Docker, Telethon, unittest, REST/JSON, standard-library CLI",
-          provenIn: "Web Security Headers Auditor, Telegram Audit Archiver",
+          title: "Security & Backend",
+          items: "Python 3, SQLite, Docker, Telethon, OWASP Headers, CORS/TLS, Burp Suite, Wireshark, Nmap",
+          provenIn: "Web Security Auditor, Telegram Archiver, internship",
         },
         {
-          title: "Security & Operations",
-          items: "HTTP/HTTPS, OWASP Headers, CORS, TLS, Burp Suite, Wireshark, Nmap, Windows/PowerShell, Linux CLI",
-          provenIn: "AITU Cybersecurity & College of Management internship",
-        },
-        {
-          title: "ML Benchmarking",
-          items: "PyTorch, QLoRA, Qwen2, runtime & peak VRAM profiling on Kaggle T4",
+          title: "ML & Profiling",
+          items: "PyTorch, QLoRA, Qwen2, Kaggle T4 runtime & VRAM benchmarking",
           provenIn: "Decentrathon 6.0 (Team Toak)",
         },
       ],
@@ -1261,19 +1391,20 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "Switch to Portfolio view",
         switchBrief: "Switch to Recruiter Brief (HR) view",
-        jumpFunnellens: "FunnelLens — 3-Layer Interface Slice hero",
-        jumpDomPipeline: "How a pin lands (Element → Coordinates → Pin)",
+        jumpFunnellens: "Hero — Self-audit DOM scanner & 3D Slice",
+        jumpActivity: "Recent Engineering Activity (GitHub + Astana)",
+        jumpDomPipeline: "Break-the-pin test (1280 → 390) & pipeline",
         openFullReport: "Open friction.fields report in FunnelLens",
         jumpDecentrathon: "Decentrathon 6.0 — runtime & VRAM chart",
-        jumpSecurity: "Web Security Headers Auditor — live report screen",
+        jumpSecurity: "Web Security Headers Auditor — 0→96 gauge",
         jumpTimeline: "Timeline: experience, projects & education",
-        jumpBriefProjects: "Key projects & contribution (HR view)",
-        jumpBriefExperience: "Experience & skills (HR view)",
-        jumpBriefEducation: "Education & certificates (HR view)",
+        jumpBriefProjects: "Role Fit Matrix & Projects (HR view)",
+        jumpBriefExperience: "Experience & Stack (HR view)",
+        jumpBriefEducation: "Education & Certificates (HR view)",
         downloadCvRu: "Download CV PDF (Russian, Nov 28)",
         downloadCvEn: "Download CV PDF (English, Nov 28)",
-        printPdf: "Print / Save full web resume as PDF",
-        copyBriefLink: "Copy direct Recruiter Brief link",
+        printPdf: "Print / 1-Page A4 PDF with QR Code",
+        copyBriefLink: "Share direct Recruiter Brief link",
         openTelegram: "Open Telegram (@yobxes)",
         sendEmail: "Send Email (tamerlanrakhim135@gmail.com)",
         copyEmail: "Copy Email address",
@@ -1287,6 +1418,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
   kk: {
     nav: {
       funnellens: "FunnelLens",
+      activity: "GitHub лентасы",
       domPipeline: "Пин механикасы",
       decentrathon: "Decentrathon",
       security: "HTTP аудитор",
@@ -1296,6 +1428,8 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       briefSkills: "Дағдылар",
       briefEducation: "Білім",
       cmdHint: "Іздеу",
+      reduceMotion: "Анимацияны азайту",
+      reduceMotionActive: "Анимация азайтылды",
     },
     modeSwitch: {
       ariaLabel: "Көру режимін ауыстыру",
@@ -1322,6 +1456,16 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       layerNote: "03-қабат · Ескерту және шешім",
       pinCtaHint: "Себебін ашу үшін пинді басыңыз →",
     },
+    activity: {
+      eyebrow: "Симуляция емес · GitHub REST API (ISR 3600с)",
+      title: "Соңғы инженерлік белсенділік",
+      subtitle: "4 ашық репозиторийден алынған нақты коммиттер мен PR-лар.",
+      liveBadge: "GitHub API · live",
+      fallbackBadge: "Сақталған GitHub снапшоты",
+      clockLabel: "Астана (UTC+5)",
+      telegramStatus: "Telegram @yobxes-те жауап беремін",
+      viewCommit: "Коммит",
+    },
     funnelDemo: {
       eyebrow: "Интерактивті мысал · тіркелусіз және Gemini-сіз",
       title: "Пин қажетті элементке қалай түседі",
@@ -1334,6 +1478,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       explanationBody: "Адам өнімді әлі көрмеген, ал одан қазірдің өзінде нөмір сұрайды.",
       showFixBtn: "Түзетуді көрсету",
       showOriginalBtn: "Бастапқы күйіне қайту",
+      wipeSliderLabel: "Бастапқы мен түзетілген нұсқаны салыстыру шекарасы",
       originalBadge: "Бастапқы",
       fixedBadge: "Түзетілген",
       phoneLabel: "Work phone *",
@@ -1346,10 +1491,14 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       openFullReport: "Толық есеп",
       openLiveApp: "Барлық FunnelLens",
       githubRepo: "GitHub",
-      howPinLandsLink: "Пин қалай байланады ↓",
+      howPinLandsLink: "Пинді бұзып көр ↓",
       pinStepsHeading: "Пин қажетті элементке қалай түседі",
       pinStepsSubheading:
-        "capture.ts → rubric.ts → PinCanvas.tsx нақты кодындағы үш қадам",
+        "«Пинді бұзып көр» интерактивы + capture.ts → rubric.ts → PinCanvas.tsx ағыны",
+      breakPinTitle: "Пинді бұзып көр: фрейм ені",
+      breakPinHint: "Енді 1280-ден 390 px-ке тартыңыз — пин Work phone * өрісінен жылжымайды.",
+      widthSliderLabel: "LedgerLane кадр ені",
+      pinLockedBadge: "Пин #ll-phone-field өрісінде бекітілген",
       pinSteps: [
         {
           id: "element",
@@ -1396,15 +1545,15 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       speedValue: "1,72×",
       speedLabel: "жылдамдық өсімі",
       speedBaseline: "База (100% уақыт)",
-      speedAfter: "58% уақыт · 1,72× жылдам",
+      speedAfter: "58% уақыт (1/1.72) · 1,72× жылдам",
       vramValue: "13,7×",
       vramLabel: "аз VRAM шығыны",
       vramBaseline: "База (100% GPU жады)",
-      vramAfter: "7,3% (~1 ГБ VRAM)",
+      vramAfter: "7,3% (1/13.7) · ~1 ГБ VRAM",
       allHeadline: "1,72× жылдам · 13,7× аз VRAM",
       allDetail: "Сапаны сақтай отырып орындалу уақытын қысқартып, VRAM шығынын ~1 ГБ деңгейіне түсірдік.",
       speedHeadline: "1,72× жылдам",
-      speedDetail: "Kaggle T4 GPU-да прогон уақыты бастапқы күйінің 58%-ына дейін қысқарды.",
+      speedDetail: "Kaggle T4 GPU-да прогон уақыты бастапқы күйінің 58,1%-ына дейін қысқарды.",
       vramHeadline: "13,7× аз VRAM",
       vramDetail: "Пиктік видеожад ~1 ГБ дейін (базаның 7,3%-ы) төмендеді.",
       metricTabs: {
@@ -1421,7 +1570,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "Жұмыс есебі · Сыртқы кітапханасыз Python CLI",
       title: "Web Security Headers Auditor",
       summary:
-        "/vulnerable есебінің кез келген жолын басыңыз немесе /hardened күйіне ауысып, нақты дәлел мен түзету тақырыбын көріңіз (4/4 unittest).",
+        "/vulnerable есебінің жолын басыңыз немесе /hardened күйіне ауысып, шешілген ақауларды сызып тастап, 96/100 (A+) гейджін көріңіз (4/4 unittest).",
       repoLabel: "Код және есептер GitHub-та",
       tabVulnerable: "/vulnerable",
       tabHardened: "/hardened",
@@ -1491,9 +1640,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "Келесі өсу бағыты",
-      whyTeam:
-        "AI Product Engineer ретінде дамып, 20+ тілдегі өнімдерді прототиптен продакшнға дейін жеткізіп, код-ревью мен нақты браузер тексерулері арқылы өскім келеді.",
+      goalsTitle: "SkyWhisper және MonoLotus мақсаттары",
+      whyTeamPrefix: "AI Product Engineer ретінде",
+      whyTeamMorphList: ["20+ тілде", "20+ языков", "20+ languages", "20+ 种语言", "20+ тілде"],
+      whyTeamSuffix: "өнімдерді Claude Code арқылы релизге дейін жеткізіп, ментор ревьюімен өскім келеді.",
       goals: [
         "Next.js, TypeScript, Playwright, Firebase және Stripe стекімен релиз жасау",
         "Көптілді интерфейстерді компьютер мен телефонда мінсіз ұстау",
@@ -1515,75 +1665,108 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
     brief: {
       statusBadge: "Тағылымдама және Junior AI Product / Web / Security рөлдеріне ашықпын",
       name: "Темірлан Рахым",
-      roleTitle: "AITU 3-курс студенті (Киберқауіпсіздік) · AI Product & Web Engineer",
+      roleTitle: "AI Product & Security · AITU 3-курс студенті",
       location: "Астана · Қашықтан",
       intro:
-        "Вебке арналған AI-құралдар, Python қауіпсіздік утилиталары және қайталанатын ML-бенчмарктар жасаймын. Әр нәтижені тірі сілтеме мен код арқылы дәлелдеймін.",
+        "Next.js/Playwright AI-құралдарын, Python қауіпсіздік утилиталарын және қайталанатын ML-бенчмарктар жасаймын.",
       downloadCvBtn: "CV жүктеу",
-      cvLangLabel: "PDF тілі:",
-      cvPdfNote:
-        "PDF-файлдар — 28 қарашадағы IT & Security түйіндемесі; FunnelLens кіретін толық веб-нұсқа «Басып шығару / PDF сақтау» арқылы ашылады.",
-      printPdfBtn: "Басып шығару / PDF сақтау",
-      contactBtn: "Байланысу",
-      projectsBtn: "Жобаларды көру",
-      copyLinkBtn: "Сілтемені көшіру",
-      copiedLink: "«Рекрутерге» режимінің сілтемесі көшірілді",
+      cvLangLabel: "PDF:",
+      cvPdfNote: "28 қарашадағы PDF (RU/EN); Басып шығару 1 беттік A4 QR-нұсқасын жасайды.",
+      printPdfBtn: "Басып шығару / 1 бет A4",
+      contactBtn: "Telegram @yobxes",
+      projectsBtn: "Портфолио режимі",
+      copyLinkBtn: "Сілтемемен бөлісу",
+      copiedLink: "?view=brief&lang=kk көшірілді",
+      copiedEmailBtn: "Email көшіру",
       portfolioSwitchBtn: "«Портфолио» режимін ашу",
+      qrCaption: "Портфолиоға QR",
+      kpiStrip: [
+        "1,72× жылдам QLoRA",
+        "13,7× аз VRAM (~1 ГБ)",
+        "0→96 HTTP Audit (A+)",
+        "4 тіл (RU/EN/KK/ZH)",
+        "4 сертификат",
+      ],
+      fitMatrixTitle: "Вакансияға сәйкестік матрицасы (талап → дәлел)",
+      fitMatrixRows: [
+        {
+          requirement: "Next.js пен Vercel өндірістік релиздері",
+          proofLabel: "FunnelLens (Next.js 15 / Vercel)",
+          proofHref: buildDeepLinkReportUrl("kk"),
+          note: "Deep-link есебі, Firebase Auth және Stripe Test",
+        },
+        {
+          requirement: "Көптілді UI (20+ тілге дайындық)",
+          proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
+          proofHref: "/?lang=kk",
+          note: "4 толық тіл және 390px экранда мінсіз орналасу",
+        },
+        {
+          requirement: "Git мәдениеті: тармақтар, PR, ревью",
+          proofLabel: "GitHub PR #1–#8",
+          proofHref: "https://github.com/Aspart7/temirlan-about/pulls?q=is%3Apr",
+          note: "Таза тармақтар, Conventional Commits",
+        },
+        {
+          requirement: "AI-воркфлоу (Claude Code / Gemini)",
+          proofLabel: "FunnelLens коды",
+          proofHref: "https://github.com/Aspart7/funnellens",
+          note: "DOM координаттарын нормалау және серверлік скоринг",
+        },
+        {
+          requirement: "Тестілеу және қауіпсіздік детальдары",
+          proofLabel: "Playwright E2E + HTTP Auditor (4/4)",
+          proofHref: "https://github.com/Aspart7/web-security-auditor",
+          note: "OWASP тақырыптары, DOM тексерістері",
+        },
+      ],
       sectionTitles: {
-        keyProjects: "Үш негізгі жоба және жеке үлесім",
+        keyProjects: "Үш негізгі жоба (қайталаусыз)",
         experience: "Тәжірибе және аудит сервисі",
-        skills: "Жобаларға байланған дағдылар",
+        skills: "Қолданбалы стек",
         education: "Білім",
         languages: "Тілдер",
-        certificates: "Сертификаттар (тексеру сілтемелері)",
-        contact: "Тікелей байланыс",
-        detailsOpen: "Техникалық егжей-тегжейі",
+        certificates: "Сертификаттар",
+        contact: "Байланыс",
+        detailsOpen: "Толығырақ",
         detailsClose: "Жасыру",
-        provenLabel: "Қолданылған жоба:",
+        provenLabel: "Қолданылған:",
       },
       keyProjects: [
         {
           id: "funnellens",
           title: "FunnelLens",
-          period: "2026 · Next.js 15 / Gemini / Playwright",
+          period: "2026 · Next.js 15 / Playwright / Gemini",
           badge: "Демо + код",
           oneLineContribution:
-            "AI ескертулерін нақты DOM түйіндеріне байлап, серверде ұпай есептейтін CRO-аудит веб-қосымшасын толық жасап шықтым.",
-          proofLabel: "friction.fields есебін ашу",
+            "AI ескертулерін нақты DOM түйіндеріне байлап, серверде бағалайтын CRO-аудит сервисі.",
+          proofLabel: "friction.fields ↗",
           proofUrl: buildDeepLinkReportUrl("kk"),
-          secondaryProofLabel: "GitHub",
+          secondaryProofLabel: "GitHub ↗",
           secondaryProofUrl: "https://github.com/Aspart7/funnellens",
-          details: [
-            "capture.ts getBoundingClientRect() координаттарын 1280×800 кадрына пайызбен аударады.",
-            "rubric.ts (normalizeAndScoreAudit) elementId-ді тексеріп, 12 ереже мен 6 санат бойынша баға береді.",
-          ],
+          details: ["capture.ts 1280×800 пайыздық координаттарын береді; rubric.ts тексереді."],
         },
         {
           id: "decentrathon",
           title: "Decentrathon 6.0 — Soup Kernel Challenge (Team Toak)",
           period: "Қазан 2026 · Astana Hub",
-          badge: "1,72× жылдам · 13,7× аз VRAM",
+          badge: "1,72× / 13,7×",
           oneLineContribution:
-            "Жеке үлесім: Kaggle T4 GPU-да қайталанатын QLoRA прогондарын баптап, уақыт пен VRAM-ды өлшедім.",
-          teamContext: "Team Toak нәтижесі: дәлдікті сақтай отырып 1,72× жылдамдату және 13,7× аз VRAM (~1 ГБ).",
-          proofLabel: "Салыстыру графигін ашу",
+            "Жеке үлесім: Kaggle T4 GPU прогондарын баптап, уақыт пен VRAM өлшедім (команда 1,72× және 13,7× нәтижесіне жетті).",
+          proofLabel: "Графикті ашу",
           proofUrl: "#decentrathon",
-          details: [
-            "Әр итерациядан кейін Kaggle T4 картасында орындалу уақыты мен пиктік жадты тіркеп отырдым.",
-          ],
+          details: ["PyTorch/Qwen2 итерацияларында дәлдікті сақтап ~1 ГБ VRAM өлшенді."],
         },
         {
           id: "security-auditor",
           title: "Web Security Headers Auditor",
           period: "2026 · Python CLI",
-          badge: "Код + 4/4 тест",
+          badge: "0→96 (4/4 тест)",
           oneLineContribution:
-            "OWASP тақырыптарын, cookie жалаушаларын, CORS және TLS параметрлерін тексеретін тәуелсіз Python CLI жаздым.",
-          proofLabel: "GitHub коды мен есептері",
+            "OWASP HTTP тақырыптарын, cookie, CORS және TLS параметрлерін тексеретін тәуелсіз Python CLI.",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/web-security-auditor",
-          details: [
-            "/vulnerable (0/100 Grade F) және /hardened (96/100 Grade A+) стендтерімен 4 unittest қамтылған.",
-          ],
+          details: ["/vulnerable (0/100 F) және /hardened (96/100 A+) стендтерімен 4 unittest."],
         },
       ],
       experience: [
@@ -1592,42 +1775,35 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           title: "IT-қолдау және AI-жобалар стажёры",
           org: "«Басқару колледжі» ЖШС, Астана",
           period: "Жаз 2026",
-          summary:
-            "AI-зертханада 10+ Windows компьютерін және корпоративтік LLM аккаунттарын баптап, қызмет көрсеттім.",
-          details: ["Студенттер үлгерімі кестелерін жүйелеп, оқу силлабустарын дайындауға көмектестім."],
+          summary: "AI-зертханада 10+ Windows компьютерін және LLM аккаунттарын баптап қызмет көрсеттім.",
+          details: ["Үлгерім кестелері және оқу силлабустарымен жұмыс."],
         },
         {
           id: "telegram-archiver",
           title: "Telegram Audit Archiver",
-          org: "Жеке жоба · Docker / Python / SQLite",
+          org: "Docker · Python · Telethon · SQLite",
           period: "2026",
-          summary:
-            "Чаттағы түзетулер мен өшірулерді бақылайтын, SQLite қолданатын Docker/Python сервисін жасадым.",
-          proofLabel: "GitHub",
+          summary: "Чат правок/өшірулерін SQLite ішіне сақтайтын, TTL мен non-root Dockerfile-ы бар сервис (4 тест).",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/telegram-audit-archiver",
-          details: ["TTL тазалау, HTML экрандау, env құпиялары және non-root Dockerfile (4 тест)."],
+          details: ["HTML экрандау, env құпиялары және healthcheck."],
         },
       ],
       skillGroups: [
         {
-          title: "Веб және AI өнімдері",
-          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Stripe Test, Firebase",
-          provenIn: "FunnelLens және 4 тілді портфолио",
+          title: "Web / AI Product",
+          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Firebase, Stripe",
+          provenIn: "FunnelLens, temirlan-about",
         },
         {
-          title: "Python және бэкенд",
-          items: "Python 3, SQL (SQLite), Docker, Telethon, unittest, JSON/CLI",
-          provenIn: "Web Security Headers Auditor, Telegram Audit Archiver",
+          title: "Security & Backend",
+          items: "Python 3, SQLite, Docker, Telethon, OWASP, CORS/TLS, Burp Suite, Wireshark, Nmap",
+          provenIn: "Web Security Auditor, Telegram Archiver",
         },
         {
-          title: "Қауіпсіздік және инфра",
-          items: "HTTP/HTTPS, OWASP, CORS, TLS, Burp Suite, Wireshark, Nmap, Windows/PowerShell, Linux CLI",
-          provenIn: "AITU Киберқауіпсіздік және колледж стажировкасы",
-        },
-        {
-          title: "ML бенчмаркинг",
+          title: "ML & Profiling",
           items: "PyTorch, QLoRA, Qwen2, Kaggle T4 профильдеу",
-          provenIn: "Decentrathon 6.0 (Team Toak)",
+          provenIn: "Decentrathon 6.0",
         },
       ],
       contactSub: "Telegram @yobxes, пошта және GitHub тікелей ашылады.",
@@ -1645,18 +1821,19 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "«Портфолио» режиміне ауысу",
         switchBrief: "«Рекрутерге» (HR) режиміне ауысу",
-        jumpFunnellens: "FunnelLens — 3 қабатты интерфейс қимасы",
-        jumpDomPipeline: "Пин қалай түседі (Элемент → Координаттар → Пин)",
+        jumpFunnellens: "Hero — DOM сканері мен 3D қима",
+        jumpActivity: "Соңғы инженерлік белсенділік (GitHub + Астана)",
+        jumpDomPipeline: "Пинді бұзып көр (1280 → 390) және ағын",
         openFullReport: "FunnelLens-те friction.fields есебін ашу",
         jumpDecentrathon: "Decentrathon 6.0 — уақыт және VRAM графигі",
-        jumpSecurity: "Web Security Headers Auditor — жұмыс есебі",
+        jumpSecurity: "Web Security Headers Auditor — 0→96 гейджі",
         jumpTimeline: "Хронология: тәжірибе және білім",
-        jumpBriefProjects: "Негізгі жобалар мен үлес (HR режимі)",
-        jumpBriefExperience: "Тәжірибе және дағдылар (HR режимі)",
-        jumpBriefEducation: "Білім және сертификаттар (HR режимі)",
+        jumpBriefProjects: "Сәйкестік матрицасы мен жобалар (HR)",
+        jumpBriefExperience: "Тәжірибе мен стек (HR)",
+        jumpBriefEducation: "Білім мен сертификаттар (HR)",
         downloadCvRu: "CV PDF жүктеу (Русский, 28 нояб)",
         downloadCvEn: "CV PDF жүктеу (English, Nov 28)",
-        printPdf: "Толық веб-нұсқаны PDF ретінде басып шығару",
+        printPdf: "1 беттік A4 PDF басып шығару (QR-мен)",
         copyBriefLink: "HR режиміне тікелей сілтемені көшіру",
         openTelegram: "Telegram ашу (@yobxes)",
         sendEmail: "Поштаға жазу (tamerlanrakhim135@gmail.com)",
@@ -1670,16 +1847,19 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
 
   zh: {
     nav: {
-      funnellens: "界面分层",
+      funnellens: "自检封面",
+      activity: "GitHub 动态",
       domPipeline: "定位机制",
       decentrathon: "Decentrathon",
-      security: "安全审计报告",
+      security: "安全仪表",
       timeline: "经历",
       briefKeyProjects: "核心项目",
       briefExperience: "实践经历",
       briefSkills: "技能矩阵",
       briefEducation: "教育背景",
       cmdHint: "搜索",
+      reduceMotion: "减弱动画",
+      reduceMotionActive: "动画已减弱",
     },
     modeSwitch: {
       ariaLabel: "切换浏览模式",
@@ -1706,6 +1886,16 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       layerNote: "第 03 层 · 浮动诊断卡",
       pinCtaHint: "点击图钉查看问题原因 →",
     },
+    activity: {
+      eyebrow: "真实提交 · GitHub REST API (ISR 3600s)",
+      title: "近期工程动态",
+      subtitle: "直接拉取 4 个公开仓库的真实 Commit 与 PR，绝无伪造数据。",
+      liveBadge: "GitHub API · 实时",
+      fallbackBadge: "GitHub 可信快照",
+      clockLabel: "阿斯塔纳 (UTC+5)",
+      telegramStatus: "Telegram @yobxes 在线回复",
+      viewCommit: "提交",
+    },
     funnelDemo: {
       eyebrow: "交互演示 · 无需登录或调用 Gemini",
       title: "图钉如何精准落到指定元素上",
@@ -1718,6 +1908,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       explanationBody: "访客甚至还没体验到产品本身，就被强制要求留下电话号码。",
       showFixBtn: "查看修复方案",
       showOriginalBtn: "恢复原始页面",
+      wipeSliderLabel: "对比前后页面擦除滑块位置",
       originalBadge: "原始",
       fixedBadge: "已修复",
       phoneLabel: "Work phone *",
@@ -1730,9 +1921,14 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       openFullReport: "完整报告",
       openLiveApp: "访问 FunnelLens",
       githubRepo: "GitHub",
-      howPinLandsLink: "查看坐标定位流水线 ↓",
+      howPinLandsLink: "试试拉宽窄打断图钉 ↓",
       pinStepsHeading: "图钉如何精准落到指定元素上",
-      pinStepsSubheading: "对应真实源码 capture.ts → rubric.ts → PinCanvas.tsx 的三步机制",
+      pinStepsSubheading:
+        "交互挑战「试着弄歪图钉」+ 同步 capture.ts → rubric.ts → PinCanvas.tsx 数据流",
+      breakPinTitle: "试着弄歪图钉：容器宽度",
+      breakPinHint: "拖动宽度 1280px → 390px，基于百分比坐标的图钉始终紧贴 Work phone *。",
+      widthSliderLabel: "LedgerLane 画布宽度",
+      pinLockedBadge: "图钉已锁定至 #ll-phone-field",
       pinSteps: [
         {
           id: "element",
@@ -1779,17 +1975,17 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       speedValue: "1.72×",
       speedLabel: "运行加速",
       speedBaseline: "基线 (100% 时长)",
-      speedAfter: "58% 时长 · 提速 1.72×",
+      speedAfter: "58% 时长 (1/1.72) · 提速 1.72×",
       vramValue: "13.7×",
       vramLabel: "显存降低",
       vramBaseline: "基线 (100% 显存)",
-      vramAfter: "7.3%（约 1 GB 峰值）",
+      vramAfter: "7.3% (1/13.7) · 约 1 GB 峰值",
       allHeadline: "提速 1.72× · 显存降低 13.7×",
       allDetail: "在精度不变前提下缩短训练用时，并将峰值显存压缩至约 1 GB。",
       speedHeadline: "提速 1.72×",
-      speedDetail: "Kaggle T4 单卡运行时长降至初始基线的 58%。",
+      speedDetail: "Kaggle T4 单卡运行时长降至初始基线的 58.1% (1/1.72)。",
       vramHeadline: "显存降低 13.7×",
-      vramDetail: "峰值显存占用压缩至约 1 GB（基线的 7.3%）。",
+      vramDetail: "峰值显存占用压缩至约 1 GB — 基线的 7.3% (1/13.7)。",
       metricTabs: {
         all: "全部指标",
         speed: "运行时长",
@@ -1804,7 +2000,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "真实报告检查器 · 零依赖 Python CLI",
       title: "Web Security Headers Auditor",
       summary:
-        "点击 /vulnerable 报告中的任意问题行，或切换到 /hardened 查看真实响应证据与修复头配置（4/4 unittest 通过）。",
+        "点击 /vulnerable 报告中的问题行，或切换到 /hardened 一键划掉高危项并将安全仪表盘推升至 96/100 A+（4/4 unittest 通过）。",
       repoLabel: "GitHub 源码与报告示例",
       tabVulnerable: "/vulnerable",
       tabHardened: "/hardened",
@@ -1812,7 +2008,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       scoreHardened: "Score: 96 / 100 · Grade A+ · 安全头已加固",
       vulnerableCaption: "当前目标：/vulnerable (vulnerable_report.json)",
       hardenedCaption: "当前目标：/hardened (hardened_report.html)",
-      selectRowHint: "点击左侧任意扫描行，查看 OWASP 风险说明与配置建议",
+      selectRowHint: "点击任意扫描行查看 OWASP 风险说明与配置建议",
       evidenceLabel: "响应实测证据",
       remediationLabel: "修复建议",
       owaspLabel: "OWASP 分类",
@@ -1874,9 +2070,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       certs: SHARED_CERTS,
     },
     goalsAndAbout: {
-      goalsTitle: "期望深耕的方向",
-      whyTeam:
-        "我希望成长为 AI Product Engineer：面向多语言用户把想法稳定交付到生产环境，在代码评审和真实浏览器验证中持续精进。",
+      goalsTitle: "期待加入 SkyWhisper & MonoLotus 的成长方向",
+      whyTeamPrefix: "我希望成长为 AI Product Engineer：使用 Claude Code 面向",
+      whyTeamMorphList: ["20+ 种语言", "20+ languages", "20+ языков", "20+ тіл", "20+ 种语言"],
+      whyTeamSuffix: "快速交付生产功能，在导师 Code Review 中打磨细节。",
       goals: [
         "基于 Next.js、TypeScript、Playwright、Firebase 与 Stripe 端到端交付功能",
         "保障多语言界面在桌面端与移动端清晰不破版",
@@ -1897,75 +2094,108 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
     brief: {
       statusBadge: "可投递实习及初级 AI Product / Web / 安全工程岗位",
       name: "Temirlan Rakhym（铁木尔兰）",
-      roleTitle: "AITU 网络安全专业大三学生 · AI 产品与 Web 工程师",
+      roleTitle: "AI Product & Security · AITU 网络安全大三学生",
       location: "阿斯塔纳 · 远程",
       intro:
-        "专注开发实用型 Web AI 工具、Python 安全审计 CLI 与可复现的 ML 性能基线评估。每项能力均配有真实线上演示或仓库验证。",
-      downloadCvBtn: "下载简历 CV",
-      cvLangLabel: "PDF 语言：",
-      cvPdfNote:
-        "PDF 为 11 月 28 日版 IT & Security 方向简历；如需包含 FunnelLens 的完整网页简历，请点击“打印 / 保存为 PDF”。",
-      printPdfBtn: "打印 / 保存为 PDF",
-      contactBtn: "联系我",
-      projectsBtn: "查看项目",
-      copyLinkBtn: "复制链接",
-      copiedLink: "已复制招聘简报模式链接",
+        "专注开发 Next.js/Playwright AI 工具、零依赖 Python 安全审计 CLI 与可复现 GPU 基准评测。",
+      downloadCvBtn: "下载 CV",
+      cvLangLabel: "PDF:",
+      cvPdfNote: "11月28日版 PDF（RU/EN）；点击打印可输出带二维码的 1 页 A4 网页简历。",
+      printPdfBtn: "打印 / 1 页 A4 PDF",
+      contactBtn: "Telegram @yobxes",
+      projectsBtn: "打开作品集",
+      copyLinkBtn: "分享直达链接",
+      copiedLink: "已复制 ?view=brief&lang=zh",
+      copiedEmailBtn: "复制邮箱",
       portfolioSwitchBtn: "打开作品集模式",
+      qrCaption: "扫码打开作品集",
+      kpiStrip: [
+        "1.72× QLoRA 提速",
+        "13.7× 显存降低 (~1 GB)",
+        "0→96 安全审计 (A+)",
+        "4 种语言 (RU/EN/KK/ZH)",
+        "4 份可核验证书",
+      ],
+      fitMatrixTitle: "岗位匹配矩阵（要求 → 真实证明）",
+      fitMatrixRows: [
+        {
+          requirement: "Next.js 与 Vercel 生产环境交付",
+          proofLabel: "FunnelLens (Next.js 15 / Vercel)",
+          proofHref: buildDeepLinkReportUrl("zh"),
+          note: "线上报告直达、Firebase 登录与 Stripe 测试结账",
+        },
+        {
+          requirement: "20+ 语言本地化界面能力",
+          proofLabel: "RU / EN / KK / ZH + Intl.Segmenter",
+          proofHref: "/?lang=zh",
+          note: "4 套完整语言零硬编码、390px 零溢出",
+        },
+        {
+          requirement: "Git 规范：分支、PR 与代码评审",
+          proofLabel: "GitHub PR #1–#8 记录",
+          proofHref: "https://github.com/Aspart7/temirlan-about/pulls?q=is%3Apr",
+          note: "清晰独立分支、Conventional Commits 与预览部署",
+        },
+        {
+          requirement: "AI 工程协作流 (Claude Code / Gemini)",
+          proofLabel: "FunnelLens 与本作品集源码",
+          proofHref: "https://github.com/Aspart7/funnellens",
+          note: "DOM 坐标归一化与严格 Schema 评分",
+        },
+        {
+          requirement: "测试严谨性与安全细节意识",
+          proofLabel: "Playwright E2E + HTTP Auditor (4/4)",
+          proofHref: "https://github.com/Aspart7/web-security-auditor",
+          note: "DOM 边界精度校验、A4 打印测试与 OWASP 审计",
+        },
+      ],
       sectionTitles: {
-        keyProjects: "三个核心项目与个人贡献",
+        keyProjects: "三个核心项目（无重复）",
         experience: "实习与工程实践",
-        skills: "对应项目实践的技能",
+        skills: "实践技术栈",
         education: "教育背景",
-        languages: "语言能力",
-        certificates: "认证证书（点击核验）",
-        contact: "直接联系方式",
-        detailsOpen: "技术细节",
-        detailsClose: "收起细节",
+        languages: "语言",
+        certificates: "可核验证书",
+        contact: "直接联系",
+        detailsOpen: "详情",
+        detailsClose: "收起",
         provenLabel: "实践来源：",
       },
       keyProjects: [
         {
           id: "funnellens",
           title: "FunnelLens",
-          period: "2026 · Next.js 15 / Gemini / Playwright",
+          period: "2026 · Next.js 15 / Playwright / Gemini",
           badge: "线上演示 + 源码",
           oneLineContribution:
-            "独立设计并完成首屏 CRO 审计 Web 应用，将 AI 诊断精准锚定到 DOM 节点坐标并由服务端执行规则计分。",
-          proofLabel: "打开 friction.fields 报告",
+            "独立设计并实现首屏 CRO 审计服务，将 AI 诊断绑定到真实 DOM 节点坐标并由服务端计分。",
+          proofLabel: "friction.fields ↗",
           proofUrl: buildDeepLinkReportUrl("zh"),
-          secondaryProofLabel: "GitHub",
+          secondaryProofLabel: "GitHub ↗",
           secondaryProofUrl: "https://github.com/Aspart7/funnellens",
-          details: [
-            "Playwright（capture.ts）基于 1280×800 将 getBoundingClientRect() 归一化为百分比坐标。",
-            "rubric.ts 在服务端校验 elementId 并计算 6 维度 12 规则权重分。",
-          ],
+          details: ["capture.ts 归一化 1280×800 百分比边界；rubric.ts 严格校验 elementId。"],
         },
         {
           id: "decentrathon",
           title: "Decentrathon 6.0 — Soup Kernel 挑战赛 (Team Toak)",
           period: "2026年10月 · Astana Hub",
-          badge: "提速 1.72× · 显存降 13.7×",
+          badge: "1.72× / 13.7×",
           oneLineContribution:
-            "个人贡献：在 Kaggle T4 上配置可复现的 QLoRA 评测运行，持续记录运行时长与峰值 VRAM 对比数据。",
-          teamContext: "Team Toak 整体成果：精度不变前提下实现 1.72× 加速及 13.7× 显存降幅（约 1 GB）。",
-          proofLabel: "查看性能对比图",
+            "个人贡献：在 Kaggle T4 上搭建可复现 QLoRA 跑分并剖析耗时与显存，团队取得 1.72× 加速与 13.7× 显存降幅。",
+          proofLabel: "查看性能图表",
           proofUrl: "#decentrathon",
-          details: [
-            "在显存受限的 T4 GPU 上核验不同优化版本的运行时长与显存峰值。",
-          ],
+          details: ["精度不变下将 Qwen2 峰值显存压至 ~1 GB。"],
         },
         {
           id: "security-auditor",
           title: "Web Security Headers Auditor",
           period: "2026 · Python CLI",
-          badge: "源码 + 4/4 测试",
+          badge: "0→96 (4/4 测试)",
           oneLineContribution:
-            "独立编写零外部依赖的 Python CLI，审计 OWASP HTTP 头、Cookie 安全属性、CORS 反射与 TLS。",
-          proofLabel: "查看 GitHub 源码",
+            "独立编写零依赖 Python CLI，审计 OWASP HTTP 头、Cookie、CORS 反射与 TLS。",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/web-security-auditor",
-          details: [
-            "自带 /vulnerable（0/100 F）与 /hardened（96/100 A+）测试靶场及 4 项单元测试。",
-          ],
+          details: ["自带 /vulnerable (0/100 F) 与 /hardened (96/100 A+) 靶场及 4 项单测。"],
         },
       ],
       experience: [
@@ -1974,40 +2204,35 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           title: "IT 支持与 AI 项目实习生",
           org: "College of Management LLP，阿斯塔纳",
           period: "2026暑期",
-          summary: "负责 AI 实验室 10+ 台 Windows 主机与企业级 LLM 工作区账号维护。",
-          details: ["整理分析学生成绩表，并用表格自动化与 LLM 辅助准备课程大纲。"],
+          summary: "维护 AI 实验室 10+ 台 Windows 主机与企业级 LLM 工作区账号，梳理成绩表与大纲。",
+          details: ["Windows 运维、PowerShell 与表格自动化。"],
         },
         {
           id: "telegram-archiver",
           title: "Telegram Audit Archiver",
-          org: "个人项目 · Docker / Python / SQLite",
+          org: "Docker · Python · Telethon · SQLite",
           period: "2026",
-          summary: "构建容器化群组消息审计服务，跟踪消息修改与删除并安全写入 SQLite。",
-          proofLabel: "GitHub",
+          summary: "容器化聊天审计服务：线程安全 SQLite、TTL 清理、非 root Dockerfile（4 项单测）。",
+          proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/telegram-audit-archiver",
-          details: ["支持 TTL 自动过期清理、HTML 转义、env 密钥注入与非 root Dockerfile（4 项单测）。"],
+          details: ["HTML 转义、env 密钥注入与健康检查。"],
         },
       ],
       skillGroups: [
         {
-          title: "Web 与 AI 应用开发",
-          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Stripe Test, Firebase",
-          provenIn: "FunnelLens 与 4 语言作品集",
+          title: "Web / AI Product",
+          items: "Next.js 15, React, TypeScript, Tailwind CSS, Playwright, Gemini API, Firebase, Stripe",
+          provenIn: "FunnelLens, temirlan-about",
         },
         {
-          title: "Python 与后端工程",
-          items: "Python 3, SQL (SQLite), Docker, Telethon, unittest, 标准库 CLI",
-          provenIn: "Web Security Headers Auditor, Telegram Audit Archiver",
+          title: "Security & Backend",
+          items: "Python 3, SQLite, Docker, Telethon, OWASP, CORS/TLS, Burp Suite, Wireshark, Nmap",
+          provenIn: "Web Security Auditor, Telegram Archiver",
         },
         {
-          title: "网络安全与运维",
-          items: "HTTP/HTTPS, OWASP, CORS, TLS, Burp Suite, Wireshark, Nmap, Windows/PowerShell, Linux CLI",
-          provenIn: "AITU 网络安全课程与实验室实习",
-        },
-        {
-          title: "ML 基准评测",
+          title: "ML & Profiling",
           items: "PyTorch, QLoRA, Qwen2, Kaggle T4 时长与显存剖析",
-          provenIn: "Decentrathon 6.0 (Team Toak)",
+          provenIn: "Decentrathon 6.0",
         },
       ],
       contactSub: "Telegram @yobxes、邮箱与 GitHub 均可直接打开。",
@@ -2025,19 +2250,20 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "切换到「作品集」模式",
         switchBrief: "切换到「招聘简报」模式 (HR)",
-        jumpFunnellens: "FunnelLens — 3 层界面剖面封面",
-        jumpDomPipeline: "图钉如何精准定位 (元素 → 坐标 → 图钉)",
+        jumpFunnellens: "封面 — 自检 DOM 扫描与 3 层剖面",
+        jumpActivity: "近期工程动态 (GitHub + 阿斯塔纳)",
+        jumpDomPipeline: "试着弄歪图钉 (1280 → 390) 与数据流",
         openFullReport: "在 FunnelLens 打开 friction.fields 报告",
         jumpDecentrathon: "Decentrathon 6.0 — 加速与显存图表",
-        jumpSecurity: "Web Security Headers Auditor — 交互报告屏幕",
+        jumpSecurity: "Web Security Headers Auditor — 0→96 仪表",
         jumpTimeline: "经历与教育时间线",
-        jumpBriefProjects: "核心项目与贡献（HR 模式）",
+        jumpBriefProjects: "岗位匹配矩阵与项目（HR 模式）",
         jumpBriefExperience: "实践与技能（HR 模式）",
         jumpBriefEducation: "教育与证书（HR 模式）",
         downloadCvRu: "下载俄语简历 PDF (11月28日)",
         downloadCvEn: "下载英语简历 PDF (Nov 28)",
-        printPdf: "打印 / 另存完整网页版为 PDF",
-        copyBriefLink: "复制招聘简报直达链接",
+        printPdf: "打印 / 1 页 A4 PDF（含二维码）",
+        copyBriefLink: "分享招聘简报直达链接",
         openTelegram: "打开 Telegram (@yobxes)",
         sendEmail: "发送邮件 (tamerlanrakhim135@gmail.com)",
         copyEmail: "复制邮箱地址",

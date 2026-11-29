@@ -1,7 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -12,11 +13,17 @@ import {
   Crosshair,
   Github,
   Mail,
+  MoveHorizontal,
   RotateCcw,
   Send,
 } from "lucide-react";
 import { buildDeepLinkReportUrl, type Locale, type LocaleContent } from "@/data/profile";
 import { useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
+
+const HeroSelfAuditCanvas = dynamic(
+  () => import("@/components/HeroSelfAuditCanvas").then((mod) => mod.HeroSelfAuditCanvas),
+  { ssr: false }
+);
 
 interface HeroInterfaceSliceProps {
   hero: LocaleContent["hero"];
@@ -24,6 +31,18 @@ interface HeroInterfaceSliceProps {
   locale: Locale;
   onCopyEmail: () => void;
   onSwitchToBrief: () => void;
+}
+
+function splitWordGraphemes(word: string, locale: string): string[] {
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    try {
+      const seg = new Intl.Segmenter(locale, { granularity: "grapheme" });
+      return Array.from(seg.segment(word), (item) => item.segment);
+    } catch {
+      return Array.from(word);
+    }
+  }
+  return Array.from(word);
 }
 
 export function HeroInterfaceSlice({
@@ -34,18 +53,66 @@ export function HeroInterfaceSlice({
   onSwitchToBrief,
 }: HeroInterfaceSliceProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const wipeBoxRef = useRef<HTMLDivElement | null>(null);
   const isVisible = useIsVisible(sectionRef);
   const reducedMotion = usePrefersReducedMotion();
 
-  const [mode, setMode] = useState<"original" | "fixed">("original");
+  const [canvasIdleReady, setCanvasIdleReady] = useState(false);
   const [explained, setExplained] = useState(false);
+  const [wipePct, setWipePct] = useState(0); // 0 = Original, 100 = Fixed
+  const [penaltyCount, setPenaltyCount] = useState(-8);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [mag1, setMag1] = useState({ x: 0, y: 0 });
+  const [mag2, setMag2] = useState({ x: 0, y: 0 });
+  const [draggingWipe, setDraggingWipe] = useState(false);
 
   const reportHref = buildDeepLinkReportUrl(locale);
+  const isFixed = wipePct >= 50;
+
+  // Mount Canvas overlay strictly after first paint via requestIdleCallback
+  useEffect(() => {
+    if (reducedMotion) {
+      setCanvasIdleReady(false);
+      return;
+    }
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(() => setCanvasIdleReady(true), { timeout: 1400 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setCanvasIdleReady(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [reducedMotion]);
+
+  // Ticking -8 penalty badge when pin opens (0 -> -8 cleanly)
+  useEffect(() => {
+    if (!explained || reducedMotion) {
+      setPenaltyCount(-8);
+      return;
+    }
+    let val = -1;
+    setPenaltyCount(-1);
+    const id = window.setInterval(() => {
+      val -= 1;
+      setPenaltyCount(val);
+      if (val <= -8) {
+        window.clearInterval(id);
+      }
+    }, 45);
+    return () => window.clearInterval(id);
+  }, [explained, reducedMotion]);
 
   const handleActivatePin = () => {
-    setMode("original");
+    setWipePct(0);
     setExplained(true);
+  };
+
+  const handleToggleFix = () => {
+    setExplained(true);
+    setWipePct((prev) => (prev >= 50 ? 0 : 100));
   };
 
   const handleHeroCta = () => {
@@ -56,16 +123,52 @@ export function HeroInterfaceSlice({
     }
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerTilt = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || !isVisible || e.pointerType === "touch") return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rx: Number((-ny * 4.5).toFixed(2)),
-      ry: Number((nx * 5.5).toFixed(2)),
+      rx: Number((-ny * 4).toFixed(2)),
+      ry: Number((nx * 5).toFixed(2)),
     });
   };
+
+  const handleMagnetMove = (
+    setter: (v: { x: number; y: number }) => void,
+    e: React.PointerEvent<HTMLElement>
+  ) => {
+    if (reducedMotion || e.pointerType === "touch") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = ((e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)) * 6;
+    const dy = ((e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)) * 6;
+    setter({
+      x: Number(Math.max(-6, Math.min(6, dx)).toFixed(1)),
+      y: Number(Math.max(-6, Math.min(6, dy)).toFixed(1)),
+    });
+  };
+
+  const updateWipeFromClientX = (clientX: number) => {
+    const box = wipeBoxRef.current;
+    if (!box) return;
+    const rect = box.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    setWipePct(Math.round(pct));
+    setExplained(true);
+  };
+
+  // Tokenize H1 safely with Intl.Segmenter per word so KK & ZH glyphs never break mid-grapheme
+  const nameWords = useMemo(() => {
+    const words = hero.name.split(" ");
+    let globalIdx = 0;
+    return words.map((word) => {
+      const graphemes = splitWordGraphemes(word, locale).map((g) => ({
+        char: g,
+        idx: globalIdx++,
+      }));
+      return { word, graphemes };
+    });
+  }, [hero.name, locale]);
 
   return (
     <section
@@ -74,35 +177,57 @@ export function HeroInterfaceSlice({
       data-offscreen={!isVisible}
       className="relative overflow-hidden border-b border-[#F4F0E8]/10 bg-[#0D1321]"
     >
-      {/* Blueprint coordinate background & dual cool-cyan / warm-amber atmospheric lights */}
+      {/* Coordinate Blueprint Grid */}
       <div
         aria-hidden="true"
         className="bg-coord-grid pointer-events-none absolute inset-0 opacity-75"
       />
       <div
         aria-hidden="true"
-        className="ambient-drift pointer-events-none absolute -right-24 top-0 h-[480px] w-[560px] rounded-full blur-3xl"
+        className="pointer-events-none absolute -right-24 top-0 h-[460px] w-[540px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.22), rgba(16, 22, 37, 0) 70%)",
+            "radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.2), rgba(16, 22, 37, 0) 70%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="ambient-drift pointer-events-none absolute bottom-4 right-[20%] h-[280px] w-[320px] rounded-full blur-3xl"
+        className="pointer-events-none absolute bottom-4 right-[20%] h-[260px] w-[300px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(255, 180, 91, 0.2), rgba(16, 22, 37, 0) 72%)",
+            "radial-gradient(circle, rgba(255, 180, 91, 0.18), rgba(16, 22, 37, 0) 72%)",
         }}
       />
 
+      {/* Lazy-Loaded DOM Rect Self-Audit Scanner & 120px Lens */}
+      {canvasIdleReady && isVisible && !reducedMotion && (
+        <HeroSelfAuditCanvas
+          containerRef={sectionRef}
+          active={canvasIdleReady && isVisible && !reducedMotion}
+          locale={locale}
+        />
+      )}
+
       <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-7 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT: Unboxed Editorial Typography + Integrated Author Portrait + Stable Actions */}
+          {/* LEFT: Immediate SSR LCP Identity + Portrait Clip-Path Reveal + Magnetic CTAs */}
           <div className="space-y-5 lg:col-span-5">
             <div className="flex items-center gap-4">
-              {/* Signature Portrait Frame Integrated Into Cover Identity */}
-              <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border border-[#FFB45B]/45 bg-[#151D30] shadow-lg sm:h-24 sm:w-[76px]">
+              <div
+                data-audit-target="img · portrait"
+                style={{ viewTransitionName: "candidate-portrait" } as React.CSSProperties}
+                onPointerMove={(e) => {
+                  if (reducedMotion || e.pointerType === "touch") return;
+                  const r = e.currentTarget.getBoundingClientRect();
+                  const ry = ((e.clientX - r.left) / r.width - 0.5) * 3;
+                  const rx = -((e.clientY - r.top) / r.height - 0.5) * 3;
+                  e.currentTarget.style.transform = `perspective(400px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+                }}
+                onPointerLeave={(e) => {
+                  e.currentTarget.style.transform = "";
+                }}
+                className="portrait-clip-reveal relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border border-[#FFB45B]/45 bg-[#151D30] shadow-lg transition-transform duration-200 sm:h-24 sm:w-[76px]"
+              >
                 <Image
                   src="/avatar.jpg"
                   alt="Temirlan Rakhym"
@@ -120,37 +245,71 @@ export function HeroInterfaceSlice({
               </div>
             </div>
 
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[#F4F0E8] sm:text-5xl xl:text-[58px] xl:leading-[1.02]">
-              {hero.name}
+            {/* SSR H1 visible immediately with per-grapheme stagger reveal */}
+            <h1
+              data-audit-target="h1 · name"
+              style={{ viewTransitionName: "candidate-name" } as React.CSSProperties}
+              className="font-display text-4xl font-bold tracking-tight text-[#F4F0E8] sm:text-5xl xl:text-[58px] xl:leading-[1.03]"
+            >
+              {nameWords.map((group, wi) => (
+                <span key={`${group.word}-${wi}`} className="mr-[0.26em] inline-block whitespace-nowrap">
+                  {group.graphemes.map((g) => (
+                    <span
+                      key={g.idx}
+                      className="grapheme-char"
+                      style={{ animationDelay: `${Math.min(g.idx * 22, 320)}ms` }}
+                    >
+                      {g.char}
+                    </span>
+                  ))}
+                </span>
+              ))}
             </h1>
 
-            <p className="max-w-lg text-base leading-relaxed text-[#E3DFD6] sm:text-lg">
+            <p
+              data-audit-target="p · pitch"
+              className="max-w-lg text-base leading-relaxed text-[#E3DFD6] sm:text-lg"
+            >
               {hero.intro}
             </p>
 
-            {/* Primary & Secondary Actions */}
+            {/* Magnetic CTAs (up to 6px transform) + 6s Sheen on Primary */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
+                data-audit-target="cta · primary"
                 onClick={handleHeroCta}
-                className="ui-transition inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#FFB45B] px-5 py-2.5 text-sm font-bold text-[#101625] shadow-lg hover:-translate-y-0.5 hover:bg-[#ffc37a] active:scale-[0.98]"
+                onPointerMove={(e) => handleMagnetMove(setMag1, e)}
+                onPointerLeave={() => setMag1({ x: 0, y: 0 })}
+                style={{
+                  transform: reducedMotion ? "none" : `translate3d(${mag1.x}px, ${mag1.y}px, 0)`,
+                }}
+                className="ui-transition relative inline-flex min-h-[46px] items-center gap-2 overflow-hidden rounded-xl bg-[#FFB45B] px-5 py-2.5 text-sm font-bold text-[#101625] shadow-lg hover:bg-[#ffc37a] active:scale-[0.98]"
               >
-                <span>{hero.ctaPrimary}</span>
-                <ArrowDown className="h-4 w-4" />
+                <span
+                  aria-hidden="true"
+                  className="cta-sheen-bar pointer-events-none absolute inset-y-0 left-0 w-10 bg-white/40 blur-[2px]"
+                />
+                <span className="relative z-10">{hero.ctaPrimary}</span>
+                <ArrowDown className="relative z-10 h-4 w-4" />
               </button>
 
               <a
                 href="https://t.me/yobxes"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ui-transition inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#F4F0E8]/22 bg-[#151D30]/85 px-4 py-2.5 text-sm font-semibold text-[#F4F0E8] hover:-translate-y-0.5 hover:border-[#FFB45B]/55 hover:bg-[#1C2740] active:scale-[0.98]"
+                onPointerMove={(e) => handleMagnetMove(setMag2, e)}
+                onPointerLeave={() => setMag2({ x: 0, y: 0 })}
+                style={{
+                  transform: reducedMotion ? "none" : `translate3d(${mag2.x}px, ${mag2.y}px, 0)`,
+                }}
+                className="ui-transition inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#F4F0E8]/22 bg-[#151D30]/85 px-4 py-2.5 text-sm font-semibold text-[#F4F0E8] hover:border-[#FFB45B]/55 hover:bg-[#1C2740] active:scale-[0.98]"
               >
                 <Send className="h-4 w-4 text-[#FFB45B]" />
                 <span>{hero.ctaTelegram}</span>
               </a>
             </div>
 
-            {/* Quiet Utility Links */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#F4F0E8]/10 pt-4 text-xs text-[#B5B1A7]">
               <a
                 href="https://github.com/Aspart7"
@@ -183,12 +342,11 @@ export function HeroInterfaceSlice({
             </div>
           </div>
 
-          {/* RIGHT: 3-Layer "Interface Slice" Graphic & Live Working Pin Stage */}
+          {/* RIGHT: 3-Layer "Interface Slice" With Interactive Wipe Compare */}
           <div id="hero-slice-stage" className="space-y-4 lg:col-span-7">
-            {/* Desktop/Tablet 3-Layer Perspective Slice Stage (md+) */}
             <div className="hidden md:block">
               <div
-                onPointerMove={handlePointerMove}
+                onPointerMove={handlePointerTilt}
                 onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
                 style={{ perspective: "1400px" }}
                 className="relative py-2"
@@ -199,20 +357,18 @@ export function HeroInterfaceSlice({
                       ? "none"
                       : `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                     transformStyle: "preserve-3d",
-                    transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
                   }}
                   className="relative"
                 >
-                  {/* Layer Legend Strip */}
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#B5B1A7]">
                     <span className="text-[#FFB45B]">{hero.layerScreen}</span>
                     <span>{hero.layerDom}</span>
                     <span>{hero.layerNote}</span>
                   </div>
 
-                  {/* LAYER 1: Real LedgerLane Screenshot Base */}
+                  {/* LAYER 1: Real LedgerLane Capture With Clip-Path Wipe */}
                   <div className="slice-layer-1 relative overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] shadow-[0_30px_80px_rgba(3,7,18,0.65)]">
-                    {/* Browser Chrome Bar */}
                     <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2">
                       <div className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
@@ -224,17 +380,29 @@ export function HeroInterfaceSlice({
                       </div>
                       <span
                         className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
-                          mode === "original"
+                          !isFixed
                             ? "bg-amber-100 text-amber-900"
                             : "bg-emerald-100 text-emerald-900"
                         }`}
                       >
-                        {mode === "original" ? demo.originalBadge : demo.fixedBadge}
+                        {!isFixed ? demo.originalBadge : demo.fixedBadge}
                       </span>
                     </div>
 
-                    {/* Real 16:10 FunnelLens Capture Canvas */}
-                    <div className="relative aspect-[16/10] w-full select-none bg-[#F8FAFC]">
+                    <div
+                      ref={wipeBoxRef}
+                      onPointerDown={(e) => {
+                        if (e.target instanceof HTMLElement && e.target.closest("button,a")) return;
+                        setDraggingWipe(true);
+                        updateWipeFromClientX(e.clientX);
+                      }}
+                      onPointerMove={(e) => {
+                        if (draggingWipe) updateWipeFromClientX(e.clientX);
+                      }}
+                      onPointerUp={() => setDraggingWipe(false)}
+                      onPointerLeave={() => setDraggingWipe(false)}
+                      className="relative aspect-[16/10] w-full select-none bg-[#F8FAFC]"
+                    >
                       <Image
                         src="/demos/ledgerlane.svg"
                         alt="LedgerLane 1280x800 screen captured by FunnelLens"
@@ -244,11 +412,20 @@ export function HeroInterfaceSlice({
                         priority
                       />
 
-                      {/* Fixed-state visual patch over exact ll-phone-field + Continue coordinates */}
-                      {mode === "fixed" && (
+                      {/* Suggested Fix Layer Clipped Cleanly via clip-path (360ms or instant drag) */}
+                      <div
+                        data-testid="wipe-fixed-overlay"
+                        style={{
+                          clipPath: `inset(0 ${100 - wipePct}% 0 0)`,
+                          transition: draggingWipe
+                            ? "none"
+                            : "clip-path 360ms cubic-bezier(0.16, 1, 0.3, 1)",
+                        }}
+                        className="pointer-events-none absolute inset-0 z-10 bg-emerald-950/5"
+                      >
                         <div
-                          style={{ left: "5.8%", top: "44%", width: "46%", height: "9%" }}
-                          className="ui-transition absolute z-10 flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-white px-3 shadow-lg"
+                          style={{ left: "5.8%", top: "44%", width: "47%", height: "9%" }}
+                          className="absolute flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-white px-3 shadow-lg"
                         >
                           <div className="flex-1 truncate">
                             <span className="block font-mono text-[9px] font-bold uppercase text-emerald-700">
@@ -263,26 +440,46 @@ export function HeroInterfaceSlice({
                             <span>{demo.ctaAfter}</span>
                           </span>
                         </div>
+                      </div>
+
+                      {/* Draggable & Keyboard-Accessible Wipe Handle when > 0% */}
+                      {wipePct > 0 && wipePct < 100 && (
+                        <div
+                          role="slider"
+                          tabIndex={0}
+                          aria-label={demo.wipeSliderLabel}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={wipePct}
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowLeft") {
+                              e.preventDefault();
+                              setWipePct((p) => Math.max(0, p - 10));
+                            } else if (e.key === "ArrowRight") {
+                              e.preventDefault();
+                              setWipePct((p) => Math.min(100, p + 10));
+                            }
+                          }}
+                          style={{ left: `${wipePct}%` }}
+                          className="absolute bottom-0 top-0 z-30 w-0.5 -translate-x-1/2 cursor-ew-resize bg-[#FFB45B] shadow-[0_0_10px_#FFB45B]"
+                        >
+                          <span className="absolute left-1/2 top-1/2 inline-flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#FFB45B] bg-[#0D1321] text-[#FFB45B] shadow-md">
+                            <MoveHorizontal className="h-4 w-4" />
+                          </span>
+                        </div>
                       )}
 
-                      {/* LAYER 2: Translucent DOM Anchor Plane Over Real Capture */}
+                      {/* LAYER 2: Translucent DOM Anchor Plane */}
                       <div
-                        aria-hidden={mode === "fixed"}
+                        aria-hidden={isFixed}
                         className={`slice-layer-2 pointer-events-none absolute inset-0 bg-[#0D1321]/10 transition-opacity duration-300 ${
-                          mode === "fixed" ? "opacity-20" : "opacity-100"
+                          isFixed ? "opacity-15" : "opacity-100"
                         }`}
                       >
-                        {/* Passive DOM node outline cues for depth */}
                         <div
                           style={{ left: "6.25%", top: "22.5%", width: "46%", height: "13%" }}
                           className="absolute rounded border border-sky-400/45 bg-sky-400/5"
                         />
-                        <div
-                          style={{ left: "6.25%", top: "55.5%", width: "34%", height: "6.5%" }}
-                          className="absolute rounded border border-slate-400/40"
-                        />
-
-                        {/* Active Highlight Frame on exact ll-phone-field (6.25%, 45.5%, 28%, 6%) */}
                         <div
                           style={{ left: "6.0%", top: "45.0%", width: "28.5%", height: "6.8%" }}
                           className="absolute rounded-lg border-2 border-[#FFB45B] bg-[#FFB45B]/15 shadow-[0_0_24px_rgba(255,180,91,0.35)]"
@@ -293,8 +490,8 @@ export function HeroInterfaceSlice({
                         </div>
                       </div>
 
-                      {/* Real Clickable Pin Button Anchored Cleanly Above ll-phone-field */}
-                      {mode === "original" && (
+                      {/* Real Clickable Pin Button */}
+                      {!isFixed && (
                         <button
                           type="button"
                           onClick={handleActivatePin}
@@ -309,7 +506,7 @@ export function HeroInterfaceSlice({
                         </button>
                       )}
 
-                      {/* SVG Leader Line connecting Pin (12.25%, 45.5%) -> Layer 3 Floating Card */}
+                      {/* SVG Leader Line */}
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 100 100"
@@ -327,11 +524,11 @@ export function HeroInterfaceSlice({
                         <circle cx="55" cy="65" r="0.9" fill="#FFB45B" />
                       </svg>
 
-                      {/* LAYER 3: Floating Finding & Fix Card Overlaid on Right-Bottom Quadrant */}
-                      <div className="slice-layer-3 absolute bottom-3 right-3 z-20 w-[44%] min-w-[290px] rounded-xl border border-[#FFB45B]/55 bg-[#0D1321]/95 p-3.5 text-[#F4F0E8] shadow-2xl backdrop-blur-md">
+                      {/* LAYER 3: Floating Finding & Ticking -8 Chip + Wipe Control */}
+                      <div className="slice-layer-3 absolute bottom-3 right-3 z-20 w-[45%] min-w-[295px] rounded-xl border border-[#FFB45B]/55 bg-[#0D1321]/95 p-3.5 text-[#F4F0E8] shadow-2xl backdrop-blur-md">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="rounded bg-[#FFB45B]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FFB45B]">
-                            {demo.ruleBadge}
+                          <span className="rounded bg-[#FFB45B]/15 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#FFB45B]">
+                            {explained ? `friction.fields · ${penaltyCount}` : demo.ruleBadge}
                           </span>
                           <span className="font-mono text-[10px] text-[#B5B1A7]">
                             {explained ? "elementId: ll-phone-field" : hero.pinCtaHint}
@@ -339,30 +536,44 @@ export function HeroInterfaceSlice({
                         </div>
 
                         {explained ? (
-                          <div className="mt-2 space-y-2.5">
+                          <div className="mt-2 space-y-2">
                             <p className="font-display text-sm font-bold leading-snug text-[#F4F0E8]">
                               «{demo.explanationBody}»
                             </p>
+
+                            {/* Accessible Range Control for Smooth Wipe Drag/Keyboard */}
+                            <input
+                              type="range"
+                              min={0}
+                              max={100}
+                              value={wipePct}
+                              onChange={(e) => setWipePct(Number(e.target.value))}
+                              aria-label={demo.wipeSliderLabel}
+                              className="h-1.5 w-full cursor-pointer accent-[#FFB45B]"
+                            />
+
                             <div className="flex flex-wrap items-center gap-2">
-                              {mode === "original" ? (
-                                <button
-                                  type="button"
-                                  onClick={() => setMode("fixed")}
-                                  className="ui-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#FFB45B] px-3 py-1 text-xs font-bold text-[#101625] hover:bg-[#ffc37a]"
-                                >
-                                  <span>{demo.showFixBtn}</span>
-                                  <ArrowRight className="h-3.5 w-3.5" />
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => setMode("original")}
-                                  className="ui-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#F4F0E8]/25 bg-[#151D30] px-3 py-1 text-xs font-semibold text-[#F4F0E8] hover:bg-[#1C2740]"
-                                >
-                                  <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
-                                  <span>{demo.showOriginalBtn}</span>
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={handleToggleFix}
+                                className={`ui-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${
+                                  !isFixed
+                                    ? "bg-[#FFB45B] text-[#101625] hover:bg-[#ffc37a]"
+                                    : "border border-[#F4F0E8]/25 bg-[#151D30] text-[#F4F0E8] hover:bg-[#1C2740]"
+                                }`}
+                              >
+                                {isFixed ? (
+                                  <>
+                                    <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
+                                    <span>{demo.showOriginalBtn}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span>{demo.showFixBtn}</span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </>
+                                )}
+                              </button>
 
                               <a
                                 href={reportHref}
@@ -395,7 +606,7 @@ export function HeroInterfaceSlice({
               </div>
             </div>
 
-            {/* Mobile (< md, 390px) Zoomed Touch-Friendly Form Slice & Finding Card */}
+            {/* Mobile (< md, 390px) Zoomed Form Slice With Interactive Pin & Clip-Path Wipe */}
             <div className="space-y-3 md:hidden">
               <div className="overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] text-[#0F172A] shadow-xl">
                 <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2">
@@ -407,21 +618,22 @@ export function HeroInterfaceSlice({
                   </div>
                   <span
                     className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                      mode === "original"
+                      !isFixed
                         ? "bg-amber-100 text-amber-900"
                         : "bg-emerald-100 text-emerald-900"
                     }`}
                   >
-                    {mode === "original" ? demo.originalBadge : demo.fixedBadge}
+                    {!isFixed ? demo.originalBadge : demo.fixedBadge}
                   </span>
                 </div>
 
-                <div className="space-y-3 p-4">
+                <div className="relative space-y-3 p-4">
                   <p className="font-display text-base font-extrabold leading-snug text-slate-900">
                     Approve team expenses before month-end chaos
                   </p>
 
-                  {mode === "original" ? (
+                  <div className="relative overflow-hidden rounded-xl">
+                    {/* Original Form */}
                     <div className="space-y-2.5 rounded-xl border-2 border-dashed border-amber-500 bg-white p-3">
                       <button
                         type="button"
@@ -435,7 +647,9 @@ export function HeroInterfaceSlice({
                           </span>
                           <span>{demo.pinQuestion}</span>
                         </span>
-                        <span className="font-mono text-[10px] text-[#FFB45B]">friction.fields</span>
+                        <span className="font-mono text-[10px] tabular-nums text-[#FFB45B]">
+                          {explained ? `friction.fields · ${penaltyCount}` : "friction.fields"}
+                        </span>
                       </button>
 
                       <div className="rounded-xl border border-amber-400 bg-amber-50/50 px-3 py-2">
@@ -449,8 +663,15 @@ export function HeroInterfaceSlice({
                         {demo.ctaBefore}
                       </div>
                     </div>
-                  ) : (
-                    <div className="space-y-2.5 rounded-xl border-2 border-emerald-500 bg-white p-3">
+
+                    {/* Clip-path Fixed Form Layer */}
+                    <div
+                      style={{
+                        clipPath: `inset(0 ${100 - wipePct}% 0 0)`,
+                        transition: "clip-path 360ms cubic-bezier(0.16, 1, 0.3, 1)",
+                      }}
+                      className="pointer-events-none absolute inset-0 space-y-2.5 rounded-xl border-2 border-emerald-500 bg-white p-3"
+                    >
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                         <Check className="h-3.5 w-3.5" />
                         <span>{demo.emailHelper}</span>
@@ -465,39 +686,52 @@ export function HeroInterfaceSlice({
                         {demo.ctaAfter}
                       </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
 
               {explained && (
                 <div
                   id="mobile-explained-card"
-                  className="space-y-3 rounded-2xl border border-[#FFB45B]/50 bg-[#151D30] p-4 shadow-lg"
+                  className="slice-layer-1 space-y-3 rounded-2xl border border-[#FFB45B]/50 bg-[#151D30] p-4 shadow-lg"
                 >
-                  <p className="font-mono text-[11px] font-bold text-[#FFB45B]">{demo.ruleBadge}</p>
+                  <p className="font-mono text-[11px] font-bold tabular-nums text-[#FFB45B]">
+                    friction.fields · {penaltyCount}
+                  </p>
                   <p className="font-display text-base font-bold text-[#F4F0E8]">
                     «{demo.explanationBody}»
                   </p>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={wipePct}
+                    onChange={(e) => setWipePct(Number(e.target.value))}
+                    aria-label={demo.wipeSliderLabel}
+                    className="h-2 w-full cursor-pointer accent-[#FFB45B]"
+                  />
                   <div className="flex flex-wrap gap-2">
-                    {mode === "original" ? (
-                      <button
-                        type="button"
-                        onClick={() => setMode("fixed")}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#FFB45B] px-3.5 py-2 text-xs font-bold text-[#101625]"
-                      >
-                        <span>{demo.showFixBtn}</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setMode("original")}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#F4F0E8]/20 bg-[#0D1321] px-3.5 py-2 text-xs font-semibold text-[#F4F0E8]"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
-                        <span>{demo.showOriginalBtn}</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={handleToggleFix}
+                      className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold ${
+                        !isFixed
+                          ? "bg-[#FFB45B] text-[#101625]"
+                          : "border border-[#F4F0E8]/20 bg-[#0D1321] text-[#F4F0E8]"
+                      }`}
+                    >
+                      {isFixed ? (
+                        <>
+                          <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
+                          <span>{demo.showOriginalBtn}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{demo.showFixBtn}</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
 
                     <a
                       href={reportHref}
@@ -513,7 +747,6 @@ export function HeroInterfaceSlice({
               )}
             </div>
 
-            {/* Subtle Footer Link Below Stage */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#B5B1A7]">
               <a
                 href="#dom-mapping"

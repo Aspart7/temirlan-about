@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LocaleContent, PinStepItem } from "@/data/profile";
-import { useInViewOnce } from "@/hooks/useMotionGuards";
+import { useInViewOnce, useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
 
 interface DomPipelineWorkbenchProps {
   demo: LocaleContent["funnelDemo"];
@@ -11,20 +11,57 @@ interface DomPipelineWorkbenchProps {
 
 export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const frameBoxRef = useRef<HTMLDivElement | null>(null);
+  const fieldRef = useRef<HTMLDivElement | null>(null);
+  const pinRef = useRef<HTMLDivElement | null>(null);
+
   const entered = useInViewOnce(sectionRef);
+  const isVisible = useIsVisible(sectionRef);
+  const reducedMotion = usePrefersReducedMotion();
+
   const [pinStep, setPinStep] = useState<PinStepItem["id"]>("element");
+  const [frameWidth, setFrameWidth] = useState<number>(1280);
+  const [pinDriftPx, setPinDriftPx] = useState<number>(0);
 
   const activeStepData =
     demo.pinSteps.find((step) => step.id === pinStep) ?? demo.pinSteps[0];
+
+  // Verify live geometric alignment between pin center target and field box anchor
+  useEffect(() => {
+    const fEl = fieldRef.current;
+    const pEl = pinRef.current;
+    if (!fEl || !pEl) return;
+
+    const raf = requestAnimationFrame(() => {
+      const fRect = fEl.getBoundingClientRect();
+      const pRect = pEl.getBoundingClientRect();
+      if (fRect.width <= 0) return;
+
+      // Exact expected pinX = xPct + min(wPct*0.25, 6) inside frame -> relative to field left: min(w*0.25, f*6/28)
+      const expectedPinX = fRect.left + fRect.width * (6 / 28);
+      const actualPinCenterX = pRect.left + pRect.width / 2;
+      const expectedPinY = fRect.top;
+      const actualPinCenterY = pRect.top + pRect.height / 2;
+
+      const drift = Math.hypot(actualPinCenterX - expectedPinX, actualPinCenterY - expectedPinY);
+      setPinDriftPx(Number(drift.toFixed(2)));
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [frameWidth, pinStep]);
 
   if (!activeStepData) {
     return null;
   }
 
+  const widthPct = Math.round((frameWidth / 1280) * 100);
+  const activeStepIdx = demo.pinSteps.findIndex((s) => s.id === pinStep);
+
   return (
     <section
       id="dom-mapping"
       ref={sectionRef}
+      data-offscreen={!isVisible}
       className="relative overflow-hidden border-b border-[#101625]/12 bg-[#F4F0E8] text-[#101625]"
     >
       <div
@@ -72,8 +109,79 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
           </div>
         </div>
 
-        {/* Visual Workbench: Step Copy (Left) + Animated Capture Canvas (Right) */}
-        <div className="mt-8 grid items-center gap-8 lg:grid-cols-12">
+        {/* Interactive Packet-Flow Pipeline Bar: capture.ts -> rubric.ts -> PinCanvas.tsx */}
+        <div className="mt-6 rounded-2xl border border-[#101625]/12 bg-white p-4 shadow-sm">
+          <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-5">
+            <button
+              type="button"
+              onClick={() => setPinStep("element")}
+              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
+                activeStepIdx === 0
+                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
+                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
+              }`}
+            >
+              <span className="block text-[10px] opacity-75">01</span>
+              <span className="font-bold">capture.ts</span>
+            </button>
+
+            <div className="hidden items-center justify-center md:flex">
+              <svg viewBox="0 0 80 16" className="h-4 w-full">
+                <line x1="2" y1="8" x2="78" y2="8" stroke="#CBD5E1" strokeWidth="2" />
+                {!reducedMotion && isVisible && (
+                  <circle r="3.5" cy="8" fill="#D97706">
+                    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 4 0 L 74 0" />
+                  </circle>
+                )}
+              </svg>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPinStep("coords")}
+              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
+                activeStepIdx === 1
+                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
+                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
+              }`}
+            >
+              <span className="block text-[10px] opacity-75">02</span>
+              <span className="font-bold">rubric.ts</span>
+            </button>
+
+            <div className="hidden items-center justify-center md:flex">
+              <svg viewBox="0 0 80 16" className="h-4 w-full">
+                <line x1="2" y1="8" x2="78" y2="8" stroke="#CBD5E1" strokeWidth="2" />
+                {!reducedMotion && isVisible && (
+                  <circle r="3.5" cy="8" fill="#101625">
+                    <animateMotion
+                      dur="1.4s"
+                      begin="0.45s"
+                      repeatCount="indefinite"
+                      path="M 4 0 L 74 0"
+                    />
+                  </circle>
+                )}
+              </svg>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPinStep("pin")}
+              className={`ui-transition rounded-xl border p-2.5 text-left font-mono text-xs ${
+                activeStepIdx === 2
+                  ? "border-[#101625] bg-[#101625] text-[#FFB45B]"
+                  : "border-[#101625]/15 bg-[#FAF6EE] text-[#101625]"
+              }`}
+            >
+              <span className="block text-[10px] opacity-75">03</span>
+              <span className="font-bold">PinCanvas.tsx</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Visual Workbench + "Break the Pin" Interactive Width Challenge */}
+        <div className="mt-7 grid items-start gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="inline-flex items-center rounded-lg border border-[#101625]/15 bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#9A5200]">
               {activeStepData.codeRef}
@@ -87,22 +195,71 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
               {activeStepData.description}
             </p>
 
-            <div className="rounded-2xl border border-[#101625]/15 bg-white p-4 shadow-sm">
-              <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                {activeStepData.calloutTitle}
-              </span>
-              <span className="mt-1 block font-mono text-sm font-bold text-[#101625]">
-                {activeStepData.calloutValue}
-              </span>
+            {/* Mini-Game Control: Try to Break the Pin (1280px -> 390px) */}
+            <div className="space-y-3 rounded-2xl border border-[#101625]/20 bg-white p-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-display text-sm font-bold text-[#101625]">
+                  {demo.breakPinTitle}
+                </p>
+                <span
+                  data-testid="break-pin-width-badge"
+                  className="rounded-md bg-[#101625] px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-[#FFB45B]"
+                >
+                  {frameWidth}px
+                </span>
+              </div>
+
+              <input
+                type="range"
+                min={390}
+                max={1280}
+                step={10}
+                value={frameWidth}
+                onChange={(e) => setFrameWidth(Number(e.target.value))}
+                aria-label={demo.widthSliderLabel}
+                data-testid="break-pin-slider"
+                className="h-2 w-full cursor-pointer accent-[#101625]"
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-1.5">
+                  {[1280, 703, 390].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setFrameWidth(preset)}
+                      className={`ui-transition rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold ${
+                        frameWidth === preset
+                          ? "bg-[#101625] text-[#FFB45B]"
+                          : "bg-[#FAF6EE] text-[#4B5264] hover:text-[#101625]"
+                      }`}
+                    >
+                      {preset}px
+                    </button>
+                  ))}
+                </div>
+                <span className="font-mono text-[11px] font-semibold text-emerald-700">
+                  ✓ {demo.pinLockedBadge} (Δ {pinDriftPx}px)
+                </span>
+              </div>
+
+              <p className="text-xs text-[#4B5264]">{demo.breakPinHint}</p>
             </div>
           </div>
 
+          {/* Resizable Frame Testing Real Percentage Coordinate Stability */}
           <div
-            className={`lg:col-span-7 ${
+            className={`flex flex-col items-center lg:col-span-7 ${
               entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             } transition-all duration-500`}
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#101625]/20 bg-white shadow-xl">
+            <div
+              ref={frameBoxRef}
+              data-testid="resizable-ledgerlane-frame"
+              data-pin-drift={pinDriftPx}
+              style={{ width: `${widthPct}%`, minWidth: "265px", maxWidth: "100%" }}
+              className="relative aspect-[16/10] overflow-hidden rounded-2xl border-2 border-[#101625]/25 bg-white shadow-xl transition-[width] duration-200 ease-out"
+            >
               <Image
                 src="/demos/ledgerlane.svg"
                 alt="FunnelLens 1280x800 frame showing DOM anchor and percentage coordinates"
@@ -111,7 +268,6 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
                 className="h-full w-full object-cover"
               />
 
-              {/* Percentage Coordinate Grid visible prominently in step 2 */}
               <div
                 aria-hidden="true"
                 className={`ui-transition pointer-events-none absolute inset-0 ${
@@ -124,8 +280,10 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
                 }}
               />
 
-              {/* Highlight Box Moving & Morphing With Each Step */}
+              {/* Highlight Box Anchored on Work phone * */}
               <div
+                ref={fieldRef}
+                data-testid="dom-field-anchor"
                 style={{ left: "6.25%", top: "45.5%", width: "28%", height: "6%" }}
                 className={`ui-transition pointer-events-none absolute rounded-md ${
                   pinStep === "element"
@@ -136,7 +294,7 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
                 }`}
               />
 
-              {/* STEP 2: Axis ruler guides */}
+              {/* Axis rulers */}
               <div
                 aria-hidden="true"
                 className={`ui-transition pointer-events-none absolute bottom-0 left-[6.25%] top-0 border-l-2 border-dashed border-rose-600 ${
@@ -150,20 +308,20 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
                 }`}
               />
 
-              {/* STEP 3: Active Pin Marker & Connector */}
+              {/* Active Pin Always Locked to Work phone * During Width Drag */}
               <div
+                ref={pinRef}
+                data-testid="dom-pin-marker"
                 style={{ left: "12.25%", top: "45.5%" }}
-                className={`ui-transition pointer-events-none absolute z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#FFB45B] font-mono text-xs font-extrabold text-[#101625] shadow-lg ring-4 ring-[#101625]/20 ${
-                  pinStep === "pin" ? "scale-100 opacity-100" : "scale-50 opacity-0"
-                }`}
+                className="ui-transition pointer-events-none absolute z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#FFB45B] font-mono text-xs font-extrabold text-[#101625] shadow-lg ring-4 ring-[#101625]/25"
               >
                 2
               </div>
 
               {/* Dynamic Telemetry Strip Bottom */}
-              <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F4F0E8]/20 bg-[#101625]/95 px-3.5 py-2 font-mono text-[11px] text-[#F4F0E8] shadow-lg backdrop-blur-sm">
+              <div className="absolute bottom-2 left-2 right-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F4F0E8]/20 bg-[#101625]/95 px-3 py-1.5 font-mono text-[10px] text-[#F4F0E8] shadow-lg sm:text-[11px]">
                 <span className="text-[#FFB45B]">{activeStepData.codeRef}</span>
-                <span>{activeStepData.calloutValue}</span>
+                <span>{frameWidth}px · left 12.25%, top 45.5%</span>
               </div>
             </div>
           </div>
