@@ -233,13 +233,21 @@ try {
   const briefCheck = await p.evaluate(() => {
     const qrBox = document.querySelector("[data-testid='brief-qr-code']");
     const qrStyle = qrBox ? window.getComputedStyle(qrBox).display : "missing";
+    const bodyText = document.body.innerText;
     return {
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       hasQrSvg: Boolean(document.querySelector("[data-testid='brief-qr-code'] svg")),
       qrScreenDisplay: qrStyle,
-      has20Plus: document.body.innerText.includes("20+"),
-      hasPreReleaseFirst: document.body.innerText.includes("Pre-Release Site Auditor"),
-      hasFunnelLensPreserved: document.body.innerText.includes("FunnelLens"),
+      has20Plus: bodyText.includes("20+"),
+      hasPreReleaseFirst: bodyText.includes("Pre-Release Site Auditor"),
+      hasFunnelLensPreserved: bodyText.includes("FunnelLens"),
+      hasNewEnIntro: bodyText.includes("I study cybersecurity at Astana IT University. I build tools that help catch website problems before launch."),
+      hasTestSiteAuditLabel: /test site audit/i.test(bodyText) && !/real site audit case/i.test(bodyText),
+      hasThreePlainCards:
+        bodyText.includes("Found why a form lost submissions on a test site.") &&
+        bodyText.includes("Marked confusing parts of a landing page on its screenshot.") &&
+        bodyText.includes("Measured how long a model ran and how much memory it used."),
+      hasPlainFeaturedLead: bodyText.includes("saving 0 submissions") && bodyText.includes("1 saved submission"),
       lang: document.documentElement.lang,
     };
   });
@@ -250,8 +258,18 @@ try {
       !briefCheck.has20Plus &&
       briefCheck.hasPreReleaseFirst &&
       briefCheck.hasFunnelLensPreserved &&
+      briefCheck.hasNewEnIntro &&
+      briefCheck.hasTestSiteAuditLabel &&
+      briefCheck.hasThreePlainCards &&
+      briefCheck.hasPlainFeaturedLead &&
       briefCheck.lang === "en",
     `Brief check failed: ${JSON.stringify(briefCheck)}`
+  );
+  await p.getByTestId("featured-project-details-toggle").click();
+  assert(
+    (await p.getByTestId("featured-project-details").innerText()).includes("Playwright") &&
+      (await p.getByTestId("featured-project-details").innerText()).includes("Set-Cookie"),
+    "Featured project expandable technical details missing Playwright/Set-Cookie"
   );
   const topFactsCount = await p.getByTestId("brief-top-facts").locator("a, button").count();
   assert(topFactsCount === 3, `Expected 3 top facts in HR header, got ${topFactsCount}`);

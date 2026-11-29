@@ -308,6 +308,25 @@ export function RecruiterBriefView({
                     <span>{featuredProject.secondaryProofLabel}</span>
                   </a>
                 )}
+                {featuredProject.details.length > 0 && (
+                  <button
+                    type="button"
+                    data-testid="featured-project-details-toggle"
+                    onClick={() => toggleDetails(featuredProject.id)}
+                    className="inline-flex items-center gap-0.5 text-[#4B5264] hover:text-[#141824]"
+                  >
+                    <span>
+                      {expandedIds[featuredProject.id]
+                        ? brief.sectionTitles.detailsClose
+                        : brief.sectionTitles.detailsOpen}
+                    </span>
+                    <ChevronDown
+                      className={`h-3 w-3 transition-transform ${
+                        expandedIds[featuredProject.id] ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onSwitchToPortfolio("hero-stage")}
@@ -317,6 +336,17 @@ export function RecruiterBriefView({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
+
+              {expandedIds[featuredProject.id] && featuredProject.details.length > 0 && (
+                <div
+                  data-testid="featured-project-details"
+                  className="print-hide mt-2 space-y-1 rounded-lg border border-[#141824]/10 bg-[#FAF6EE] px-3 py-2 text-xs text-[#374151]"
+                >
+                  {featuredProject.details.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

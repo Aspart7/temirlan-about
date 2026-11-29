@@ -1063,13 +1063,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "2026 · Next.js 15 / Playwright / TypeScript",
           badge: "6 проверок (3 типа)",
           oneLineContribution:
-            "Находит тихую потерю заявок, утечки полей API и слабые HTTP-заголовки до выката. Реализовал стенд Kaspian Flow (original/fixed), прогон Playwright по изолированному хранилищу (0 → 1), сверку кода API/lockfile и 3 live HTTP-правила (4 unit-теста).",
+            "На тестовом сайте форма показала «Заявка отправлена», но сохранила 0 заявок. Повторный прогон после правки подтвердил 1 запись, чистый ответ API и включённые заголовки защиты.",
           proofLabel: "Открыть демо ↗",
           proofUrl: buildPreReleaseDemoUrl("logic", "original", "ru"),
           secondaryProofLabel: "Посмотреть код ↗",
           secondaryProofUrl: PRE_RELEASE_REPO_URL,
           details: [
-            "Уязвимости: лишние internalRiskNotes и adminWebhookToken + minimist@1.2.5 (GHSA-xvch-5gv4-984h). Логика: 0 → 1 запись. Параметры: Set-Cookie, CSP и nosniff.",
+            "Технические детали: стенд Kaspian Flow (original/fixed), прогон Playwright по изолированному хранилищу (0 → 1), проверка контракта API (internalRiskNotes, adminWebhookToken) и minimist@1.2.5 (GHSA-xvch-5gv4-984h), 3 live HTTP-правила (Set-Cookie, CSP, nosniff) и 11 Vitest-тестов.",
           ],
         },
         {
@@ -1525,7 +1525,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       roleTitle: "3rd-Year Cybersecurity Student (AITU) · AI Product & Web",
       location: "Astana · Remote",
       intro:
-        "Building Next.js, Playwright, and Gemini web tools, zero-dependency Python checks, and GPU profiling benchmarks.",
+        "I study cybersecurity at Astana IT University. I build tools that help catch website problems before launch.",
       downloadCvBtn: "Download CV",
       cvLangLabel: "PDF:",
       cvPdfNote: "Resume PDFs (RU & EN); Print outputs the live 1-page A4 sheet with QR code.",
@@ -1539,18 +1539,18 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       qrCaption: "Scan for live Portfolio",
       topFacts: [
         {
-          label: "Real site audit case",
-          value: "Found silent lead loss (0 → 1) and leaked API fields",
+          label: "Test site audit",
+          value: "Found why a form lost submissions on a test site.",
           href: buildPreReleaseDemoUrl("logic", "original", "en"),
         },
         {
           label: "FunnelLens screenshot UI",
-          value: "Anchored friction notes directly on DOM elements without login",
+          value: "Marked confusing parts of a landing page on its screenshot.",
           href: buildDeepLinkReportUrl("en"),
         },
         {
           label: "Decentrathon hackathon",
-          value: "Profiled model runtime and Kaggle T4 peak VRAM (1.72× / 13.7×)",
+          value: "Measured how long a model ran and how much memory it used.",
           href: "#decentrathon",
         },
       ],
@@ -1614,13 +1614,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "2026 · Next.js 15 / Playwright / TypeScript",
           badge: "6 checks (3 types)",
           oneLineContribution:
-            "Catches silent lead loss, API payload leaks, and weak HTTP headers before release. Built dual Kaspian Flow stand (original/fixed), isolated Playwright store check (0 → 1), source/lockfile diffing, and 3 live HTTP header rules (4 unit tests).",
+            "On the test site, the lead form showed “Request sent” while saving 0 submissions. After the fix, the re-test confirmed 1 saved submission, clean public API output, and working security headers.",
           proofLabel: "Open live demo ↗",
           proofUrl: buildPreReleaseDemoUrl("logic", "original", "en"),
           secondaryProofLabel: "View code ↗",
           secondaryProofUrl: PRE_RELEASE_REPO_URL,
           details: [
-            "Vulnerabilities: internalRiskNotes + adminWebhookToken leak & minimist@1.2.5 (GHSA-xvch-5gv4-984h). Logic: 0 → 1 lead. Params: Set-Cookie, CSP & nosniff.",
+            "Dual Kaspian Flow stand (original/fixed) with isolated Playwright storage verification (0 → 1), public API contract inspection (internalRiskNotes, adminWebhookToken), lockfile check (minimist@1.2.5 / GHSA-xvch-5gv4-984h), and live HTTP checks (Set-Cookie, CSP, nosniff); covered by 11 Vitest unit tests.",
           ],
         },
         {
@@ -1629,13 +1629,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "2026 · Next.js 15 / Playwright / Gemini",
           badge: "Live + PRs #1–#8",
           oneLineContribution:
-            "Built a first-screen CRO auditor binding AI findings to DOM node coordinates with deterministic server scoring.",
+            "Personal project: marks confusing parts of a landing page on its screenshot so anyone can inspect form friction without logging in.",
           proofLabel: "friction.fields ↗",
           proofUrl: buildDeepLinkReportUrl("en"),
           secondaryProofLabel: "GitHub ↗",
           secondaryProofUrl: "https://github.com/Aspart7/funnellens",
           details: [
-            "capture.ts normalizes getBoundingClientRect() to 1280×800 percentage boxes; rubric.ts enforces elementIds.",
+            "capture.ts normalizes Playwright getBoundingClientRect() bounds to 1280×800 percentage coordinates; rubric.ts validates elementIds on the server; tested locally with Firebase Auth & Stripe webhooks.",
           ],
         },
         {
@@ -1644,11 +1644,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "Oct 2026 · Astana Hub",
           badge: "1.72× / 13.7×",
           oneLineContribution:
-            "My contribution: configured repeatable Kaggle T4 QLoRA benchmarks and profiled runtime & peak VRAM; team hit 1.72× speedup & 13.7× less memory.",
+            "Measured how long a Qwen2 fine-tuning model ran and how much GPU memory it used across repeatable benchmark iterations.",
           proofLabel: "See chart in Portfolio",
           proofUrl: "#decentrathon",
           details: [
-            "Tracked iteration speed and ~1 GB VRAM footprint on Qwen2 with accuracy preserved.",
+            "Configured repeatable Kaggle T4 QLoRA runs and profiled runtime and peak VRAM; Team Toak reached 1.72× speedup and 13.7× lower peak VRAM (~1 GB) with accuracy preserved.",
           ],
         },
         {
@@ -1657,11 +1657,11 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "2026 · Python CLI",
           badge: "0→96 (4/4 tests)",
           oneLineContribution:
-            "Built a zero-dependency Python CLI scoring OWASP headers, cookie flags, CORS reflection, and TLS across /vulnerable and /hardened targets.",
+            "Personal tool comparing weak and hardened server responses across security headers and cookies (score 0 → 96, Grade A+).",
           proofLabel: "GitHub ↗",
           proofUrl: "https://github.com/Aspart7/web-security-auditor",
           details: [
-            "Exports JSON/HTML reports, runs 4 unit tests, and includes Burp Suite inspection notes.",
+            "Zero-dependency Python CLI checking CSP, cookie flags, CORS reflection, and TLS; exports JSON/HTML reports with 4 unit tests and Burp Suite verification notes.",
           ],
         },
       ],
@@ -2165,7 +2165,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "2026 · Next.js 15 / Playwright / TypeScript",
           badge: "6 тексеріс (3 түрі)",
           oneLineContribution:
-            "Релизге дейін өтінім жоғалуын, API өрістерінің ағып кетуін және әлсіз HTTP тақырыптарын табады. Kaspian Flow стендін (original/fixed), Playwright оқшауланған база тексерісін (0 → 1), код/lockfile талдауын және 3 live HTTP ережесін іске асырдым (4 тест).",
+            "Релизге дейін өтінім жоғалуын, API өрістерінің ағып кетуін және әлсіз HTTP тақырыптарын табады. Kaspian Flow стендін (original/fixed), Playwright оқшауланған база тексерісін (0 → 1), код/lockfile талдауын және 3 live HTTP ережесін іске асырдым (11 тест).",
           proofLabel: "Демоны ашу ↗",
           proofUrl: buildPreReleaseDemoUrl("logic", "original", "kk"),
           secondaryProofLabel: "Кодты көру ↗",
@@ -2706,7 +2706,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "2026 · Next.js 15 / Playwright / TypeScript",
           badge: "6 项检测（3 类）",
           oneLineContribution:
-            "上线前捕获表单静默丢单、API 内部字段泄露与弱安全响应头。构建 Kaspian Flow 双版本演练场、Playwright 隔离存储校验 (0 → 1)、源码/依赖审计及 3 项实时 HTTP 检测（4 项单测）。",
+            "上线前捕获表单静默丢单、API 内部字段泄露与弱安全响应头。构建 Kaspian Flow 双版本演练场、Playwright 隔离存储校验 (0 → 1)、源码/依赖审计及 3 项实时 HTTP 检测（11 项单测）。",
           proofLabel: "打开演示 ↗",
           proofUrl: buildPreReleaseDemoUrl("logic", "original", "zh"),
           secondaryProofLabel: "查看代码 ↗",
