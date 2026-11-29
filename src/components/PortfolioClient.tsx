@@ -88,8 +88,26 @@ export function PortfolioClient({
 
   const timelineRef = useRef<HTMLElement | null>(null);
   const learningRef = useRef<HTMLDivElement | null>(null);
+  const paletteTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const paletteOpenerRef = useRef<HTMLElement | null>(null);
   const timelineEntered = useInViewOnce(timelineRef);
   const learningEntered = useInViewOnce(learningRef);
+
+  const openPalette = useCallback(() => {
+    paletteOpenerRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : paletteTriggerRef.current;
+    setPaletteOpen(true);
+  }, []);
+
+  const closePalette = useCallback(() => {
+    setPaletteOpen(false);
+    const opener = paletteOpenerRef.current ?? paletteTriggerRef.current;
+    requestAnimationFrame(() => {
+      opener?.focus();
+    });
+  }, []);
 
   const { reduced, userOverride, toggleReducedMotion } = useReducedMotionControl();
   const content = PROFILE_CONTENT[locale];
@@ -262,14 +280,18 @@ export function PortfolioClient({
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
-      } else if (e.key === "Escape") {
-        setPaletteOpen(false);
+        if (paletteOpen) {
+          closePalette();
+        } else {
+          openPalette();
+        }
+      } else if (e.key === "Escape" && paletteOpen) {
+        closePalette();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [paletteOpen, openPalette, closePalette]);
 
   const navItems = isBrief
     ? [
@@ -413,7 +435,7 @@ export function PortfolioClient({
                   : "border-[#F4F0E8]/15 bg-[#151D30]"
               }`}
               role="group"
-              aria-label="Language switcher"
+              aria-label={content.nav.langSwitcherLabel}
             >
               {LOCALES.map((item) => (
                 <button
@@ -459,8 +481,10 @@ export function PortfolioClient({
 
             {/* Search / Ctrl+K Trigger */}
             <button
+              ref={paletteTriggerRef}
               type="button"
-              onClick={() => setPaletteOpen(true)}
+              data-testid="palette-trigger"
+              onClick={openPalette}
               aria-label={content.nav.cmdHint}
               className={`ui-transition inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl border px-2 py-1 text-xs font-semibold active:scale-[0.97] sm:px-2.5 ${
                 isBrief
@@ -788,7 +812,7 @@ export function PortfolioClient({
       {paletteOpen && (
         <CommandPalette
           open={paletteOpen}
-          onClose={() => setPaletteOpen(false)}
+          onClose={closePalette}
           content={content}
           locale={locale}
           view={view}
@@ -802,7 +826,7 @@ export function PortfolioClient({
       {manualCopyText && (
         <div
           role="dialog"
-          aria-label="Manual copy fallback"
+          aria-label={content.nav.manualCopyLabel}
           data-testid="manual-copy-fallback"
           className={`print-hide fixed bottom-5 left-5 right-5 z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border p-3 shadow-2xl ${
             isBrief
@@ -814,7 +838,7 @@ export function PortfolioClient({
             type="text"
             readOnly
             value={manualCopyText}
-            aria-label="Copy manually"
+            aria-label={content.nav.manualCopyLabel}
             onFocus={(e) => e.currentTarget.select()}
             className={`min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 font-mono text-xs ${
               isBrief
@@ -825,7 +849,7 @@ export function PortfolioClient({
           <button
             type="button"
             onClick={() => setManualCopyText(null)}
-            aria-label="Close manual copy"
+            aria-label={content.nav.manualCopyCloseLabel}
             className="min-h-[32px] shrink-0 rounded-lg border border-current/20 px-2.5 py-1 text-xs font-semibold"
           >
             ✕

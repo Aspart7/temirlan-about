@@ -238,25 +238,39 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-[#FFB45B]/35 bg-[#151D30] p-6 shadow-xl lg:col-span-5">
-            <div className="space-y-3">
+          <div className="space-y-4 rounded-2xl border border-[#FFB45B]/35 bg-[#151D30] p-6 shadow-xl lg:col-span-5">
+            <div className="space-y-1.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B5B1A7]">
+                {data.experimentTitle}
+              </p>
+              <p className="text-xs leading-relaxed text-[#D8D3C9]">{data.experimentBody}</p>
+            </div>
+
+            <div className="space-y-1.5 border-t border-[#F4F0E8]/10 pt-3">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB45B]">
                 {data.myRoleTitle}
               </p>
-              <p className="text-sm leading-relaxed text-[#F4F0E8] sm:text-base">
-                {data.myRoleBody}
+              <p className="text-sm leading-relaxed text-[#F4F0E8]">{data.myRoleBody}</p>
+            </div>
+
+            <div className="space-y-1.5 border-t border-[#F4F0E8]/10 pt-3">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                {data.metricMeaningTitle}
               </p>
+              <p className="text-xs leading-relaxed text-[#E3DFD6]">{data.metricMeaningBody}</p>
             </div>
-            <div className="mt-6 flex flex-wrap gap-2 border-t border-[#F4F0E8]/10 pt-4">
-              {data.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-md border border-[#F4F0E8]/14 bg-[#0D1321] px-2.5 py-1 font-mono text-[11px] text-[#E3DFD6]"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+
+            <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/75 px-3 py-2 font-mono text-[10.5px]">
+              <summary className="cursor-pointer list-none font-semibold text-[#B5B1A7] hover:text-[#F4F0E8]">
+                {data.stack.join(" · ")}
+              </summary>
+              <div className="mt-2 space-y-1.5 border-t border-[#F4F0E8]/10 pt-2 text-[#D8D3C9]">
+                <p>{data.caseChain.task}</p>
+                <p>{data.caseChain.action}</p>
+                <p>{data.caseChain.check}</p>
+                <p className="text-[#FFB45B]">{data.caseChain.code}</p>
+              </div>
+            </details>
           </div>
         </div>
       </div>

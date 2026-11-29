@@ -159,32 +159,32 @@ export function HeroSelfAuditCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Scan phase: 0 -> 900ms sweeps down, fade boxes smoothly after 1650ms
+      // 1. Scan phase: 0 -> 900ms sweeps once softly in the background, then fades cleanly
       const scanProgress = Math.min(1, elapsed / MOTION_DURATIONS.scan);
       const scanY = scanProgress * height;
       const boxAlpha =
-        elapsed < 1200
-          ? 0.85
-          : Math.max(0, 0.85 * (1 - (elapsed - 1200) / 550));
+        elapsed < 1050
+          ? 0.28
+          : Math.max(0, 0.28 * (1 - (elapsed - 1050) / 450));
 
       if (boxAlpha > 0.01) {
         for (const r of rects) {
           if (scanY >= r.y) {
-            drawBox(r, boxAlpha, "rgba(255, 180, 91, 0.85)", true);
+            drawBox(r, boxAlpha, "rgba(255, 180, 91, 0.7)", false);
           }
         }
       }
 
-      // Draw moving horizontal scan beam during the 900ms pass
+      // Draw moving horizontal scan beam only during the 900ms pass
       if (scanProgress < 1) {
         ctx.save();
-        const grad = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 2);
+        const grad = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 2);
         grad.addColorStop(0, "rgba(56, 189, 248, 0)");
-        grad.addColorStop(1, "rgba(255, 180, 91, 0.35)");
+        grad.addColorStop(1, "rgba(255, 180, 91, 0.18)");
         ctx.fillStyle = grad;
-        ctx.fillRect(0, Math.max(0, scanY - 22), width, 24);
-        ctx.strokeStyle = "rgba(255, 180, 91, 0.9)";
-        ctx.lineWidth = 1.5;
+        ctx.fillRect(0, Math.max(0, scanY - 18), width, 20);
+        ctx.strokeStyle = "rgba(255, 180, 91, 0.55)";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(0, scanY);
         ctx.lineTo(width, scanY);
@@ -192,55 +192,53 @@ export function HeroSelfAuditCanvas({
         ctx.restore();
       }
 
-      // 2. Idle gentle drift when user hasn't hovered yet
-      if (!pointerActive) {
-        const idleT = elapsed * 0.00085;
-        lens.tx = width * (0.24 + 0.1 * Math.sin(idleT));
-        lens.ty = height * (0.44 + 0.08 * Math.cos(idleT * 1.25));
-      }
+      // 2. Lens follows pointer subtly only while hovered (never drifts idly over the name or CTA)
+      if (pointerActive) {
+        const ax = (lens.tx - lens.x) * springStiff * 90 - lens.vx * springDamp * 9;
+        const ay = (lens.ty - lens.y) * springStiff * 90 - lens.vy * springDamp * 9;
+        lens.vx += ax * dt;
+        lens.vy += ay * dt;
+        lens.x += lens.vx * dt;
+        lens.y += lens.vy * dt;
 
-      // Spring physics for lens (stiffness 260, damping 26 scaled for sub-frame dt)
-      const ax = (lens.tx - lens.x) * springStiff * 90 - lens.vx * springDamp * 9;
-      const ay = (lens.ty - lens.y) * springStiff * 90 - lens.vy * springDamp * 9;
-      lens.vx += ax * dt;
-      lens.vy += ay * dt;
-      lens.x += lens.vx * dt;
-      lens.y += lens.vy * dt;
-
-      // 3. Draw 120px X-ray Lens revealing DOM bounding rects cleanly inside circular clip
-      if (elapsed > 350) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(lens.x, lens.y, lens.r, 0, Math.PI * 2);
         ctx.clip();
 
-        ctx.fillStyle = "rgba(18, 28, 48, 0.32)";
+        ctx.fillStyle = "rgba(18, 28, 48, 0.22)";
         ctx.fillRect(lens.x - lens.r, lens.y - lens.r, lens.r * 2, lens.r * 2);
 
         for (const r of rects) {
-          drawBox(r, 0.92, "rgba(56, 189, 248, 0.9)", true);
+          drawBox(r, 0.35, "rgba(56, 189, 248, 0.6)", false);
         }
         ctx.restore();
 
-        // Lens ring
         ctx.save();
         ctx.beginPath();
         ctx.arc(lens.x, lens.y, lens.r, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
       }
 
-      rafId = requestAnimationFrame(tick);
+      if (pointerActive || scanProgress < 1 || boxAlpha > 0.01) {
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
+    const resumeHover = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+    container.addEventListener("pointermove", resumeHover, { passive: true });
     rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
       resizeObs.disconnect();
       container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointermove", resumeHover);
       container.removeEventListener("pointerleave", onPointerLeave);
       container.removeEventListener("touchstart", onTouchMove);
       container.removeEventListener("touchmove", onTouchMove);
@@ -252,7 +250,7 @@ export function HeroSelfAuditCanvas({
       ref={canvasRef}
       aria-hidden="true"
       data-testid="hero-self-audit-canvas"
-      className="pointer-events-none absolute inset-0 z-20 hidden sm:block"
+      className="pointer-events-none absolute inset-0 z-0 hidden sm:block"
     />
   );
 }

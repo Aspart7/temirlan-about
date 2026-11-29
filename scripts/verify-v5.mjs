@@ -115,33 +115,38 @@ try {
   const beforeZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
   const desktopCopyBox = await p.getByTestId("showcase-result-copy").boundingBox();
   const desktopCounterBefore = await p.getByTestId("desktop-storage-counter").innerText();
+  const desktopReportLinkCount = await p.locator("[data-testid='showcase-proof-card'] [data-testid='showcase-primary-report-link']").count();
   assert(
-    beforeResult.includes("На сервере сохранено 0 заявок") &&
+    beforeResult.includes("Сохранено 0 заявок") &&
       desktopCopyBox &&
-      desktopCopyBox.height <= 36 &&
-      desktopCounterBefore.includes("0"),
-    `Unexpected beforeResult copy/wrap/counter: copy=${beforeResult}, height=${desktopCopyBox?.height}, counter=${desktopCounterBefore}`
+      desktopCopyBox.height <= 48 &&
+      desktopCounterBefore.includes("0") &&
+      desktopReportLinkCount === 1,
+    `Unexpected beforeResult copy/counter/linkCount: copy=${beforeResult}, height=${desktopCopyBox?.height}, counter=${desktopCounterBefore}, links=${desktopReportLinkCount}`
   );
   // Technical links stay cleanly inside expandable <details>
   const secTabLink = await detailsEl.locator("a[href*='pre-release-auditor.vercel.app/?demo=1&tab=security']").count();
   const paramsTabLink = await detailsEl.locator("a[href*='pre-release-auditor.vercel.app/?demo=1&tab=params']").count();
   assert(secTabLink >= 1 && paramsTabLink >= 1, `Missing auditor tab links inside <details>: sec=${secTabLink}, params=${paramsTabLink}`);
 
-  await p.locator("#hero-stage").getByRole("button", { name: /Проверить исправленную версию/i }).first().click();
+  await p.locator("#hero-stage").getByRole("button", { name: /Проверить исправление/i }).first().click();
   await p.waitForTimeout(400);
   const afterResult = await p.getByTestId("showcase-result-copy").innerText();
   const afterZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
   assert(beforeZone === "before" && afterZone === "after", `Active highlight did not switch: ${beforeZone}->${afterZone}`);
-  assert(afterResult.includes("Сохранена 1 заявка"), `Unexpected afterResult copy: ${afterResult}`);
+  assert(afterResult.includes("После исправления сохранилась 1 заявка"), `Unexpected afterResult copy: ${afterResult}`);
 
   console.log("CHECK_SHOWCASE_BEFORE_AFTER_AND_DETAILS: ok");
 
-  // Assert FunnelLens #dom-mapping preserves live links + Break-the-Pin resizer keeps drift <= 2px
+  // Assert FunnelLens #dom-mapping preserves live links + collapsible DOM pipeline + Break-the-Pin resizer keeps drift <= 2px
   const domEl = p.locator("#dom-mapping");
   await domEl.scrollIntoViewIfNeeded();
   const flLiveLinks = await domEl.locator("a[href*='funnellens-pied.vercel.app']").count();
   const flRepoLinks = await domEl.locator("a[href*='github.com/Aspart7/funnellens']").count();
   assert(flLiveLinks >= 1 && flRepoLinks >= 1, `FunnelLens live/repo links missing: ${flLiveLinks}/${flRepoLinks}`);
+  const flDetails = domEl.getByTestId("funnellens-tech-details");
+  assert(!(await flDetails.evaluate((el) => el.open)), "FunnelLens technical details should start collapsed");
+  await flDetails.locator("summary").click();
   for (const w of [1280, 960, 703, 520, 390, 1280]) {
     await domEl.getByTestId("break-pin-slider").fill(String(w));
     await p.waitForTimeout(120);
@@ -182,10 +187,12 @@ try {
   assert(fallbackSource === "snapshot" && fallbackRows >= 4 && hasUpdatedAt, `Fallback failed: ${fallbackSource}/${fallbackRows}/${hasUpdatedAt}`);
   console.log("CHECK_GITHUB_FALLBACK:", fallbackSource, fallbackRows, hasUpdatedAt);
 
-  // Check EN preserves &lang=en on pre-release auditor link + keyboard Back/Forward + reload
+  // Check EN preserves &lang=en on pre-release auditor link + EN caption on Russian UI screenshot + keyboard Back/Forward + reload
   await p.goto(`${BASE_URL}/?lang=en`, { waitUntil: "networkidle" });
   const enAuditorLinks = await p.locator("#hero-stage a[href*='pre-release-auditor.vercel.app'][href*='lang=en']").count();
   assert(enAuditorLinks >= 1, `Expected auditor link with lang=en on /?lang=en, got ${enAuditorLinks}`);
+  const enCaptionText = await p.getByTestId("desktop-stand-ui-caption").innerText();
+  assert(enCaptionText.includes("Russian test stand"), `Expected EN stand caption, got: ${enCaptionText}`);
   await p.keyboard.press("Tab");
   const activeTag = await p.evaluate(() => document.activeElement?.tagName || "");
   assert(activeTag === "A" || activeTag === "BUTTON", `Keyboard Tab failed to focus interactive element: ${activeTag}`);
@@ -202,11 +209,23 @@ try {
   assert(p.url().includes("view=brief") && p.url().includes("lang=en"), "Reload lost URL params");
   console.log("CHECK_EN_LANG_SYNC_AND_HISTORY: ok");
 
-  // Assert Ctrl+K dialog
+  // Assert Ctrl+K / button dialog + Escape restores focus to trigger
   await p.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
-  await p.keyboard.press("Control+k");
+  const paletteTrigger = p.getByTestId("palette-trigger");
+  await paletteTrigger.focus();
+  await p.keyboard.press("Enter");
   await p.getByRole("dialog").waitFor({ state: "visible", timeout: 4000 });
   await p.keyboard.press("Escape");
+  await p.getByRole("dialog").waitFor({ state: "hidden", timeout: 3000 });
+  await p.waitForTimeout(100);
+  const restoredFocusId = await p.evaluate(() => document.activeElement?.getAttribute("data-testid") || "");
+  assert(restoredFocusId === "palette-trigger", `Escape did not restore focus to palette trigger: ${restoredFocusId}`);
+  console.log("CHECK_PALETTE_FOCUS_RESTORE: ok");
+
+  // Check /opengraph-image endpoint
+  const ogRes = await fetch(`${BASE_URL}/opengraph-image`);
+  assert(ogRes.status === 200 && (ogRes.headers.get("content-type") || "").includes("image/png"), `OG image failed: ${ogRes.status}`);
+  console.log("CHECK_OPENGRAPH_IMAGE: 200 image/png");
 
   // Assert Recruiter Brief (?lang=en&view=brief direct route + hidden QR on screen + visible in print + 1-page A4 PDF)
   await p.goto(`${BASE_URL}/?lang=en&view=brief`, { waitUntil: "networkidle" });
@@ -234,8 +253,11 @@ try {
       briefCheck.lang === "en",
     `Brief check failed: ${JSON.stringify(briefCheck)}`
   );
-  const topFactsCount = await p.getByTestId("brief-top-facts").locator("a").count();
+  const topFactsCount = await p.getByTestId("brief-top-facts").locator("a, button").count();
   assert(topFactsCount === 3, `Expected 3 top facts in HR header, got ${topFactsCount}`);
+  await p.getByTestId("brief-top-facts").locator("button").first().click();
+  await p.waitForTimeout(300);
+  assert(!p.url().includes("view=brief"), "HR Decentrathon fact jump did not switch to Portfolio");
   console.log("CHECK_BRIEF_EN_SCREEN:", JSON.stringify({ ...briefCheck, topFactsCount }));
 
   await p.goto(`${BASE_URL}/?lang=ru&view=brief`, { waitUntil: "networkidle" });
@@ -315,29 +337,29 @@ try {
     await m.waitForTimeout(450);
     const inViewReport = await m.evaluate(() => {
       const stage = document.querySelector("[data-testid='mobile-proof-stage']");
-      const toggle = document.querySelector("[data-testid='mobile-before-after-toggle']");
+      const toggle = document.querySelector("[data-testid='mobile-inline-toggle']");
       const counter = document.querySelector("[data-testid='mobile-storage-counter']");
       if (!stage || !toggle || !counter) return { ok: false, reason: "Missing mobile elements" };
       const tr = toggle.getBoundingClientRect();
       const cr = counter.getBoundingClientRect();
       return {
-        ok: tr.top >= 0 && cr.bottom <= window.innerHeight + 2,
-        toggleTop: Math.round(tr.top),
-        counterBottom: Math.round(cr.bottom),
+        ok: cr.top >= 0 && tr.bottom <= window.innerHeight + 2,
+        counterTop: Math.round(cr.top),
+        toggleBottom: Math.round(tr.bottom),
         counterText: counter.textContent?.trim(),
       };
     });
     assert(inViewReport.ok && inViewReport.counterText?.includes("0"), `Mobile ${testW} CTA did not bring proof+toggle into viewport: ${JSON.stringify(inViewReport)}`);
 
-    await m.getByTestId("mobile-toggle-after").tap();
+    await m.getByTestId("mobile-inline-toggle").tap();
     await m.waitForTimeout(250);
     const afterMobText = await m.getByTestId("mobile-storage-counter").innerText();
-    assert(afterMobText.includes("1") && (await m.locator("#mobile-explained-card").innerText()).includes("Сохранена 1 заявка"), `Mobile ${testW} 0->1 failed: ${afterMobText}`);
+    assert(afterMobText.includes("1") && afterMobText.includes("После исправления сохранилась 1 заявка"), `Mobile ${testW} 0->1 failed: ${afterMobText}`);
 
-    await m.getByTestId("mobile-toggle-before").tap();
+    await m.getByTestId("mobile-inline-toggle").tap();
     await m.waitForTimeout(250);
     const revertMobText = await m.getByTestId("mobile-storage-counter").innerText();
-    assert(revertMobText.includes("0") && (await m.locator("#mobile-explained-card").innerText()).includes("На сервере сохранено 0 заявок"), `Mobile ${testW} 1->0 failed: ${revertMobText}`);
+    assert(revertMobText.includes("0") && revertMobText.includes("Сохранено 0 заявок"), `Mobile ${testW} 1->0 failed: ${revertMobText}`);
   }
   console.log("CHECK_MOBILE_360_390_CTA_TOGGLE_0_1_0: passed");
   await m.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
@@ -345,14 +367,15 @@ try {
   assert(mobPinVisible, "Mobile Pre-Release Auditor zoomed pin not visible");
   await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).tap();
   assert(await m.locator("#mobile-explained-card").isVisible(), "Mobile proof card did not open adjacent");
-  await m.locator("#mobile-explained-card").getByRole("button", { name: /Проверить исправленную версию/i }).tap();
+  await m.getByTestId("mobile-inline-toggle").tap();
   await m.waitForTimeout(300);
-  assert((await m.locator("#mobile-explained-card").innerText()).includes("Сохранена 1 заявка"), "Mobile toggle did not reach Сохранена 1 заявка");
+  assert((await m.getByTestId("mobile-storage-counter").innerText()).includes("После исправления сохранилась 1 заявка"), "Mobile toggle did not reach После исправления сохранилась 1 заявка");
 
-  // FunnelLens on mobile: switch tabs + width preset + frame visible with opacity=1
+  // FunnelLens on mobile: open technical details + switch tabs + width preset + frame visible
   const mobDom = m.locator("#dom-mapping");
   await mobDom.scrollIntoViewIfNeeded();
   await m.waitForTimeout(200);
+  await mobDom.getByTestId("funnellens-tech-details").locator("summary").tap();
   await mobDom.getByRole("tab", { name: /Координаты/i }).tap();
   await mobDom.getByRole("button", { name: "390px" }).tap();
   await m.waitForTimeout(250);

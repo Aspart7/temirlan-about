@@ -139,6 +139,9 @@ export interface LocaleContent {
     cmdHint: string;
     reduceMotion: string;
     reduceMotionActive: string;
+    langSwitcherLabel: string;
+    manualCopyLabel: string;
+    manualCopyCloseLabel: string;
   };
   modeSwitch: {
     ariaLabel: string;
@@ -186,6 +189,9 @@ export interface LocaleContent {
     afterBadge: string;
     beforeStateLabel: string;
     afterStateLabel: string;
+    uiShownLabel: string;
+    runSourceNote: string;
+    standUiCaption: string;
     headlineBefore: string;
     headlineAfter: string;
     subtitleBefore: string;
@@ -205,10 +211,17 @@ export interface LocaleContent {
     repoLabel: string;
     mobileBannerText: string;
     mobileFormTitle: string;
+    caseChain: {
+      task: string;
+      action: string;
+      check: string;
+      code: string;
+    };
   };
   funnelDemo: {
     eyebrow: string;
     title: string;
+    leadSentence: string;
     zeroAuthTag: string;
     modeOriginal: string;
     modeFixed: string;
@@ -244,12 +257,20 @@ export interface LocaleContent {
     widthSliderLabel: string;
     pinLockedBadge: string;
     pinSteps: PinStepItem[];
+    caseChain: {
+      task: string;
+      action: string;
+      check: string;
+      code: string;
+    };
   };
   decentrathon: {
     eyebrow: string;
     title: string;
     period: string;
     teamBadge: string;
+    experimentTitle: string;
+    experimentBody: string;
     baselineTitle: string;
     baselineNote: string;
     speedValue: string;
@@ -273,9 +294,17 @@ export interface LocaleContent {
     };
     myRoleTitle: string;
     myRoleBody: string;
+    metricMeaningTitle: string;
+    metricMeaningBody: string;
     teamResultShort: string;
     myContributionShort: string;
     stack: string[];
+    caseChain: {
+      task: string;
+      action: string;
+      check: string;
+      code: string;
+    };
   };
   securityAuditor: {
     eyebrow: string;
@@ -358,6 +387,7 @@ export interface LocaleContent {
     contactSub: string;
   };
   palette: {
+    dialogLabel: string;
     placeholder: string;
     empty: string;
     groups: {
@@ -541,6 +571,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       cmdHint: "Поиск",
       reduceMotion: "Меньше анимации",
       reduceMotionActive: "Анимация снижена",
+      langSwitcherLabel: "Переключение языка",
+      manualCopyLabel: "Скопируйте вручную",
+      manualCopyCloseLabel: "Закрыть окно копирования",
     },
     modeSwitch: {
       ariaLabel: "Переключить режим просмотра",
@@ -553,9 +586,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI Product & Security · 3 курс AITU · Астана",
       name: "Темирлан Рахым",
       intro:
-        "Делаю инструменты проверки сайтов и AI-сервисы. Аудитор «Проверка сайта перед релизом» проверяет форму в Playwright, изолированное хранилище, API-контракт и HTTP-заголовки.",
+        "Делаю веб-сервисы и инструменты для проверки сайтов. Мой главный проект показывает, когда форма теряет заявки.",
       introMobile:
-        "Делаю веб-сервисы и аудитор «Проверка сайта перед релизом»: ловит потерю заявок, утечки API и слабые заголовки.",
+        "Делаю веб-сервисы и инструменты для проверки сайтов. Главный проект показывает, когда форма теряет заявки.",
       ctaPrimary: "Посмотреть, куда пропала заявка",
       ctaTelegram: "Написать в Telegram",
       ctaBrief: "Для рекрутера",
@@ -587,37 +620,48 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       layerDom: "Слой 02 · Баннер «Заявка отправлена»",
       layerNote: "Слой 03 · 0 vs 1 запись в хранилище",
       pinQuestion: "Почему заявка пропала?",
-      beforeBadge: "Запись тестового прогона",
+      beforeBadge: "Запись теста · До",
       afterBadge: "Исправленный релиз",
       beforeStateLabel: "До (original)",
       afterStateLabel: "После (fixed)",
-      headlineBefore: "На сервере сохранено 0 заявок",
-      headlineAfter: "Сохранена 1 заявка",
+      uiShownLabel: "Сайт показал: «Заявка отправлена»",
+      runSourceNote: "Запись теста на сайте Kaspian Flow",
+      standUiCaption: "",
+      headlineBefore: "Сохранено 0 заявок",
+      headlineAfter: "После исправления сохранилась 1 заявка",
       subtitleBefore:
         "Форма показала зелёное «Заявка отправлена», но запись не дошла до хранилища.",
       subtitleAfter:
-        "После исправления форма отправляется и сохраняет ровно 1 запись на сервере.",
+        "После исправления форма отправляется и сохраняет 1 заявку на сервере.",
       traceSequence: "Отправка → Ответ UI («Заявка отправлена») → Запись (0 ↔ 1)",
       idleHint:
-        "Нажмите на янтарный пин у «Заявка отправлена», чтобы увидеть доказательство.",
-      toggleToAfterLabel: "Проверить исправленную версию",
-      toggleToBeforeLabel: "Вернуться к исходной версии",
+        "Переключите тумблер «До / После», чтобы увидеть переход от 0 к 1 записи.",
+      toggleToAfterLabel: "Проверить исправление",
+      toggleToBeforeLabel: "Вернуться к сбою",
       compactBeforeLabel: "До",
       compactAfterLabel: "После",
       storageCounterLabel: "В хранилище:",
-      openFullReportLabel: "Открыть полный отчёт аудитора ↗",
-      tabSecurityLabel: "Уязвимости: API и minimist",
-      tabParamsLabel: "Параметры: cookie, CSP, nosniff",
-      detailsToggleLabel: "Технические детали проверки",
-      howItWorksLabel: "Ниже — кейс FunnelLens (DOM-маппинг) ↓",
-      repoLabel: "GitHub аудитора ↗",
+      openFullReportLabel: "Открыть полный отчёт",
+      tabSecurityLabel: "Риски безопасности: API и minimist",
+      tabParamsLabel: "Настройки защиты: cookie, CSP, nosniff",
+      detailsToggleLabel: "Как я это проверил",
+      howItWorksLabel: "Ниже — кейс FunnelLens ↓",
+      repoLabel: "Код на GitHub ↗",
       mobileBannerText: "Заявка отправлена",
-      mobileFormTitle: "Стенд Kaspian Flow · Проверка логики формы",
+      mobileFormTitle: "Запись теста на сайте Kaspian Flow",
+      caseChain: {
+        task: "Задача: поймать ситуацию, когда форма показывает успех, но заявка теряется до сервера.",
+        action: "Что сделал: собрал тестовый сайт Kaspian Flow (original и fixed) и изолированный прогон Playwright + проверку API и HTTP-заголовков.",
+        check: "Как проверил: в 10 Vitest-тестах и прогоне по изолированному хранилищу (0 → 1) и на HTTP 503.",
+        code: "Репозиторий: Aspart7/pre-release-auditor",
+      },
     },
     funnelDemo: {
-      eyebrow: "Интерактивный пример · без регистрации и вызова Gemini",
+      eyebrow: "Публичное демо · без входа и вызова Gemini",
       title: "Как пин попадает на нужное место",
-      zeroAuthTag: "1280×800 разрез интерфейса",
+      leadSentence:
+        "Показывает прямо на скриншоте, что может мешать посетителю оставить заявку.",
+      zeroAuthTag: "Публичное демо · 1280×800",
       modeOriginal: "Исходный экран",
       modeFixed: "Вариант исправления",
       pinQuestion: "Зачем здесь телефон?",
@@ -636,12 +680,12 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       emailHelper: "Без обязательного звонка с продажами",
       ctaBefore: "Continue",
       ctaAfter: "Open sample approval flow",
-      openFullReport: "Полный отчёт",
+      openFullReport: "Посмотреть пример",
       openLiveApp: "Весь FunnelLens",
-      githubRepo: "GitHub",
-      howPinLandsLink: "Как пин попадает на поле ↓",
-      idleHint: "Нажмите на янтарный пин у поля «Work phone *», чтобы открыть доказательство и сравнение «до / после».",
-      technicalDetailsToggle: "Технические детали",
+      githubRepo: "Код на GitHub",
+      howPinLandsLink: "Как устроены координаты пина ↓",
+      idleHint: "Нажмите на пин у поля «Work phone *», чтобы сравнить исходный и исправленный экран.",
+      technicalDetailsToggle: "Технические детали и метод (Задача → Код)",
       beforeStateLabel: "До (выделено поле телефона)",
       afterStateLabel: "После (доступ без звонка)",
       afterResultSummary: "Вместо телефона — рабочий email без обязательного звонка с продажами; кнопка ведёт сразу к демо.",
@@ -688,12 +732,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           calloutValue: "left: 12.25% · top: 45.5%",
         },
       ],
+      caseChain: {
+        task: "Задача: привязывать замечания по UX не к абстрактным пикселям, а к конкретному элементу формы.",
+        action: "Что сделал: нормализация getBoundingClientRect() к кадру 1280×800 и серверная валидация elementId.",
+        check: "Как проверил: слайдер ширины 1280→390 px держит смещение пина в пределах 2 px.",
+        code: "Публичное демо + Aspart7/funnellens",
+      },
     },
     decentrathon: {
       eyebrow: "Decentrathon 6.0 · Soup Kernel Challenge · Astana Hub · Окт 2026",
       title: "Ускорение и память при дообучении Qwen2 QLoRA",
       period: "Окт 2026",
       teamBadge: "Результат команды Toak (точность модели сохранена)",
+      experimentTitle: "Эксперимент команды",
+      experimentBody:
+        "Оптимизировали пайплайн QLoRA-дообучения модели Qwen2 на одной GPU Kaggle T4 и сравнивали итерации с исходным базовым запуском (100%).",
       baselineTitle: "Время прогона и пиковый VRAM против исходной базы",
       baselineNote: "База сравнения (100%): исходный прогон QLoRA Qwen2 на Kaggle T4 до оптимизаций",
       speedValue: "1,72×",
@@ -718,9 +771,18 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "Мой личный вклад в команде Toak",
       myRoleBody:
         "Настраивал воспроизводимые прогоны QLoRA на ограниченной видеокарте Kaggle T4, сравнивал конфигурации между итерациями и профилировал время выполнения с пиковым расходом VRAM.",
+      metricMeaningTitle: "Что это даёт на практике",
+      metricMeaningBody:
+        "Укладывает обучение Qwen2 в лимиты бесплатной 16 ГБ видеокарты Kaggle T4 с большим запасом (~1 ГБ VRAM вместо переполнения) и ускоряет цикл экспериментов в 1,72 раза.",
       teamResultShort: "Результат команды Toak: 1,72× быстрее и 13,7× меньше VRAM (~1 ГБ)",
       myContributionShort: "Мой вклад: воспроизводимые прогоны QLoRA на Kaggle T4 и замеры runtime/VRAM",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+      caseChain: {
+        task: "Задача: сократить время прогона и уложить дообучение Qwen2 QLoRA в память одной Kaggle T4 GPU без потери качества.",
+        action: "Что сделал: в команде Toak настроил воспроизводимые прогоны QLoRA и профилировал время шага и пиковый VRAM на каждой итерации.",
+        check: "Как проверил: зафиксированы базовый и оптимизированный прогоны (1,72× быстрее, 13,7× меньше VRAM, пик ~1 ГБ).",
+        code: "График ниже и репозиторий Aspart7/temirlan-about (DecentrathonChart.tsx)",
+      },
     },
     securityAuditor: {
       eyebrow: "Рабочий отчёт · Python CLI без внешних зависимостей",
@@ -907,15 +969,15 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Быстрее всего отвечаю в Telegram @yobxes или по почте.",
     },
     brief: {
-      statusBadge: "Открыт к стажировке и Junior AI Product / Web / Security ролям",
+      statusBadge: "Открыт к стажировке и позициям Junior Fullstack / AI Product / AppSec",
       name: "Темирлан Рахым",
-      roleTitle: "AI Product & Security · Студент 3 курса AITU",
+      roleTitle: "Студент 3 курса AITU (Кибербезопасность) · AI Product & Web",
       location: "Астана · Удалённо",
       intro:
-        "Собираю веб-инструменты с Gemini и Playwright, утилиты аудита на Python и ML-бенчмарки.",
-      downloadCvBtn: "Скачать CV",
+        "Собираю веб-инструменты с Next.js, Playwright и Gemini, CLI-проверки на Python и замеры обучения моделей.",
+      downloadCvBtn: "Скачать резюме",
       cvLangLabel: "PDF:",
-      cvPdfNote: "PDF-файлы от 29 нояб (RU/EN); кнопка печати формирует актуальную 1-стр. A4-версию с QR.",
+      cvPdfNote: "Резюме в PDF (RU и EN); кнопка печати собирает 1 страницу A4 с QR-кодом.",
       printPdfBtn: "Печать / 1 стр. A4 PDF",
       contactBtn: "Написать",
       projectsBtn: "Режим «Портфолио»",
@@ -926,19 +988,19 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       qrCaption: "QR на портфолио",
       topFacts: [
         {
-          label: "Pre-Release Auditor",
-          value: "0 → 1 · API · CSP/Cookie",
+          label: "На примере реальной проверки",
+          value: "Нашёл, почему форма теряла заявки (0 → 1) и утечки в API",
           href: buildPreReleaseDemoUrl("logic", "original", "ru"),
         },
         {
-          label: "FunnelLens (public sample)",
-          value: "DOM-пины · 1280×800",
+          label: "На интерфейсе FunnelLens",
+          value: "Показал замечания прямо на скриншоте без регистрации",
           href: buildDeepLinkReportUrl("ru"),
         },
         {
-          label: "Team Toak · HTTP Audit",
-          value: "1,72× / 13,7× VRAM · 0→96 (A+)",
-          href: "https://github.com/Aspart7/web-security-auditor",
+          label: "На хакатоне Decentrathon",
+          value: "Замерял время работы модели и расход памяти на Kaggle T4 (1,72× / 13,7×)",
+          href: "#decentrathon",
         },
       ],
       kpiStrip: [
@@ -1094,6 +1156,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Telegram @yobxes, почта и GitHub открываются напрямую.",
     },
     palette: {
+      dialogLabel: "Быстрый поиск по проектам, резюме и языкам",
       placeholder: "Поиск по проектам, резюме, контактам или языкам...",
       empty: "Ничего не найдено",
       groups: {
@@ -1148,6 +1211,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       cmdHint: "Search",
       reduceMotion: "Reduce motion",
       reduceMotionActive: "Motion reduced",
+      langSwitcherLabel: "Select site language",
+      manualCopyLabel: "Copy manually",
+      manualCopyCloseLabel: "Close copy dialog",
     },
     modeSwitch: {
       ariaLabel: "Switch site view mode",
@@ -1160,9 +1226,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI Product & Security · 3rd-Year AITU · Astana",
       name: "Temirlan Rakhym",
       intro:
-        "I build web tools and verification systems. Pre-Release Site Auditor checks lead forms in Playwright, isolated storage persistence, API contracts, and live HTTP headers.",
+        "I build web products and site verification tools. My main project catches when a form quietly drops leads before release.",
       introMobile:
-        "I build web tools and Pre-Release Site Auditor: catches silent lead loss, API leaks, and weak headers before release.",
+        "I build web tools and site checkers. My main project catches when a form drops leads.",
       ctaPrimary: "See where the lead went",
       ctaTelegram: "Message on Telegram",
       ctaBrief: "For Recruiter",
@@ -1188,42 +1254,53 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
     },
     preReleaseDemo: {
       projectName: "Pre-Release Site Auditor · Kaspian Flow",
-      browserUrl: "pre-release-auditor.vercel.app/?demo=1&version=original",
+      browserUrl: "pre-release-auditor.vercel.app/?demo=1&version=original&lang=en",
       layerScreen: "Layer 01 · Playwright Stand Capture",
-      layerDom: "Layer 02 · “Заявка отправлена” Banner",
+      layerDom: "Layer 02 · “Request sent” Banner",
       layerNote: "Layer 03 · 0 vs 1 Record in Storage",
       pinQuestion: "Why did the lead vanish?",
-      beforeBadge: "Recorded Playwright run",
+      beforeBadge: "Recorded run · Before",
       afterBadge: "Fixed release build",
       beforeStateLabel: "Before (original)",
       afterStateLabel: "After (fixed)",
-      headlineBefore: "0 leads saved on the server",
-      headlineAfter: "1 lead saved on the server",
+      uiShownLabel: "The form said: “Request sent”",
+      runSourceNote: "Recorded Playwright run on the Kaspian Flow stand",
+      standUiCaption: "Screenshot from the Russian test stand (“Заявка отправлена” = “Request sent”).",
+      headlineBefore: "0 leads saved",
+      headlineAfter: "After the fix, 1 lead saved",
       subtitleBefore:
-        "The form showed a green “Заявка отправлена” banner, yet the lead never reached server storage.",
+        "The form showed a green confirmation banner, yet the server saved 0 records.",
       subtitleAfter:
-        "On the fixed version, submitting the form reliably saves 1 lead record on the server.",
-      traceSequence: "Submit → UI (“Заявка отправлена”) → Stored (0 ↔ 1)",
+        "After the fix, submitting the form reliably saves 1 lead on the server.",
+      traceSequence: "Submit → UI (“Request sent”) → Stored (0 ↔ 1)",
       idleHint:
-        "Click the amber pin on “Заявка отправлена” to inspect what reached the server.",
+        "Toggle Before / After to compare the broken confirmation with the verified save.",
       toggleToAfterLabel: "Check fixed version",
-      toggleToBeforeLabel: "Return to original version",
+      toggleToBeforeLabel: "Return to original issue",
       compactBeforeLabel: "Before",
       compactAfterLabel: "After",
       storageCounterLabel: "Stored:",
-      openFullReportLabel: "Open full auditor report ↗",
+      openFullReportLabel: "Open full report",
       tabSecurityLabel: "Vulnerabilities: API & minimist",
       tabParamsLabel: "Parameters: cookie, CSP, nosniff",
-      detailsToggleLabel: "Check technical details",
-      howItWorksLabel: "Scroll to FunnelLens case below ↓",
+      detailsToggleLabel: "How I verified this",
+      howItWorksLabel: "FunnelLens case below ↓",
       repoLabel: "Auditor GitHub ↗",
       mobileBannerText: "Заявка отправлена",
-      mobileFormTitle: "Kaspian Flow Stand · Lead Logic Check",
+      mobileFormTitle: "Recorded Playwright run on the Kaspian Flow stand",
+      caseChain: {
+        task: "Goal: catch cases where a form shows success on screen while dropping the lead before storage.",
+        action: "Built: the Kaspian Flow test stand (original & fixed) plus isolated Playwright persistence, API, and HTTP checks.",
+        check: "Verified: 10 Vitest unit specs, isolated storage run (0 → 1), and simulated HTTP 503 failure handling.",
+        code: "Repository: Aspart7/pre-release-auditor",
+      },
     },
     funnelDemo: {
-      eyebrow: "Interactive Sample · no login or Gemini call required",
+      eyebrow: "Public Demo · no login or Gemini call required",
       title: "How a pin lands on the exact element",
-      zeroAuthTag: "1280×800 interface slice",
+      leadSentence:
+        "Shows directly on the screenshot what stops a visitor from completing a lead form.",
+      zeroAuthTag: "Public Demo · 1280×800",
       modeOriginal: "Original screen",
       modeFixed: "Suggested fix",
       pinQuestion: "Why ask for phone here?",
@@ -1293,12 +1370,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           calloutValue: "left: 12.25% · top: 45.5%",
         },
       ],
+      caseChain: {
+        task: "Goal: anchor UX review notes onto real UI elements so pins do not drift when layout width changes.",
+        action: "Built: Playwright DOM measurement (capture.ts), percentage normalization (rubric.ts), and PinCanvas overlay.",
+        check: "Verified: tested container resize from 1280px down to 390px on the LedgerLane public demo.",
+        code: "Repository: Aspart7/funnellens & DomPipelineWorkbench.tsx",
+      },
     },
     decentrathon: {
       eyebrow: "Decentrathon 6.0 · Soup Kernel Challenge · Astana Hub · Oct 2026",
       title: "Qwen2 QLoRA Runtime & Memory Optimization",
       period: "Oct 2026",
       teamBadge: "Team Toak result (accuracy preserved)",
+      experimentTitle: "Team benchmark",
+      experimentBody:
+        "Benchmarked and tuned a Qwen2 QLoRA fine-tuning pipeline on a single Kaggle T4 GPU against the baseline run (100%).",
       baselineTitle: "Runtime and peak VRAM vs baseline",
       baselineNote: "Baseline (100%): unoptimized Qwen2 QLoRA run on Kaggle T4 GPU",
       speedValue: "1.72×",
@@ -1323,9 +1409,18 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "My direct contribution in Team Toak",
       myRoleBody:
         "Configured repeatable QLoRA runs on Kaggle T4 GPUs, compared iterations side by side, and profiled runtime and peak VRAM.",
+      metricMeaningTitle: "Why this matters in practice",
+      metricMeaningBody:
+        "Fits Qwen2 fine-tuning comfortably inside a free 16 GB Kaggle T4 (~1 GB peak VRAM instead of OOM) while running 1.72× faster per iteration.",
       teamResultShort: "Team Toak result: 1.72× speedup & 13.7× lower VRAM (~1 GB)",
       myContributionShort: "My contribution: repeatable Kaggle T4 QLoRA runs & runtime/VRAM profiling",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+      caseChain: {
+        task: "Goal: reduce run duration and fit Qwen2 QLoRA fine-tuning on a single Kaggle T4 GPU without dropping accuracy.",
+        action: "Built: repeatable Kaggle T4 QLoRA benchmark configs and per-iteration runtime & peak VRAM profiling.",
+        check: "Verified: baseline vs tuned runs recorded 1.72× speedup and 13.7× lower peak VRAM (~1 GB).",
+        code: "Comparison chart below & DecentrathonChart.tsx in Aspart7/temirlan-about",
+      },
     },
     securityAuditor: {
       eyebrow: "Working Report · Zero-dependency Python CLI",
@@ -1425,15 +1520,15 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Fastest response on Telegram @yobxes or email.",
     },
     brief: {
-      statusBadge: "Open to internships & junior AI Product / Web / Security roles",
+      statusBadge: "Open to internships and junior Fullstack / AI Product / AppSec roles",
       name: "Temirlan Rakhym",
-      roleTitle: "AI Product & Security · 3rd-Year Cybersecurity Student at AITU",
+      roleTitle: "3rd-Year Cybersecurity Student (AITU) · AI Product & Web",
       location: "Astana · Remote",
       intro:
-        "Building Next.js/Playwright AI web tools, Python security CLIs, and reproducible GPU runs.",
+        "Building Next.js, Playwright, and Gemini web tools, zero-dependency Python checks, and GPU profiling benchmarks.",
       downloadCvBtn: "Download CV",
       cvLangLabel: "PDF:",
-      cvPdfNote: "Nov 29 PDFs (RU/EN); Print generates the live 1-page A4 sheet with QR code.",
+      cvPdfNote: "Resume PDFs (RU & EN); Print outputs the live 1-page A4 sheet with QR code.",
       printPdfBtn: "Print / 1-Page A4 PDF",
       contactBtn: "Message",
       projectsBtn: "Open Portfolio",
@@ -1444,19 +1539,19 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       qrCaption: "Scan for live Portfolio",
       topFacts: [
         {
-          label: "Pre-Release Auditor",
-          value: "0 → 1 · API · CSP/Cookie",
+          label: "Real site audit case",
+          value: "Found silent lead loss (0 → 1) and leaked API fields",
           href: buildPreReleaseDemoUrl("logic", "original", "en"),
         },
         {
-          label: "FunnelLens (public sample)",
-          value: "DOM pins · 1280×800",
+          label: "FunnelLens screenshot UI",
+          value: "Anchored friction notes directly on DOM elements without login",
           href: buildDeepLinkReportUrl("en"),
         },
         {
-          label: "Team Toak · HTTP Audit",
-          value: "1.72× / 13.7× VRAM · 0→96 (A+)",
-          href: "https://github.com/Aspart7/web-security-auditor",
+          label: "Decentrathon hackathon",
+          value: "Profiled model runtime and Kaggle T4 peak VRAM (1.72× / 13.7×)",
+          href: "#decentrathon",
         },
       ],
       kpiStrip: [
@@ -1612,6 +1707,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Telegram @yobxes, email, and GitHub open directly.",
     },
     palette: {
+      dialogLabel: "Quick search for projects, resume, and languages",
       placeholder: "Search projects, resume, contacts, or languages...",
       empty: "No matching results",
       groups: {
@@ -1666,6 +1762,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       cmdHint: "Іздеу",
       reduceMotion: "Анимацияны азайту",
       reduceMotionActive: "Анимация азайтылды",
+      langSwitcherLabel: "Сайт тілін таңдау",
+      manualCopyLabel: "Қолмен көшіріңіз",
+      manualCopyCloseLabel: "Көшіру терезесін жабу",
     },
     modeSwitch: {
       ariaLabel: "Көру режимін ауыстыру",
@@ -1678,9 +1777,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI Product & Security · AITU 3-курс · Астана",
       name: "Темірлан Рахым",
       intro:
-        "Веб-қызметтер мен тексеру құралдарын жасаймын. «Релиз алдындағы сайт аудиторы» Playwright арқылы форманы, оқшауланған сақтау орнын, API келісімшартын және HTTP тақырыптарын тексереді.",
+        "Веб-қызметтер мен сайттарды тексеру құралдарын жасаймын. Басты жобам форма өтінімдерді қалай жоғалтатынын көрсетеді.",
       introMobile:
-        "Веб-сервистер мен релиз аудиторын жасаймын: өтінім жоғалуын, API ағып кетуін және әлсіз тақырыптарды анықтайды.",
+        "Веб-қызметтер мен тексеру құралдарын жасаймын. Басты жобам форманың өтінім жоғалтуын көрсетеді.",
       ctaPrimary: "Өтінім қайда жоғалғанын көру",
       ctaTelegram: "Telegram-ға жазу",
       ctaBrief: "Рекрутерге",
@@ -1711,37 +1810,48 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       layerDom: "02-қабат · «Заявка отправлена» баннері",
       layerNote: "03-қабат · Базада 0 vs 1 жазба",
       pinQuestion: "Өтінім қайда жоғалды?",
-      beforeBadge: "Тест прогонының жазбасы",
+      beforeBadge: "Тест жазбасы · Дейін",
       afterBadge: "Түзетілген релиз",
       beforeStateLabel: "Дейін (original)",
       afterStateLabel: "Кейін (fixed)",
-      headlineBefore: "Серверде 0 өтінім сақталды",
-      headlineAfter: "1 өтінім сақталды",
+      uiShownLabel: "Сайт «Заявка отправлена» деп көрсетті",
+      runSourceNote: "Kaspian Flow сайтындағы тест жазбасы",
+      standUiCaption: "",
+      headlineBefore: "0 өтінім сақталды",
+      headlineAfter: "Түзетуден кейін 1 өтінім сақталды",
       subtitleBefore:
         "Форма жасыл «Заявка отправлена» дегенмен, өтінім сервердегі сақтау орнына жетпеді.",
       subtitleAfter:
         "Түзетілген нұсқада форма жіберіліп, серверде дәл 1 өтінім сақталады.",
       traceSequence: "Жіберу → UI жауабы («Заявка отправлена») → Жазба (0 ↔ 1)",
       idleHint:
-        "Дәлелді көру үшін «Заявка отправлена» жанындағы янтарь пинді басыңыз.",
-      toggleToAfterLabel: "Түзетілген нұсқаны тексеру",
-      toggleToBeforeLabel: "Бастапқы нұсқаға оралу",
+        "0-ден 1-ге ауысуын көру үшін «Дейін / Кейін» ауыстырғышын қосыңыз.",
+      toggleToAfterLabel: "Түзетуді тексеру",
+      toggleToBeforeLabel: "Ақауға оралу",
       compactBeforeLabel: "Дейін",
       compactAfterLabel: "Кейін",
       storageCounterLabel: "Сақтау орнында:",
-      openFullReportLabel: "Аудитордың толық есебі ↗",
+      openFullReportLabel: "Толық есепті ашу (RU)",
       tabSecurityLabel: "Осалдықтар: API және minimist",
-      tabParamsLabel: "Параметрлер: cookie, CSP, nosniff",
-      detailsToggleLabel: "Тексеру детальдары",
+      tabParamsLabel: "Қорғаныс баптаулары: cookie, CSP, nosniff",
+      detailsToggleLabel: "Қалай тексергенім",
       howItWorksLabel: "Төменде — FunnelLens кейсі ↓",
-      repoLabel: "Аудитор GitHub ↗",
+      repoLabel: "GitHub коды ↗",
       mobileBannerText: "Заявка отправлена",
-      mobileFormTitle: "Kaspian Flow стенді · Логика тексерісі",
+      mobileFormTitle: "Kaspian Flow сайтындағы тест жазбасы",
+      caseChain: {
+        task: "Міндет: форма сәттілік көрсетіп, бірақ өтінімді серверге жеткізбей жоғалту жағдайын табу.",
+        action: "Не істедім: Kaspian Flow тест стендін (original/fixed) және оқшауланған Playwright, API, HTTP тексерістерін жинадым.",
+        check: "Қалай тексердім: 10 Vitest тесті, 0 → 1 оқшауланған база прогоны және HTTP 503 сценарийі арқылы.",
+        code: "Репозиторий: Aspart7/pre-release-auditor",
+      },
     },
     funnelDemo: {
-      eyebrow: "Интерактивті мысал · тіркелусіз және Gemini-сіз",
+      eyebrow: "Ашық демо · тіркелусіз және Gemini-сіз",
       title: "Пин қажетті элементке қалай түседі",
-      zeroAuthTag: "1280×800 интерфейс қимасы",
+      leadSentence:
+        "Келушіге өтінім қалдыруға не кедергі болатынын тікелей скриншотта көрсетеді.",
+      zeroAuthTag: "Ашық демо · 1280×800",
       modeOriginal: "Бастапқы экран",
       modeFixed: "Түзетілген нұсқа",
       pinQuestion: "Бұл жерде телефон неге керек?",
@@ -1811,12 +1921,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           calloutValue: "left: 12.25% · top: 45.5%",
         },
       ],
+      caseChain: {
+        task: "Міндет: экран ені өзгергенде ескерту пиндері жылжып кетпеуі үшін нақты DOM элементіне бекіту.",
+        action: "Не істедім: capture.ts арқылы DOM шекарасын өлшеу, rubric.ts-те пайызға келтіру және PinCanvas қабатын жасадым.",
+        check: "Қалай тексердім: LedgerLane ашық демосында 1280px-ден 390px-ке дейін қысу тестін өткіздім.",
+        code: "Репозиторий: Aspart7/funnellens және DomPipelineWorkbench.tsx",
+      },
     },
     decentrathon: {
       eyebrow: "Decentrathon 6.0 · Soup Kernel Challenge · Astana Hub · Қазан 2026",
       title: "Qwen2 QLoRA оңтайландыруы (Team Toak)",
       period: "Қазан 2026",
       teamBadge: "Базалық іске қосумен салыстыру (дәлдік сақталды)",
+      experimentTitle: "Команда эксперименті",
+      experimentBody:
+        "Бір Kaggle T4 GPU-да Qwen2 QLoRA оқыту пайплайнын оңтайландырып, әр итерацияны бастапқы прогонмен (100%) салыстырдық.",
       baselineTitle: "Орындалу уақыты және VRAM шығыны",
       baselineNote: "Салыстыру базасы (100%): оңтайландырусыз Kaggle T4 GPU прогоны",
       speedValue: "1,72×",
@@ -1841,9 +1960,18 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "Toak командасындағы менің жеке үлесім",
       myRoleBody:
         "Шектеулі Kaggle T4 GPU-да қайталанатын QLoRA іске қосуларын баптадым, итерацияларды салыстырып, уақыт пен пиктік VRAM-ды профильдедім.",
+      metricMeaningTitle: "Бұл тәжірибеде не береді",
+      metricMeaningBody:
+        "Qwen2 дообучениесін тегін 16 ГБ Kaggle T4 видеокартасына артығымен сыйдырып (~1 ГБ VRAM), эксперимент циклін 1,72 есе жылдамдатады.",
       teamResultShort: "Toak командасы: 1,72× жылдам · 13,7× аз VRAM (~1 ГБ)",
       myContributionShort: "Менің үлесім: Kaggle T4 QLoRA прогондары және runtime/VRAM өлшемі",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+      caseChain: {
+        task: "Міндет: дәлдікті жоғалтпай Qwen2 QLoRA уақытын қысқарту және бір Kaggle T4 GPU жадына сыйдыру.",
+        action: "Не істедім: Toak командасында қайталанатын QLoRA іске қосуларын баптап, уақыт пен пиктік VRAM-ды өлшедім.",
+        check: "Қалай тексердім: бастапқы және оңтайландырылған прогондар салыстырылды (1,72× жылдам, 13,7× аз VRAM, ~1 ГБ).",
+        code: "Төмендегі график және DecentrathonChart.tsx (Aspart7/temirlan-about)",
+      },
     },
     securityAuditor: {
       eyebrow: "Жұмыс есебі · Сыртқы кітапханасыз Python CLI",
@@ -1943,15 +2071,15 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Ең жылдам жауап Telegram @yobxes немесе пошта арқылы.",
     },
     brief: {
-      statusBadge: "Тағылымдама және Junior AI Product / Web / Security рөлдеріне ашықпын",
+      statusBadge: "Тағылымдамаға және Junior Fullstack / AI Product / AppSec рөлдеріне ашықпын",
       name: "Темірлан Рахым",
-      roleTitle: "AI Product & Security · AITU 3-курс студенті",
+      roleTitle: "AITU 3-курс студенті (Киберқауіпсіздік) · AI Product & Web",
       location: "Астана · Қашықтан",
       intro:
-        "Next.js/Playwright AI-құралдарын, Python қауіпсіздік утилиталарын және қайталанатын ML-бенчмарктар жасаймын.",
-      downloadCvBtn: "CV жүктеу",
+        "Next.js, Playwright және Gemini негізіндегі веб-құралдар, Python тексерістері және GPU модель өлшемдерін жасаймын.",
+      downloadCvBtn: "Түйіндемені жүктеу",
       cvLangLabel: "PDF:",
-      cvPdfNote: "29 қарашадағы PDF (RU/EN); Басып шығару 1 беттік A4 QR-нұсқасын жасайды.",
+      cvPdfNote: "RU/EN PDF түйіндемесі; басып шығару QR-коды бар 1 беттік A4 жасайды.",
       printPdfBtn: "Басып шығару / 1 бет A4",
       contactBtn: "Жазу",
       projectsBtn: "Портфолио режимі",
@@ -1962,19 +2090,19 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       qrCaption: "Портфолиоға QR",
       topFacts: [
         {
-          label: "Pre-Release Auditor",
-          value: "0 → 1 · API · CSP/Cookie",
+          label: "Нақты тексеріс мысалы",
+          value: "Форма өтінімдерді неге жоғалтқанын (0 → 1) және API ағып кетуін таптым",
           href: buildPreReleaseDemoUrl("logic", "original", "kk"),
         },
         {
-          label: "FunnelLens (public sample)",
-          value: "DOM-пин · 1280×800",
+          label: "FunnelLens интерфейсі",
+          value: "Тіркелусіз скриншот үстінде нақты ескертулер көрсеттім",
           href: buildDeepLinkReportUrl("kk"),
         },
         {
-          label: "Team Toak · HTTP Audit",
-          value: "1,72× / 13,7× VRAM · 0→96 (A+)",
-          href: "https://github.com/Aspart7/web-security-auditor",
+          label: "Decentrathon хакатоны",
+          value: "Kaggle T4-те модель уақыты мен жад шығынын өлшедім (1,72× / 13,7×)",
+          href: "#decentrathon",
         },
       ],
       kpiStrip: [
@@ -2122,6 +2250,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Telegram @yobxes, пошта және GitHub тікелей ашылады.",
     },
     palette: {
+      dialogLabel: "Жобалар, түйіндеме және тілдер бойынша жылдам іздеу",
       placeholder: "Жобалар, түйіндеме, байланыс немесе тіл бойынша іздеу...",
       empty: "Ештеңе табылмады",
       groups: {
@@ -2176,6 +2305,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       cmdHint: "搜索",
       reduceMotion: "减弱动画",
       reduceMotionActive: "动画已减弱",
+      langSwitcherLabel: "选择网站语言",
+      manualCopyLabel: "请手动复制",
+      manualCopyCloseLabel: "关闭复制窗口",
     },
     modeSwitch: {
       ariaLabel: "切换浏览模式",
@@ -2188,9 +2320,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI 产品与安全方向 · AITU 大三 · 阿斯塔纳",
       name: "Temirlan Rakhym（铁木尔兰）",
       intro:
-        "我开发 Web 应用与发布前质量审计工具。「发布前网站审计器」通过 Playwright 校验表单提交与隔离存储持久化，同时审计 API 契约与实时 HTTP 安全响应头。",
+        "我开发 Web 应用与站点质量验证工具。核心项目直观展示表单如何提示发送成功却在服务端静默丢失客户申请。",
       introMobile:
-        "开发 Web 应用与发布前审计工具：上线前捕获静默丢单、API 字段泄露与弱安全响应头。",
+        "开发 Web 工具与网站检查工具。核心项目展示表单如何静默丢失提交记录。",
       ctaPrimary: "查看表单为何丢单",
       ctaTelegram: "Telegram 联系我",
       ctaBrief: "招聘简报",
@@ -2221,36 +2353,47 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       layerDom: "第 02 层 · 「Заявка отправлена」提示条",
       layerNote: "第 03 层 · 隔离存储 0 vs 1 条",
       pinQuestion: "为什么表单没有落库？",
-      beforeBadge: "Playwright 回放记录",
+      beforeBadge: "测试回放 · 修复前",
       afterBadge: "修复后发布版",
       beforeStateLabel: "修复前 (original)",
       afterStateLabel: "修复后 (fixed)",
-      headlineBefore: "服务器实际保存 0 条申请",
-      headlineAfter: "已保存 1 条申请",
+      uiShownLabel: "页面提示：「Заявка отправлена」",
+      runSourceNote: "Kaspian Flow 网站 Playwright 测试记录",
+      standUiCaption: "",
+      headlineBefore: "已保存 0 条申请",
+      headlineAfter: "修复后已保存 1 条申请",
       subtitleBefore:
         "页面显示绿色「Заявка отправлена」，但提交的数据并未写入后端存储。",
       subtitleAfter:
         "修复后提交表单，后端隔离存储中会准确写入 1 条申请记录。",
       traceSequence: "提交表单 → UI 返回「Заявка отправлена」→ 落库 (0 ↔ 1)",
-      idleHint: "点击「Заявка отправлена」旁的琥珀色图钉查看真实存储结果。",
+      idleHint: "切换「修复前 / 修复后」即可对比从 0 条到 1 条记录的变化。",
       toggleToAfterLabel: "检测修复版",
-      toggleToBeforeLabel: "切回原版问题场景",
+      toggleToBeforeLabel: "切回问题场景",
       compactBeforeLabel: "修复前",
       compactAfterLabel: "修复后",
       storageCounterLabel: "存储记录：",
-      openFullReportLabel: "打开完整审计报告 ↗",
+      openFullReportLabel: "打开完整报告 (RU)",
       tabSecurityLabel: "安全漏洞：API 契约与 minimist",
       tabParamsLabel: "站点参数：Cookie、CSP 与 nosniff",
-      detailsToggleLabel: "查看技术检测详情",
-      howItWorksLabel: "下方查看 FunnelLens DOM 锚定案例 ↓",
-      repoLabel: "审计器 GitHub ↗",
+      detailsToggleLabel: "我如何验证此结果",
+      howItWorksLabel: "下方查看 FunnelLens 案例 ↓",
+      repoLabel: "GitHub 源码 ↗",
       mobileBannerText: "Заявка отправлена",
-      mobileFormTitle: "Kaspian Flow 演练场 · 表单逻辑核验",
+      mobileFormTitle: "Kaspian Flow 网站 Playwright 测试记录",
+      caseChain: {
+        task: "目标：捕获表单提示提交成功但数据未写入服务端存储的隐蔽故障。",
+        action: "方案：搭建 Kaspian Flow 演练场（original/fixed）与隔离式 Playwright 存储、API 及 HTTP 检测。",
+        check: "验证：通过 10 项 Vitest 测试、0 → 1 隔离存储实测与 HTTP 503 异常处理测试。",
+        code: "代码仓库：Aspart7/pre-release-auditor",
+      },
     },
     funnelDemo: {
-      eyebrow: "交互演示 · 无需登录或调用 Gemini",
+      eyebrow: "公开演示 · 无需登录或调用 Gemini",
       title: "图钉如何精准落到指定元素上",
-      zeroAuthTag: "1280×800 界面剖面",
+      leadSentence:
+        "直接在页面截图上标出阻碍访客完成表单提交的问题点。",
+      zeroAuthTag: "公开演示 · 1280×800",
       modeOriginal: "原始页面",
       modeFixed: "修复对比",
       pinQuestion: "为什么这里要填电话？",
@@ -2320,12 +2463,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           calloutValue: "left: 12.25% · top: 45.5%",
         },
       ],
+      caseChain: {
+        task: "目标：将体验评审标注稳定锚定到真实 DOM 元素上，防止屏幕宽度变化时发生偏移。",
+        action: "方案：通过 capture.ts 采集元素边界、rubric.ts 换算为视口百分比，并在 PinCanvas 中渲染图钉。",
+        check: "验证：在 LedgerLane 公开演示中通过了从 1280px 拖拽收缩至 390px 的定位测试。",
+        code: "代码仓库：Aspart7/funnellens 与 DomPipelineWorkbench.tsx",
+      },
     },
     decentrathon: {
       eyebrow: "Decentrathon 6.0 · Soup Kernel 挑战赛 · Astana Hub · 2026年10月",
       title: "Qwen2 QLoRA 微调加速与显存优化",
       period: "2026年10月",
       teamBadge: "Team Toak 整体成果（精度保持不变）",
+      experimentTitle: "团队实验对比",
+      experimentBody:
+        "在单张 Kaggle T4 GPU 上优化 Qwen2 的 QLoRA 微调流水线，并将各轮迭代与未优化基线 (100%) 逐项对比。",
       baselineTitle: "运行时长与峰值显存对比",
       baselineNote: "对比基线 (100%)：未做 Kernel 优化前的 Kaggle T4 初始 Qwen2 QLoRA 运行",
       speedValue: "1.72×",
@@ -2350,9 +2502,18 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       myRoleTitle: "我在 Toak 团队中的个人贡献",
       myRoleBody:
         "在显存受限的 Kaggle T4 GPU 上配置可复现的 QLoRA 评测运行，逐轮对比效果并剖析运行时长与峰值 VRAM。",
+      metricMeaningTitle: "工程落地意义",
+      metricMeaningBody:
+        "使 Qwen2 微调稳妥落在免费 16 GB Kaggle T4 显存安全区（约 1 GB 峰值显存）并让每轮实验节奏加快 1.72 倍。",
       teamResultShort: "Team Toak 整体成果：提速 1.72× · 显存降低 13.7×（~1 GB）",
       myContributionShort: "个人贡献：Kaggle T4 QLoRA 评测脚本与时长/显存剖析",
       stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+      caseChain: {
+        task: "目标：在不损失精度的前提下缩短训练耗时，并将 Qwen2 QLoRA 微调放入单张 Kaggle T4 显存内。",
+        action: "方案：在 Team Toak 负责配置可复现 QLoRA 运行脚本并持续采集单轮耗时与峰值 VRAM。",
+        check: "验证：记录优化前后对比基线，实现 1.72× 提速与 13.7× 显存降幅（峰值约 1 GB）。",
+        code: "下方对比图表与 Aspart7/temirlan-about (DecentrathonChart.tsx)",
+      },
     },
     securityAuditor: {
       eyebrow: "真实报告检查器 · 零依赖 Python CLI",
@@ -2451,15 +2612,15 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Telegram @yobxes 或邮件通常都能最快回复。",
     },
     brief: {
-      statusBadge: "可投递实习及初级 AI Product / Web / 安全工程岗位",
+      statusBadge: "可投递实习及初级 Fullstack / AI Product / AppSec 岗位",
       name: "Temirlan Rakhym（铁木尔兰）",
-      roleTitle: "AI Product & Security · AITU 网络安全大三学生",
+      roleTitle: "AITU 网络安全大三学生 · AI Product & Web",
       location: "阿斯塔纳 · 远程",
       intro:
-        "专注开发 Next.js/Playwright AI 工具、零依赖 Python 安全审计 CLI 与可复现 GPU 基准评测。",
-      downloadCvBtn: "下载 CV",
+        "开发基于 Next.js、Playwright 与 Gemini 的 Web 工具、Python 安全检查 CLI 与模型评测基准。",
+      downloadCvBtn: "下载简历",
       cvLangLabel: "PDF:",
-      cvPdfNote: "11月29日版 PDF（RU/EN）；点击打印可输出带二维码的 1 页 A4 网页简历。",
+      cvPdfNote: "RU/EN 版 PDF 简历；点击打印可输出带二维码的 1 页 A4 网页版。",
       printPdfBtn: "打印 / 1 页 A4 PDF",
       contactBtn: "联系我",
       projectsBtn: "打开作品集",
@@ -2470,19 +2631,19 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       qrCaption: "扫码打开作品集",
       topFacts: [
         {
-          label: "Pre-Release Auditor",
-          value: "0 → 1 · API · CSP/Cookie",
+          label: "真实站点检查案例",
+          value: "定位表单静默丢单（0 → 1）与 API 字段泄露",
           href: buildPreReleaseDemoUrl("logic", "original", "zh"),
         },
         {
-          label: "FunnelLens (public sample)",
-          value: "DOM 锚点 · 1280×800",
+          label: "FunnelLens 交互界面",
+          value: "免登录直接在页面截图上精确锚定问题标注",
           href: buildDeepLinkReportUrl("zh"),
         },
         {
-          label: "Team Toak · HTTP Audit",
-          value: "1.72× / 13.7× VRAM · 0→96 (A+)",
-          href: "https://github.com/Aspart7/web-security-auditor",
+          label: "Decentrathon 黑客松",
+          value: "测算 Kaggle T4 训练耗时与显存峰值（1.72× / 13.7×）",
+          href: "#decentrathon",
         },
       ],
       kpiStrip: [
@@ -2630,6 +2791,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       contactSub: "Telegram @yobxes、邮箱与 GitHub 均可直接打开。",
     },
     palette: {
+      dialogLabel: "快速搜索项目、简历与语言",
       placeholder: "搜索项目、简历、联系方式或切换语言...",
       empty: "无匹配结果",
       groups: {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
-import type { Locale } from "@/data/profile";
+import { PUBLIC_PORTFOLIO_ORIGIN, type Locale } from "@/data/profile";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -57,8 +57,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = readSsrLocale(hdrs.get("x-portfolio-lang"));
   const meta = META_BY_LOCALE[locale];
   return {
+    metadataBase: new URL(PUBLIC_PORTFOLIO_ORIGIN),
     title: meta.title,
     description: meta.description,
+    openGraph: {
+      title: meta.title,
+      description: meta.description,
+      url: PUBLIC_PORTFOLIO_ORIGIN,
+      siteName: "Temirlan Rakhym",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: meta.title,
+      description: meta.description,
+    },
   };
 }
 

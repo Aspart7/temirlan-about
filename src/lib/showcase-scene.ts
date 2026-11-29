@@ -45,6 +45,9 @@ export interface ShowcaseSceneConfig {
   proof: {
     beforeStateLabel: string;
     afterStateLabel: string;
+    uiShownLabel?: string;
+    runSourceNote?: string;
+    standUiCaption?: string;
     headlineBefore: string;
     headlineAfter: string;
     subtitleBefore?: string;
@@ -58,6 +61,12 @@ export interface ShowcaseSceneConfig {
     storageCounterLabel?: string;
     wipeSliderLabel: string;
     detailsToggleLabel: string;
+    caseChain?: {
+      task: string;
+      action: string;
+      check: string;
+      code: string;
+    };
     technicalDetails: ShowcaseTechDetail[];
     tabLinks?: ShowcaseTabLink[];
   };

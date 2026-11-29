@@ -218,40 +218,45 @@ export function RecruiterBriefView({
           </div>
         </div>
 
-        {/* 3 Verifiable Proof Facts Above Fold */}
+        {/* 3 Separate Proof Examples Above Fold */}
         <div
           data-testid="brief-top-facts"
           className="mt-3 grid grid-cols-1 gap-2 border-t border-[#141824]/10 pt-3 sm:grid-cols-3"
         >
-          {brief.topFacts.map((fact) => (
-            <a
-              key={fact.label}
-              href={fact.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ui-transition flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[#141824]/12 bg-[#FAF6EE] px-3 py-2 hover:border-[#9A5200]"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-wide text-[#9A5200]">
-                  {fact.label}
-                </p>
-                <p className="truncate text-xs font-bold text-[#141824]">{fact.value}</p>
-              </div>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9A5200]" />
-            </a>
-          ))}
-        </div>
-
-        {/* Calm Resume Highlights Strip */}
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          {brief.kpiStrip.map((kpi) => (
-            <span
-              key={kpi}
-              className="max-w-full break-words rounded-md border border-[#141824]/12 bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#141824]"
-            >
-              {kpi}
-            </span>
-          ))}
+          {brief.topFacts.map((fact) =>
+            fact.href.startsWith("#") ? (
+              <button
+                key={fact.label}
+                type="button"
+                onClick={() => onSwitchToPortfolio(fact.href.slice(1))}
+                className="ui-transition flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[#141824]/12 bg-[#FAF6EE] px-3 py-2 text-left hover:border-[#9A5200]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-wide text-[#9A5200]">
+                    {fact.label}
+                  </p>
+                  <p className="line-clamp-2 text-xs font-bold leading-snug text-[#141824]">{fact.value}</p>
+                </div>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9A5200]" />
+              </button>
+            ) : (
+              <a
+                key={fact.label}
+                href={fact.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ui-transition flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[#141824]/12 bg-[#FAF6EE] px-3 py-2 hover:border-[#9A5200]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-wide text-[#9A5200]">
+                    {fact.label}
+                  </p>
+                  <p className="line-clamp-2 text-xs font-bold leading-snug text-[#141824]">{fact.value}</p>
+                </div>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9A5200]" />
+              </a>
+            )
+          )}
         </div>
       </section>
 
@@ -417,34 +422,18 @@ export function RecruiterBriefView({
               className="print-card min-w-0 rounded-2xl border border-[#141824]/12 bg-white p-4 shadow-sm"
             >
               <h2 className="font-display text-sm font-bold text-[#141824] sm:text-base">
-                {brief.fitMatrixTitle}
+                {brief.sectionTitles.skills}
               </h2>
-              <div className="mt-2 divide-y divide-[#141824]/10">
-                {brief.fitMatrixRows.map((row) => (
-                  <div key={row.requirement} className="min-w-0 py-2 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
-                      <p className="min-w-0 break-words font-semibold leading-snug text-[#141824]">
-                        {row.requirement}
-                      </p>
-                      <a
-                        href={row.proofHref}
-                        target={row.proofHref.startsWith("http") ? "_blank" : undefined}
-                        rel={row.proofHref.startsWith("http") ? "noopener noreferrer" : undefined}
-                        className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-0.5 break-words font-mono text-[10.5px] font-bold text-[#9A5200] hover:underline"
-                      >
-                        <span className="break-words">{row.proofLabel}</span>
-                        <ArrowUpRight className="print-hide h-3 w-3 shrink-0" />
-                      </a>
-                    </div>
-                    <p className="mt-0.5 break-words text-[11px] text-[#4B5264]">{row.note}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2.5 space-y-1 border-t border-[#141824]/10 pt-2">
+              <div className="mt-2.5 space-y-2 border-t border-[#141824]/10 pt-2.5">
                 {brief.skillGroups.map((group) => (
-                  <p key={group.title} className="break-words text-[11px] leading-snug text-[#374151]">
-                    <span className="font-bold text-[#141824]">{group.title}:</span> {group.items}
-                  </p>
+                  <div key={group.title} className="min-w-0 text-xs leading-snug text-[#374151]">
+                    <p className="break-words">
+                      <span className="font-bold text-[#141824]">{group.title}:</span> {group.items}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[10.5px] text-[#4B5264]">
+                      {brief.sectionTitles.provenLabel} {group.provenIn}
+                    </p>
+                  </div>
                 ))}
               </div>
             </section>

@@ -154,6 +154,9 @@ export function HeroInterfaceSlice({
       proof: {
         beforeStateLabel: preRelease.beforeStateLabel,
         afterStateLabel: preRelease.afterStateLabel,
+        uiShownLabel: preRelease.uiShownLabel,
+        runSourceNote: preRelease.runSourceNote,
+        standUiCaption: preRelease.standUiCaption,
         headlineBefore: preRelease.headlineBefore,
         headlineAfter: preRelease.headlineAfter,
         subtitleBefore: preRelease.subtitleBefore,
@@ -167,6 +170,7 @@ export function HeroInterfaceSlice({
         storageCounterLabel: preRelease.storageCounterLabel,
         wipeSliderLabel: preRelease.toggleToAfterLabel,
         detailsToggleLabel: preRelease.detailsToggleLabel,
+        caseChain: preRelease.caseChain,
         technicalDetails: [
           {
             label: "Playwright (original)",
@@ -526,7 +530,7 @@ export function HeroInterfaceSlice({
                       <div
                         data-testid="mobile-storage-counter"
                         aria-live="polite"
-                        className={`ui-transition flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 ${
+                        className={`ui-transition flex items-center justify-between gap-2.5 rounded-xl border-2 px-3 py-2 ${
                           mobFixed
                             ? "border-emerald-500 bg-emerald-950 text-white"
                             : "border-amber-500 bg-[#0D1321] text-[#F4F0E8]"
@@ -536,13 +540,16 @@ export function HeroInterfaceSlice({
                           <span className="block font-mono text-[10px] uppercase tracking-wider text-[#B5B1A7]">
                             {mobFixed ? preRelease.afterBadge : preRelease.beforeBadge}
                           </span>
-                          <span className="font-display text-sm font-bold text-[#F4F0E8]">
-                            {preRelease.storageCounterLabel}
+                          <span
+                            data-testid="mobile-showcase-headline"
+                            className="font-display text-sm font-bold text-[#F4F0E8]"
+                          >
+                            {mobFixed ? preRelease.headlineAfter : preRelease.headlineBefore}
                           </span>
                         </div>
                         <span
                           key={mobFixed ? "mob-count-1" : "mob-count-0"}
-                          className={`inline-flex h-10 min-w-[44px] items-center justify-center rounded-lg px-2.5 font-mono text-2xl font-extrabold tabular-nums ${
+                          className={`inline-flex h-9 min-w-[40px] items-center justify-center rounded-lg px-2 font-mono text-xl font-extrabold tabular-nums ${
                             !reducedMotion ? "counter-pop-in" : ""
                           } ${
                             mobFixed
@@ -553,47 +560,16 @@ export function HeroInterfaceSlice({
                           {mobFixed ? "1" : "0"}
                         </span>
                       </div>
-                    </div>
-                  </div>
 
-                  {/* Always-visible synchronized Story & Proof panel directly below zoomed mobile frame */}
-                  <div
-                    id="mobile-explained-card"
-                    className={`slice-layer-1 space-y-2.5 rounded-2xl border p-4 shadow-lg transition-colors ${
-                      explained
-                        ? "border-[#FFB45B]/65 bg-[#151D30]"
-                        : "border-[#F4F0E8]/18 bg-[#151D30]"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-                      <span className={mobFixed ? "font-bold text-emerald-300" : "font-bold text-[#FFB45B]"}>
-                        {mobFixed ? preRelease.afterStateLabel : preRelease.beforeStateLabel}
-                      </span>
-                      <span className="text-[#B5B1A7]">{preRelease.projectName}</span>
-                    </div>
-
-                    <p className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321] px-2.5 py-1.5 font-mono text-[10.5px] font-semibold text-[#FFB45B]">
-                      {preRelease.traceSequence}
-                    </p>
-
-                    <p
-                      data-testid="mobile-showcase-headline"
-                      className="font-display text-base font-bold text-[#F4F0E8]"
-                    >
-                      {mobFixed ? preRelease.headlineAfter : preRelease.headlineBefore}
-                    </p>
-                    <p className="text-xs leading-relaxed text-[#D8D3C9]">
-                      {mobFixed ? preRelease.subtitleAfter : preRelease.subtitleBefore}
-                    </p>
-
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {/* Inline primary toggle right under the counter so 360/390px view shows UI banner, 0↔1 counter & toggle without a second scroll */}
                       <button
                         type="button"
+                        data-testid="mobile-inline-toggle"
                         onClick={onToggleFix}
-                        className={`inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
+                        className={`ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
                           !mobFixed
                             ? "bg-[#FFB45B] text-[#101625]"
-                            : "border border-[#F4F0E8]/20 bg-[#0D1321] text-[#F4F0E8]"
+                            : "border border-[#F4F0E8]/25 bg-[#0D1321] text-[#F4F0E8]"
                         }`}
                       >
                         {mobFixed ? (
@@ -609,15 +585,39 @@ export function HeroInterfaceSlice({
                         )}
                       </button>
 
-                      <a
-                        href={fullReportHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-1 rounded-xl border border-[#F4F0E8]/20 bg-[#0D1321] px-3 py-2 font-mono text-xs font-semibold text-[#F4F0E8]"
-                      >
-                        <span>{preRelease.openFullReportLabel}</span>
-                      </a>
+                      {preRelease.standUiCaption && (
+                        <p
+                          data-testid="mobile-stand-ui-caption"
+                          className="font-mono text-[10px] leading-snug text-[#4B5264]"
+                        >
+                          {preRelease.standUiCaption}
+                        </p>
+                      )}
                     </div>
+                  </div>
+
+                  {/* Synchronized Proof links & details below mobile stand card */}
+                  <div
+                    id="mobile-explained-card"
+                    className={`slice-layer-1 space-y-2 rounded-2xl border p-3.5 shadow-lg transition-colors ${
+                      explained
+                        ? "border-[#FFB45B]/65 bg-[#151D30]"
+                        : "border-[#F4F0E8]/18 bg-[#151D30]"
+                    }`}
+                  >
+                    <p className="text-xs leading-relaxed text-[#D8D3C9]">
+                      {mobFixed ? preRelease.subtitleAfter : preRelease.subtitleBefore}
+                    </p>
+
+                    <a
+                      href={fullReportHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#F4F0E8]/20 bg-[#0D1321] px-3 py-2 font-mono text-xs font-semibold text-[#F4F0E8]"
+                    >
+                      <span>{preRelease.openFullReportLabel}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
 
                     <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/70 px-2.5 py-1.5 font-mono text-[10px]">
                       <summary className="flex cursor-pointer list-none items-center justify-between text-[#B5B1A7]">
@@ -625,10 +625,11 @@ export function HeroInterfaceSlice({
                         <ChevronDown className="h-3 w-3" />
                       </summary>
                       <div className="mt-2 space-y-2 border-t border-[#F4F0E8]/10 pt-2">
-                        <p className="text-[#E3DFD6]">
-                          POST /api/stand/original/leads · 0 → 1 · PUBLIC_PROFILE_CONTRACT
-                        </p>
-                        <div className="flex flex-wrap gap-2">
+                        <p className="text-[#E3DFD6]">{preRelease.caseChain.task}</p>
+                        <p className="text-[#E3DFD6]">{preRelease.caseChain.action}</p>
+                        <p className="text-[#E3DFD6]">{preRelease.caseChain.check}</p>
+                        <p className="text-[#FFB45B]">{preRelease.caseChain.code}</p>
+                        <div className="flex flex-wrap gap-2 pt-1">
                           <a
                             href={securityTabHref}
                             target="_blank"
