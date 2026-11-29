@@ -16,7 +16,12 @@ import {
   RotateCcw,
   Send,
 } from "lucide-react";
-import { buildDeepLinkReportUrl, type Locale, type LocaleContent } from "@/data/profile";
+import {
+  buildPreReleaseDemoUrl,
+  PRE_RELEASE_REPO_URL,
+  type Locale,
+  type LocaleContent,
+} from "@/data/profile";
 import { useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
 import type { ShowcaseSceneConfig } from "@/lib/showcase-scene";
 import { ShowcaseAuditScene } from "@/components/ShowcaseAuditScene";
@@ -28,7 +33,7 @@ const HeroSelfAuditCanvas = dynamic(
 
 interface HeroInterfaceSliceProps {
   hero: LocaleContent["hero"];
-  demo: LocaleContent["funnelDemo"];
+  preRelease: LocaleContent["preReleaseDemo"];
   locale: Locale;
   onCopyEmail: () => void;
   onSwitchToBrief: () => void;
@@ -48,7 +53,7 @@ function splitWordGraphemes(word: string, locale: string): string[] {
 
 export function HeroInterfaceSlice({
   hero,
-  demo,
+  preRelease,
   locale,
   onCopyEmail,
   onSwitchToBrief,
@@ -62,7 +67,10 @@ export function HeroInterfaceSlice({
   const [wipePct, setWipePct] = useState(0);
   const [mag1, setMag1] = useState({ x: 0, y: 0 });
 
-  const reportHref = buildDeepLinkReportUrl(locale);
+  const isFixed = wipePct >= 50;
+  const fullReportHref = buildPreReleaseDemoUrl("logic", isFixed ? "fixed" : "original");
+  const securityTabHref = buildPreReleaseDemoUrl("security", isFixed ? "fixed" : "original");
+  const paramsTabHref = buildPreReleaseDemoUrl("params", isFixed ? "fixed" : "original");
 
   // Mount Canvas overlay cleanly after initial paint
   useEffect(() => {
@@ -119,55 +127,73 @@ export function HeroInterfaceSlice({
     });
   }, [hero.name, locale]);
 
-  const funnelLensScene = useMemo<ShowcaseSceneConfig>(
+  const preReleaseScene = useMemo<ShowcaseSceneConfig>(
     () => ({
-      id: "funnellens",
-      projectName: "FunnelLens",
-      browserUrl: "ledgerlane.example.com",
+      id: "pre-release-auditor",
+      projectName: preRelease.projectName,
+      browserUrl: preRelease.browserUrl,
+      cardPosition: "left",
       layerLabels: {
-        screen: hero.layerScreen,
-        anchor: hero.layerDom,
-        note: hero.layerNote,
+        screen: preRelease.layerScreen,
+        anchor: preRelease.layerDom,
+        note: preRelease.layerNote,
       },
-      screenshotSrc: "/demos/ledgerlane.svg",
-      screenshotAlt: "LedgerLane 1280x800 screen captured by FunnelLens",
-      badgeBefore: demo.originalBadge,
-      badgeAfter: demo.fixedBadge,
-      targetBoxBefore: { leftPct: 6.0, topPct: 45.0, widthPct: 28.5, heightPct: 6.8 },
-      targetBoxAfter: { leftPct: 5.8, topPct: 44.0, widthPct: 47.0, heightPct: 9.0 },
+      screenshotSrc: "/demos/pre-release-original.png",
+      screenshotAfterSrc: "/demos/pre-release-fixed.png",
+      screenshotAlt: "Pre-Release Site Auditor checking Kaspian Flow stand in Playwright",
+      badgeBefore: preRelease.beforeBadge,
+      badgeAfter: preRelease.afterBadge,
+      targetBoxBefore: { leftPct: 53.2, topPct: 22.75, widthPct: 32.97, heightPct: 6 },
+      targetBoxAfter: { leftPct: 53.2, topPct: 22.75, widthPct: 32.97, heightPct: 6 },
       pin: {
-        leftPct: 12.25,
-        topPct: 45.5,
-        leaderTargetXPct: 56,
+        leftPct: 53.2,
+        topPct: 22.75,
+        leaderTargetXPct: 36,
         leaderTargetYPct: 66,
-        question: demo.pinQuestion,
+        question: preRelease.pinQuestion,
       },
       proof: {
-        beforeStateLabel: demo.beforeStateLabel,
-        afterStateLabel: demo.afterStateLabel,
-        headlineBefore: `«${demo.explanationBody}»`,
-        headlineAfter: demo.afterResultSummary,
-        idleHint: demo.idleHint,
-        toggleToAfterLabel: demo.showFixBtn,
-        toggleToBeforeLabel: demo.showOriginalBtn,
-        wipeSliderLabel: demo.wipeSliderLabel,
-        detailsToggleLabel: demo.technicalDetailsToggle,
+        beforeStateLabel: preRelease.beforeStateLabel,
+        afterStateLabel: preRelease.afterStateLabel,
+        headlineBefore: preRelease.headlineBefore,
+        headlineAfter: preRelease.headlineAfter,
+        subtitleBefore: preRelease.subtitleBefore,
+        subtitleAfter: preRelease.subtitleAfter,
+        traceSequence: preRelease.traceSequence,
+        idleHint: preRelease.idleHint,
+        toggleToAfterLabel: preRelease.toggleToAfterLabel,
+        toggleToBeforeLabel: preRelease.toggleToBeforeLabel,
+        wipeSliderLabel: preRelease.toggleToAfterLabel,
+        detailsToggleLabel: preRelease.detailsToggleLabel,
         technicalDetails: [
-          { label: "Node selector", value: "#ll-phone-field" },
-          { label: "Rule & impact", value: demo.ruleBadge },
-          { label: "Frame size", value: "1280×800 (16:10)" },
+          {
+            label: "Playwright (original)",
+            value: "POST /api/stand/original/leads -> 200 OK · store: 0",
+          },
+          {
+            label: "Fixed store write",
+            value: "POST /api/stand/fixed/leads -> appendLead() -> 1",
+          },
+          {
+            label: "Source & headers",
+            value: "PUBLIC_PROFILE_CONTRACT + Set-Cookie / CSP / nosniff",
+          },
+        ],
+        tabLinks: [
+          { label: preRelease.tabSecurityLabel, href: securityTabHref },
+          { label: preRelease.tabParamsLabel, href: paramsTabHref },
         ],
       },
       links: {
         howItWorksHref: "#dom-mapping",
-        howItWorksLabel: demo.howPinLandsLink,
-        primaryHref: reportHref,
-        primaryLabel: demo.openFullReport,
-        repoHref: "https://github.com/Aspart7/funnellens",
-        repoLabel: demo.githubRepo,
+        howItWorksLabel: preRelease.howItWorksLabel,
+        primaryHref: fullReportHref,
+        primaryLabel: preRelease.openFullReportLabel,
+        repoHref: PRE_RELEASE_REPO_URL,
+        repoLabel: preRelease.repoLabel,
       },
     }),
-    [demo, hero.layerDom, hero.layerNote, hero.layerScreen, reportHref]
+    [preRelease, fullReportHref, securityTabHref, paramsTabHref]
   );
 
   return (
@@ -349,10 +375,10 @@ export function HeroInterfaceSlice({
             </div>
           </div>
 
-          {/* RIGHT: Reusable ShowcaseAuditScene (Plugged into FunnelLens LedgerLane) */}
+          {/* RIGHT: Reusable ShowcaseAuditScene (Plugged into Pre-Release Site Auditor) */}
           <div className="lg:col-span-7">
             <ShowcaseAuditScene
-              config={funnelLensScene}
+              config={preReleaseScene}
               reducedMotion={reducedMotion}
               explained={explained}
               onActivatePin={handleActivatePin}
@@ -362,47 +388,39 @@ export function HeroInterfaceSlice({
                 setExplained(true);
               }}
               renderAfterOverlay={() => (
-                <div
-                  style={{ left: "5.8%", top: "44%", width: "47%", height: "9%" }}
-                  className="absolute flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-white px-3 shadow-lg"
-                >
-                  <div className="flex-1 truncate">
-                    <span className="block font-mono text-[9px] font-bold uppercase text-emerald-700">
-                      {demo.emailLabel}
-                    </span>
-                    <span className="text-xs font-medium text-slate-900">{demo.emailValue}</span>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[11px] font-semibold text-white">
-                    <Check className="h-3 w-3" />
-                    <span>{demo.ctaAfter}</span>
-                  </span>
-                </div>
+                <Image
+                  src="/demos/pre-release-fixed.png"
+                  alt="Pre-Release Site Auditor fixed stand result"
+                  width={1280}
+                  height={800}
+                  className="h-full w-full object-cover"
+                />
               )}
-              renderMobileStage={({ isFixed, onActivatePin: activateMob, onToggleFix }) => (
+              renderMobileStage={({ isFixed: mobFixed, onActivatePin: activateMob, onToggleFix }) => (
                 <>
                   <div className="overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] text-[#0F172A] shadow-xl">
                     <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-teal-700 text-[10px] font-bold text-white">
-                          L
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#0D1321] font-mono text-[10px] font-bold text-[#FFB45B]">
+                          KF
                         </span>
-                        <span className="text-xs font-bold text-slate-900">LedgerLane</span>
+                        <span className="text-xs font-bold text-slate-900">Kaspian Flow</span>
                       </div>
                       <span
                         className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                          !isFixed
+                          !mobFixed
                             ? "bg-amber-100 text-amber-900"
                             : "bg-emerald-100 text-emerald-900"
                         }`}
                       >
-                        {!isFixed ? demo.originalBadge : demo.fixedBadge}
+                        {!mobFixed ? preRelease.beforeBadge : preRelease.afterBadge}
                       </span>
                     </div>
 
-                    {/* Large readable zoomed form fragment on 390px */}
+                    {/* Large readable zoomed Kaspian Flow confirmation banner + store contrast on 390px */}
                     <div className="relative space-y-2.5 p-3.5">
                       <p className="font-display text-sm font-extrabold leading-snug text-slate-900">
-                        Approve team expenses before month-end chaos
+                        {preRelease.mobileFormTitle}
                       </p>
 
                       <div className="relative overflow-hidden rounded-xl">
@@ -417,25 +435,24 @@ export function HeroInterfaceSlice({
                               <span className="amber-pin-pulse inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FFB45B] font-mono text-[11px] font-extrabold text-[#101625]">
                                 !
                               </span>
-                              <span>{demo.pinQuestion}</span>
+                              <span>{preRelease.pinQuestion}</span>
                             </span>
                             <span className="font-mono text-[10px] text-[#FFB45B]">
-                              {demo.beforeStateLabel}
+                              {preRelease.beforeStateLabel}
                             </span>
                           </button>
 
-                          <div className="rounded-xl border border-amber-400 bg-amber-50/50 px-3 py-2">
-                            <span className="block font-mono text-[10px] font-bold uppercase text-rose-700">
-                              {demo.phoneLabel}
+                          <div className="flex items-center justify-between rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Check className="h-4 w-4 text-emerald-700" />
+                              <span>{preRelease.mobileBannerText}</span>
                             </span>
-                            <span className="text-sm font-medium text-slate-800">
-                              {demo.phoneValue}
-                            </span>
+                            <span className="font-mono text-[10px] text-rose-700">store: 0</span>
                           </div>
 
-                          <div className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-teal-700 text-sm font-semibold text-white">
-                            {demo.ctaBefore}
-                          </div>
+                          <p className="rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-[10.5px] text-slate-700">
+                            POST /api/stand/original/leads → 200 OK (silent drop)
+                          </p>
                         </div>
 
                         <div
@@ -447,21 +464,21 @@ export function HeroInterfaceSlice({
                           }}
                           className="pointer-events-none absolute inset-0 space-y-2 rounded-xl border-2 border-emerald-500 bg-white p-3"
                         >
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                            <Check className="h-3.5 w-3.5" />
-                            <span>{demo.emailHelper}</span>
-                          </span>
-                          <div className="rounded-xl border border-emerald-400 bg-emerald-50/40 px-3 py-2">
-                            <span className="block font-mono text-[10px] font-bold uppercase text-emerald-800">
-                              {demo.emailLabel}
+                          <div className="flex items-center justify-between rounded-xl border border-emerald-500 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Check className="h-4 w-4 text-emerald-700" />
+                              <span>{preRelease.mobileBannerText}</span>
                             </span>
-                            <span className="text-sm font-medium text-slate-800">
-                              {demo.emailValue}
+                            <span className="font-mono text-[10px] font-bold text-emerald-800">
+                              store: 1
                             </span>
                           </div>
-                          <div className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-emerald-700 text-sm font-semibold text-white">
-                            {demo.ctaAfter}
-                          </div>
+                          <p className="rounded-lg bg-emerald-50/60 px-2.5 py-1.5 font-mono text-[10.5px] text-emerald-900">
+                            POST /api/stand/fixed/leads → appendLead() ✓
+                          </p>
+                          <p className="font-display text-xs font-bold text-slate-900">
+                            {preRelease.headlineAfter}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -473,13 +490,19 @@ export function HeroInterfaceSlice({
                       className="slice-layer-1 space-y-2.5 rounded-2xl border border-[#FFB45B]/50 bg-[#151D30] p-4 shadow-lg"
                     >
                       <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                        <span className={isFixed ? "text-emerald-300" : "text-[#FFB45B]"}>
-                          {isFixed ? demo.afterStateLabel : demo.beforeStateLabel}
+                        <span className={mobFixed ? "text-emerald-300" : "text-[#FFB45B]"}>
+                          {mobFixed ? preRelease.afterStateLabel : preRelease.beforeStateLabel}
                         </span>
-                        <span className="text-[#B5B1A7]">FunnelLens</span>
+                        <span className="text-[#B5B1A7]">{preRelease.projectName}</span>
                       </div>
                       <p className="font-display text-sm font-bold text-[#F4F0E8]">
-                        {isFixed ? demo.afterResultSummary : `«${demo.explanationBody}»`}
+                        {mobFixed ? preRelease.headlineAfter : preRelease.headlineBefore}
+                      </p>
+                      <p className="text-xs leading-relaxed text-[#D8D3C9]">
+                        {mobFixed ? preRelease.subtitleAfter : preRelease.subtitleBefore}
+                      </p>
+                      <p className="rounded-lg bg-[#0D1321] px-2.5 py-1 font-mono text-[10px] text-[#FFB45B]">
+                        {preRelease.traceSequence}
                       </p>
                       <input
                         type="range"
@@ -487,7 +510,7 @@ export function HeroInterfaceSlice({
                         max={100}
                         value={wipePct}
                         onChange={(e) => setWipePct(Number(e.target.value))}
-                        aria-label={demo.wipeSliderLabel}
+                        aria-label={preRelease.toggleToAfterLabel}
                         className="h-2 w-full cursor-pointer accent-[#FFB45B]"
                       />
                       <div className="flex flex-wrap gap-2">
@@ -495,40 +518,58 @@ export function HeroInterfaceSlice({
                           type="button"
                           onClick={onToggleFix}
                           className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold ${
-                            !isFixed
+                            !mobFixed
                               ? "bg-[#FFB45B] text-[#101625]"
                               : "border border-[#F4F0E8]/20 bg-[#0D1321] text-[#F4F0E8]"
                           }`}
                         >
-                          {isFixed ? (
+                          {mobFixed ? (
                             <>
                               <RotateCcw className="h-3.5 w-3.5 text-[#FFB45B]" />
-                              <span>{demo.showOriginalBtn}</span>
+                              <span>{preRelease.toggleToBeforeLabel}</span>
                             </>
                           ) : (
                             <>
-                              <span>{demo.showFixBtn}</span>
+                              <span>{preRelease.toggleToAfterLabel}</span>
                               <ArrowRight className="h-4 w-4" />
                             </>
                           )}
                         </button>
                         <a
-                          href={reportHref}
+                          href={fullReportHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#FFB45B]/40 px-3 py-2 text-xs font-semibold text-[#FFB45B]"
                         >
-                          <span>{demo.openFullReport}</span>
+                          <span>{preRelease.openFullReportLabel}</span>
                           <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      </div>
+                      <div className="flex flex-wrap gap-2 font-mono text-[10px]">
+                        <a
+                          href={securityTabHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
+                        >
+                          {preRelease.tabSecurityLabel} ↗
+                        </a>
+                        <a
+                          href={paramsTabHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded border border-[#F4F0E8]/15 px-2 py-1 text-[#D8D3C9]"
+                        >
+                          {preRelease.tabParamsLabel} ↗
                         </a>
                       </div>
                       <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/70 px-2.5 py-1.5 font-mono text-[10px]">
                         <summary className="flex cursor-pointer list-none items-center justify-between text-[#B5B1A7]">
-                          <span>{demo.technicalDetailsToggle}</span>
+                          <span>{preRelease.detailsToggleLabel}</span>
                           <ChevronDown className="h-3 w-3" />
                         </summary>
                         <p className="mt-1 text-[#E3DFD6]">
-                          #ll-phone-field · {demo.ruleBadge}
+                          POST /api/stand/original/leads · 0 → 1 · PUBLIC_PROFILE_CONTRACT
                         </p>
                       </details>
                     </div>

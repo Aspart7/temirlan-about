@@ -10,22 +10,26 @@ export interface ShowcaseBoxPct {
   heightPct: number;
 }
 
+export interface ShowcaseTabLink {
+  label: string;
+  href: string;
+}
+
 /**
- * Reusable scene configuration powering the homepage editorial Hero demo.
- * Supports swapping in additional interactive product captures (e.g.
- * "Проверка сайта перед релизом" with user-visible screen vs server failure card)
- * without changing layout or animation code.
+ * Reusable scene configuration powering the homepage editorial Hero showcase.
  */
 export interface ShowcaseSceneConfig {
   id: string;
   projectName: string;
   browserUrl: string;
+  cardPosition?: "left" | "right";
   layerLabels: {
     screen: string;
     anchor: string;
     note: string;
   };
   screenshotSrc: string;
+  screenshotAfterSrc?: string;
   screenshotAlt: string;
   badgeBefore: string;
   badgeAfter: string;
@@ -43,12 +47,16 @@ export interface ShowcaseSceneConfig {
     afterStateLabel: string;
     headlineBefore: string;
     headlineAfter: string;
+    subtitleBefore?: string;
+    subtitleAfter?: string;
+    traceSequence?: string;
     idleHint: string;
     toggleToAfterLabel: string;
     toggleToBeforeLabel: string;
     wipeSliderLabel: string;
     detailsToggleLabel: string;
     technicalDetails: ShowcaseTechDetail[];
+    tabLinks?: ShowcaseTabLink[];
   };
   links: {
     howItWorksHref: string;

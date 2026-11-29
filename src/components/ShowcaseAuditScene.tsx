@@ -27,12 +27,11 @@ interface ShowcaseAuditSceneProps {
 }
 
 /**
- * Reusable interactive UI-audit stage:
- * - Static finished composition on first paint (captured screen, DOM anchor outline,
- *   one amber pin, leader line, and calm proof slot)
- * - Sequential open -> Before/After clip-path comparison changing BOTH highlighted
- *   screenshot zone and result explanation
- * - Collapsible <details> keeps technical IDs cleanly out of sight until expanded
+ * Reusable interactive UI-audit showcase:
+ * - Static finished composition on load (screen capture, DOM highlight,
+ *   single amber pin, SVG leader line, and calm proof card)
+ * - Sequential open -> Before/After switch updating screenshot/highlight & result
+ * - Direct deep links into additional auditor report tabs + collapsible <details>
  */
 export function ShowcaseAuditScene({
   config,
@@ -77,6 +76,9 @@ export function ShowcaseAuditScene({
   };
 
   const activeBox = isFixed ? config.targetBoxAfter : config.targetBoxBefore;
+  const activeImgSrc =
+    isFixed && config.screenshotAfterSrc ? config.screenshotAfterSrc : config.screenshotSrc;
+  const isLeftCard = config.cardPosition === "left";
 
   return (
     <div id="hero-slice-stage" className="space-y-4">
@@ -144,7 +146,7 @@ export function ShowcaseAuditScene({
                 className="relative aspect-[16/10] w-full select-none bg-[#F8FAFC]"
               >
                 <Image
-                  src={config.screenshotSrc}
+                  src={activeImgSrc}
                   alt={config.screenshotAlt}
                   width={1280}
                   height={800}
@@ -219,7 +221,7 @@ export function ShowcaseAuditScene({
                   onClick={onActivatePin}
                   aria-expanded={explained}
                   style={{ left: `${config.pin.leftPct}%`, top: `${config.pin.topPct}%` }}
-                  className={`ui-transition absolute z-20 inline-flex min-h-[36px] -translate-x-8 -translate-y-[115%] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold shadow-xl hover:scale-105 focus-visible:scale-105 ${
+                  className={`ui-transition absolute z-20 inline-flex min-h-[36px] translate-x-1 -translate-y-[115%] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold shadow-xl hover:scale-105 focus-visible:scale-105 ${
                     isFixed
                       ? "border-emerald-400/75 bg-[#0D1321]/95 text-[#F4F0E8]"
                       : "border-[#FFB45B]/75 bg-[#0D1321]/95 text-[#F4F0E8]"
@@ -245,7 +247,11 @@ export function ShowcaseAuditScene({
                   className="pointer-events-none absolute inset-0 z-10 h-full w-full"
                 >
                   <path
-                    d={`M ${config.pin.leftPct} ${config.pin.topPct} L ${config.pin.leftPct} ${config.pin.leaderTargetYPct} L ${config.pin.leaderTargetXPct} ${config.pin.leaderTargetYPct}`}
+                    d={
+                      isLeftCard
+                        ? `M ${config.pin.leftPct} ${config.pin.topPct + 3} L 45 ${config.pin.topPct + 3} L 45 ${config.pin.leaderTargetYPct} L ${config.pin.leaderTargetXPct} ${config.pin.leaderTargetYPct}`
+                        : `M ${config.pin.leftPct} ${config.pin.topPct} L ${config.pin.leftPct} ${config.pin.leaderTargetYPct} L ${config.pin.leaderTargetXPct} ${config.pin.leaderTargetYPct}`
+                    }
                     fill="none"
                     stroke={isFixed ? "#34D399" : "#FFB45B"}
                     strokeWidth="0.45"
@@ -260,10 +266,12 @@ export function ShowcaseAuditScene({
                   />
                 </svg>
 
-                {/* Layer 3: Calm Floating Evidence Card (One Action at Idle, Expanded Proof & Collapsible Tech IDs on Click) */}
+                {/* Layer 3: Floating Evidence Card */}
                 <div
                   data-testid="showcase-proof-card"
-                  className="slice-layer-3 absolute bottom-3 right-3 z-20 w-[44%] min-w-[295px] rounded-xl border border-[#FFB45B]/45 bg-[#0D1321]/95 p-3.5 text-[#F4F0E8] shadow-2xl backdrop-blur-md"
+                  className={`slice-layer-3 absolute bottom-3 z-20 w-[46%] min-w-[305px] rounded-xl border border-[#FFB45B]/45 bg-[#0D1321]/95 p-3.5 text-[#F4F0E8] shadow-2xl backdrop-blur-md ${
+                    isLeftCard ? "left-3" : "right-3"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -284,12 +292,23 @@ export function ShowcaseAuditScene({
                     <div className="mt-2 space-y-2">
                       <p
                         data-testid="showcase-result-copy"
-                        className="font-display text-sm font-bold leading-snug text-[#F4F0E8]"
+                        className="font-display text-sm font-bold leading-snug text-[#F4F0E8] sm:text-base"
                       >
                         {isFixed ? config.proof.headlineAfter : config.proof.headlineBefore}
                       </p>
 
-                      {/* Accessible Before / After Slider */}
+                      {(isFixed ? config.proof.subtitleAfter : config.proof.subtitleBefore) && (
+                        <p className="text-[11px] leading-snug text-[#D8D3C9]">
+                          {isFixed ? config.proof.subtitleAfter : config.proof.subtitleBefore}
+                        </p>
+                      )}
+
+                      {config.proof.traceSequence && (
+                        <p className="rounded bg-[#151D30] px-2 py-1 font-mono text-[9.5px] text-[#FFB45B]">
+                          {config.proof.traceSequence}
+                        </p>
+                      )}
+
                       <input
                         type="range"
                         min={0}
@@ -334,6 +353,22 @@ export function ShowcaseAuditScene({
                         </a>
                       </div>
 
+                      {config.proof.tabLinks && config.proof.tabLinks.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono text-[10px]">
+                          {config.proof.tabLinks.map((lnk) => (
+                            <a
+                              key={lnk.href}
+                              href={lnk.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded border border-[#F4F0E8]/18 bg-[#151D30] px-2 py-0.5 text-[#E3DFD6] hover:border-[#FFB45B]/55 hover:text-[#FFB45B]"
+                            >
+                              {lnk.label} ↗
+                            </a>
+                          ))}
+                        </div>
+                      )}
+
                       <details
                         data-testid="showcase-tech-details"
                         className="rounded-lg border border-[#F4F0E8]/12 bg-[#151D30]/80 px-2.5 py-1.5 text-[11px]"
@@ -353,9 +388,14 @@ export function ShowcaseAuditScene({
                       </details>
                     </div>
                   ) : (
-                    <p className="mt-2 text-xs leading-relaxed text-[#D8D3C9]">
-                      {config.proof.idleHint}
-                    </p>
+                    <div className="mt-2 space-y-1.5">
+                      <p className="font-display text-sm font-bold text-[#F4F0E8]">
+                        {config.proof.headlineBefore}
+                      </p>
+                      <p className="text-xs leading-relaxed text-[#D8D3C9]">
+                        {config.proof.idleHint}
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -364,7 +404,7 @@ export function ShowcaseAuditScene({
         </div>
       </div>
 
-      {/* Mobile (< md, 390px) Zoomed Interactive Form Slice */}
+      {/* Mobile (< md, 390px) Zoomed Interactive Stage */}
       <div className="space-y-3 md:hidden">
         {renderMobileStage({
           isFixed,

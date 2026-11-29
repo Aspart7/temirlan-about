@@ -328,9 +328,9 @@ body[data-view="brief"] :focus-visible {
     margin-top: 6px !important;
   }
 
-  .print-full-span .sm\:grid-cols-2 {
+  .print-full-span .md\:grid-cols-3 {
     display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 6px !important;
     margin-top: 6px !important;
   }

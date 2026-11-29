@@ -10,9 +10,18 @@ export const LOCALES: { code: Locale; label: string; native: string }[] = [
 ];
 
 export const LIVE_FUNNELLENS_URL = "https://funnellens-pied.vercel.app";
+export const LIVE_PRE_RELEASE_URL = "https://pre-release-auditor.vercel.app";
+export const PRE_RELEASE_REPO_URL = "https://github.com/Aspart7/pre-release-auditor";
 
 export function buildDeepLinkReportUrl(locale: Locale): string {
   return `${LIVE_FUNNELLENS_URL}/audit/ledgerlane?lang=${locale}&issue=friction.fields`;
+}
+
+export function buildPreReleaseDemoUrl(
+  tab: "logic" | "security" | "params" = "logic",
+  version: "original" | "fixed" = "original"
+): string {
+  return `${LIVE_PRE_RELEASE_URL}/?demo=1&tab=${tab}&version=${version}`;
 }
 
 export function getCvPath(cvLang: CvLang): string {
@@ -156,6 +165,34 @@ export interface LocaleContent {
     clockLabel: string;
     telegramStatus: string;
     viewCommit: string;
+  };
+  preReleaseDemo: {
+    projectName: string;
+    browserUrl: string;
+    layerScreen: string;
+    layerDom: string;
+    layerNote: string;
+    pinQuestion: string;
+    beforeBadge: string;
+    afterBadge: string;
+    beforeStateLabel: string;
+    afterStateLabel: string;
+    headlineBefore: string;
+    headlineAfter: string;
+    subtitleBefore: string;
+    subtitleAfter: string;
+    traceSequence: string;
+    idleHint: string;
+    toggleToAfterLabel: string;
+    toggleToBeforeLabel: string;
+    openFullReportLabel: string;
+    tabSecurityLabel: string;
+    tabParamsLabel: string;
+    detailsToggleLabel: string;
+    howItWorksLabel: string;
+    repoLabel: string;
+    mobileBannerText: string;
+    mobileFormTitle: string;
   };
   funnelDemo: {
     eyebrow: string;
@@ -491,10 +528,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI Product & Security · 3 курс AITU · Астана",
       name: "Темирлан Рахым",
       intro:
-        "Делаю AI-инструменты для веба. Мой FunnelLens привязывает замечания к реальным элементам страницы и показывает, что поменять.",
+        "Делаю инструменты проверки сайтов и AI-сервисы. Аудитор «Проверка сайта перед релизом» проверяет форму в Playwright, изолированное хранилище, API-контракт и HTTP-заголовки.",
       introMobile:
-        "Делаю веб-сервисы с AI: FunnelLens находит трение на странице и привязывает правку к реальному полю.",
-      ctaPrimary: "Попробовать FunnelLens",
+        "Делаю веб-сервисы и аудитор «Проверка сайта перед релизом»: ловит потерю заявок, утечки API и слабые заголовки.",
+      ctaPrimary: "Попробовать аудит",
       ctaTelegram: "Написать в Telegram",
       ctaBrief: "Для рекрутера",
       ctaGithub: "GitHub @Aspart7",
@@ -502,9 +539,9 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "Email tamerlanrakhim135@gmail.com скопирован",
       copiedTelegram: "Telegram @yobxes скопирован",
       location: "Астана · Удалённо",
-      layerScreen: "Слой 01 · Захват LedgerLane",
-      layerDom: "Слой 02 · Границы DOM-узла",
-      layerNote: "Слой 03 · Доказательство и правка",
+      layerScreen: "Слой 01 · Захват стенда Playwright",
+      layerDom: "Слой 02 · Сообщение «Заявка отправлена»",
+      layerNote: "Слой 03 · 0 vs 1 в хранилище",
       pinCtaHint: "Нажмите на пин, чтобы открыть доказательство →",
     },
     activity: {
@@ -517,6 +554,37 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       clockLabel: "Астана (UTC+5)",
       telegramStatus: "Отвечаю в Telegram @yobxes",
       viewCommit: "Коммит",
+    },
+    preReleaseDemo: {
+      projectName: "Проверка сайта перед релизом · Kaspian Flow",
+      browserUrl: "pre-release-auditor.vercel.app/?demo=1&version=original",
+      layerScreen: "Слой 01 · Захват стенда Playwright",
+      layerDom: "Слой 02 · Баннер «Заявка отправлена»",
+      layerNote: "Слой 03 · 0 vs 1 запись в хранилище",
+      pinQuestion: "Почему заявка пропала?",
+      beforeBadge: "Запись тестового прогона",
+      afterBadge: "Исправленный релиз",
+      beforeStateLabel: "До (original)",
+      afterStateLabel: "После (fixed)",
+      headlineBefore: "Ожидали 1 заявку · Сохранено 0",
+      headlineAfter: "Ожидали 1 заявку · Сохранено 1",
+      subtitleBefore:
+        "Интерфейс показывает зелёное «Заявка отправлена», но POST /api/stand/original/leads теряет запись (0 записей в изолированном хранилище).",
+      subtitleAfter:
+        "После исправления Playwright отправляет форму, и appendLead() сохраняет ровно 1 запись в изолированном хранилище.",
+      traceSequence: "Отправили форму → UI: OK → В базе: 0 (original) vs 1 (fixed)",
+      idleHint:
+        "Нажмите на янтарный пин у зелёного баннера «Заявка отправлена», чтобы увидеть причину тихой потери заявки.",
+      toggleToAfterLabel: "Проверить исправленную версию",
+      toggleToBeforeLabel: "Вернуться к исходной версии",
+      openFullReportLabel: "Открыть полный отчёт аудитора ↗",
+      tabSecurityLabel: "Уязвимости: API и minimist",
+      tabParamsLabel: "Параметры: cookie, CSP, nosniff",
+      detailsToggleLabel: "Технические детали проверки",
+      howItWorksLabel: "Ниже — кейс FunnelLens (DOM-маппинг) ↓",
+      repoLabel: "GitHub аудитора ↗",
+      mobileBannerText: "Заявка отправлена",
+      mobileFormTitle: "Стенд Kaspian Flow · Проверка логики формы",
     },
     funnelDemo: {
       eyebrow: "Интерактивный пример · без регистрации и вызова Gemini",
@@ -883,6 +951,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       keyProjects: [
         {
+          id: "pre-release-auditor",
+          title: "Проверка сайта перед релизом",
+          period: "2026 · Next.js 15 / Playwright / TypeScript",
+          badge: "6 проверок (3 типа)",
+          oneLineContribution:
+            "Находит тихую потерю заявок, утечки полей API и слабые HTTP-заголовки до выката. Реализовал стенд Kaspian Flow (original/fixed), прогон Playwright по изолированному хранилищу (0 → 1), сверку кода API/lockfile и 3 live HTTP-правила (4 unit-теста).",
+          proofLabel: "Открыть демо ↗",
+          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          secondaryProofLabel: "Посмотреть код ↗",
+          secondaryProofUrl: PRE_RELEASE_REPO_URL,
+          details: [
+            "Уязвимости: лишние internalRiskNotes и adminWebhookToken + minimist@1.2.5 (GHSA-xvch-5gv4-984h). Логика: 0 → 1 запись. Параметры: Set-Cookie, CSP и nosniff.",
+          ],
+        },
+        {
           id: "funnellens",
           title: "FunnelLens",
           period: "2026 · Next.js 15 / Playwright / Gemini",
@@ -978,7 +1061,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "Переключить в режим «Портфолио»",
         switchBrief: "Переключить в режим «Для рекрутера» (HR)",
-        jumpFunnellens: "Hero — 3D разрез интерфейса и DOM-сканер",
+        jumpFunnellens: "Hero — Проверка сайта перед релизом (0 → 1 заявка)",
         jumpActivity: "Последняя инженерная активность (GitHub + Астана)",
         jumpDomPipeline: "Попробуй сломать пин (1280 → 390) и пайплайн",
         openFullReport: "Открыть отчёт friction.fields в FunnelLens",
@@ -1032,10 +1115,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI Product & Security · 3rd-Year AITU · Astana",
       name: "Temirlan Rakhym",
       intro:
-        "I build AI tools for the web. My FunnelLens anchors critiques to real DOM elements on the page and shows exact fixes.",
+        "I build web tools and verification systems. Pre-Release Site Auditor checks lead forms in Playwright, isolated storage persistence, API contracts, and live HTTP headers.",
       introMobile:
-        "I build AI web tools: FunnelLens catches interface friction and ties fixes to real fields.",
-      ctaPrimary: "Try FunnelLens",
+        "I build web tools and Pre-Release Site Auditor: catches silent lead loss, API leaks, and weak headers before release.",
+      ctaPrimary: "Try live auditor",
       ctaTelegram: "Message on Telegram",
       ctaBrief: "For Recruiter",
       ctaGithub: "GitHub @Aspart7",
@@ -1043,10 +1126,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "Copied tamerlanrakhim135@gmail.com",
       copiedTelegram: "Copied Telegram @yobxes",
       location: "Astana · Remote",
-      layerScreen: "Layer 01 · LedgerLane Capture",
-      layerDom: "Layer 02 · Real DOM Anchor",
-      layerNote: "Layer 03 · Proof & Fix",
-      pinCtaHint: "Click the pin to inspect why →",
+      layerScreen: "Layer 01 · Playwright Stand Capture",
+      layerDom: "Layer 02 · Green “Request sent” Banner",
+      layerNote: "Layer 03 · 0 vs 1 Stored Record",
+      pinCtaHint: "Click the pin to inspect proof →",
     },
     activity: {
       eyebrow: "Real telemetry · GitHub REST API (ISR 3600s)",
@@ -1057,6 +1140,37 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       clockLabel: "Astana (UTC+5)",
       telegramStatus: "Replying on Telegram @yobxes",
       viewCommit: "Commit",
+    },
+    preReleaseDemo: {
+      projectName: "Pre-Release Site Auditor · Kaspian Flow",
+      browserUrl: "pre-release-auditor.vercel.app/?demo=1&version=original",
+      layerScreen: "Layer 01 · Playwright Stand Capture",
+      layerDom: "Layer 02 · “Заявка отправлена” Banner",
+      layerNote: "Layer 03 · 0 vs 1 Record in Storage",
+      pinQuestion: "Why did the lead vanish?",
+      beforeBadge: "Recorded Playwright run",
+      afterBadge: "Fixed release build",
+      beforeStateLabel: "Before (original)",
+      afterStateLabel: "After (fixed)",
+      headlineBefore: "Expected 1 lead · Saved 0",
+      headlineAfter: "Expected 1 lead · Saved 1",
+      subtitleBefore:
+        "The UI renders a green “Заявка отправлена” banner, yet POST /api/stand/original/leads drops the payload (0 records in isolated storage).",
+      subtitleAfter:
+        "On the fixed build, Playwright submits the form and appendLead() persists exactly 1 record in isolated storage.",
+      traceSequence: "Form submitted → UI: OK → Store: 0 (original) vs 1 (fixed)",
+      idleHint:
+        "Click the amber pin on the green confirmation banner to reveal the silent lead-loss trace.",
+      toggleToAfterLabel: "Check fixed version",
+      toggleToBeforeLabel: "Return to original version",
+      openFullReportLabel: "Open full auditor report ↗",
+      tabSecurityLabel: "Vulnerabilities: API & minimist",
+      tabParamsLabel: "Parameters: cookie, CSP, nosniff",
+      detailsToggleLabel: "Check technical details",
+      howItWorksLabel: "Scroll to FunnelLens case below ↓",
+      repoLabel: "Auditor GitHub ↗",
+      mobileBannerText: "Заявка отправлена",
+      mobileFormTitle: "Kaspian Flow Stand · Lead Logic Check",
     },
     funnelDemo: {
       eyebrow: "Interactive Sample · no login or Gemini call required",
@@ -1335,6 +1449,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       keyProjects: [
         {
+          id: "pre-release-auditor",
+          title: "Pre-Release Site Auditor",
+          period: "2026 · Next.js 15 / Playwright / TypeScript",
+          badge: "6 checks (3 types)",
+          oneLineContribution:
+            "Catches silent lead loss, API payload leaks, and weak HTTP headers before release. Built dual Kaspian Flow stand (original/fixed), isolated Playwright store check (0 → 1), source/lockfile diffing, and 3 live HTTP header rules (4 unit tests).",
+          proofLabel: "Open live demo ↗",
+          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          secondaryProofLabel: "View code ↗",
+          secondaryProofUrl: PRE_RELEASE_REPO_URL,
+          details: [
+            "Vulnerabilities: internalRiskNotes + adminWebhookToken leak & minimist@1.2.5 (GHSA-xvch-5gv4-984h). Logic: 0 → 1 lead. Params: Set-Cookie, CSP & nosniff.",
+          ],
+        },
+        {
           id: "funnellens",
           title: "FunnelLens",
           period: "2026 · Next.js 15 / Playwright / Gemini",
@@ -1430,7 +1559,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "Switch to Portfolio view",
         switchBrief: "Switch to Recruiter Brief (HR) view",
-        jumpFunnellens: "Hero — Self-audit DOM scanner & 3D Slice",
+        jumpFunnellens: "Hero — Pre-Release Site Auditor (0 → 1 lead)",
         jumpActivity: "Recent Engineering Activity (GitHub + Astana)",
         jumpDomPipeline: "Break-the-pin test (1280 → 390) & pipeline",
         openFullReport: "Open friction.fields report in FunnelLens",
@@ -1484,10 +1613,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI Product & Security · AITU 3-курс · Астана",
       name: "Темірлан Рахым",
       intro:
-        "Вебке арналған AI-құралдар жасаймын. Менің FunnelLens сервисім ескертуді беттің нақты элементіне байлап, нені түзету керегін көрсетеді.",
+        "Веб-қызметтер мен тексеру құралдарын жасаймын. «Релиз алдындағы сайт аудиторы» Playwright арқылы форманы, оқшауланған сақтау орнын, API келісімшартын және HTTP тақырыптарын тексереді.",
       introMobile:
-        "Вебке арналған AI-құралдар жасаймын: FunnelLens мәселені нақты өріске байлап көрсетеді.",
-      ctaPrimary: "FunnelLens-ті көру",
+        "Веб-сервистер мен релиз аудиторын жасаймын: өтінім жоғалуын, API ағып кетуін және әлсіз тақырыптарды анықтайды.",
+      ctaPrimary: "Аудиторды көру",
       ctaTelegram: "Telegram-ға жазу",
       ctaBrief: "Рекрутерге",
       ctaGithub: "GitHub @Aspart7",
@@ -1495,10 +1624,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "Email көшірілді",
       copiedTelegram: "Telegram @yobxes көшірілді",
       location: "Астана · Қашықтан",
-      layerScreen: "01-қабат · LedgerLane кадры",
-      layerDom: "02-қабат · DOM шекарасы",
-      layerNote: "03-қабат · Дәлел мен шешім",
-      pinCtaHint: "Себебін ашу үшін пинді басыңыз →",
+      layerScreen: "01-қабат · Playwright стенд кадры",
+      layerDom: "02-қабат · «Заявка отправлена» баннері",
+      layerNote: "03-қабат · Сақтау орнында 0 vs 1",
+      pinCtaHint: "Дәлелді ашу үшін пинді басыңыз →",
     },
     activity: {
       eyebrow: "Симуляция емес · GitHub REST API (ISR 3600с)",
@@ -1509,6 +1638,37 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       clockLabel: "Астана (UTC+5)",
       telegramStatus: "Telegram @yobxes-те жауап беремін",
       viewCommit: "Коммит",
+    },
+    preReleaseDemo: {
+      projectName: "Релиз алдындағы аудит · Kaspian Flow",
+      browserUrl: "pre-release-auditor.vercel.app/?demo=1&version=original",
+      layerScreen: "01-қабат · Playwright стенд кадры",
+      layerDom: "02-қабат · «Заявка отправлена» баннері",
+      layerNote: "03-қабат · Базада 0 vs 1 жазба",
+      pinQuestion: "Өтінім қайда жоғалды?",
+      beforeBadge: "Тест прогонының жазбасы",
+      afterBadge: "Түзетілген релиз",
+      beforeStateLabel: "Дейін (original)",
+      afterStateLabel: "Кейін (fixed)",
+      headlineBefore: "1 өтінім күттік · Сақталғаны 0",
+      headlineAfter: "1 өтінім күттік · Сақталғаны 1",
+      subtitleBefore:
+        "Интерфейс жасыл «Заявка отправлена» хабарламасын көрсетеді, бірақ POST /api/stand/original/leads өтінімді сақтамайды (0 жазба).",
+      subtitleAfter:
+        "Түзетілген нұсқада Playwright форманы жібереді, ал appendLead() оқшауланған сақтау орнына дәл 1 жазба сақтайды.",
+      traceSequence: "Форма жіберілді → UI: OK → База: 0 (original) vs 1 (fixed)",
+      idleHint:
+        "Өтінімнің неліктен жоғалғанын көру үшін «Заявка отправлена» баннеріндегі янтарь пинді басыңыз.",
+      toggleToAfterLabel: "Түзетілген нұсқаны тексеру",
+      toggleToBeforeLabel: "Бастапқы нұсқаға оралу",
+      openFullReportLabel: "Аудитордың толық есебі ↗",
+      tabSecurityLabel: "Осалдықтар: API және minimist",
+      tabParamsLabel: "Параметрлер: cookie, CSP, nosniff",
+      detailsToggleLabel: "Тексеру детальдары",
+      howItWorksLabel: "Төменде — FunnelLens кейсі ↓",
+      repoLabel: "Аудитор GitHub ↗",
+      mobileBannerText: "Заявка отправлена",
+      mobileFormTitle: "Kaspian Flow стенді · Логика тексерісі",
     },
     funnelDemo: {
       eyebrow: "Интерактивті мысал · тіркелусіз және Gemini-сіз",
@@ -1787,6 +1947,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       keyProjects: [
         {
+          id: "pre-release-auditor",
+          title: "Релиз алдындағы сайт аудиторы",
+          period: "2026 · Next.js 15 / Playwright / TypeScript",
+          badge: "6 тексеріс (3 түрі)",
+          oneLineContribution:
+            "Релизге дейін өтінім жоғалуын, API өрістерінің ағып кетуін және әлсіз HTTP тақырыптарын табады. Kaspian Flow стендін (original/fixed), Playwright оқшауланған база тексерісін (0 → 1), код/lockfile талдауын және 3 live HTTP ережесін іске асырдым (4 тест).",
+          proofLabel: "Демоны ашу ↗",
+          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          secondaryProofLabel: "Кодты көру ↗",
+          secondaryProofUrl: PRE_RELEASE_REPO_URL,
+          details: [
+            "Осалдықтар: internalRiskNotes + adminWebhookToken және minimist@1.2.5 (GHSA-xvch-5gv4-984h). Логика: 0 → 1. Параметрлер: Set-Cookie, CSP, nosniff.",
+          ],
+        },
+        {
           id: "funnellens",
           title: "FunnelLens",
           period: "2026 · Next.js 15 / Playwright / Gemini",
@@ -1874,7 +2049,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "«Портфолио» режиміне ауысу",
         switchBrief: "«Рекрутерге» (HR) режиміне ауысу",
-        jumpFunnellens: "Hero — DOM сканері мен 3D қима",
+        jumpFunnellens: "Hero — Релиз алдындағы сайт аудиторы (0 → 1)",
         jumpActivity: "Соңғы инженерлік белсенділік (GitHub + Астана)",
         jumpDomPipeline: "Пинді бұзып көр (1280 → 390) және ағын",
         openFullReport: "FunnelLens-те friction.fields есебін ашу",
@@ -1928,10 +2103,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       eyebrow: "AI 产品与安全方向 · AITU 大三 · 阿斯塔纳",
       name: "Temirlan Rakhym（铁木尔兰）",
       intro:
-        "我专注于开发实用型 Web AI 工具。FunnelLens 将诊断直接锚定到真实页面 DOM 节点，并给出可直接落地的修复方案。",
+        "我开发 Web 应用与发布前质量审计工具。「发布前网站审计器」通过 Playwright 校验表单提交与隔离存储持久化，同时审计 API 契约与实时 HTTP 安全响应头。",
       introMobile:
-        "专注开发实用型 Web AI 工具：FunnelLens 定位界面流失点并给出字段级修复方案。",
-      ctaPrimary: "体验 FunnelLens",
+        "开发 Web 应用与发布前审计工具：上线前捕获静默丢单、API 字段泄露与弱安全响应头。",
+      ctaPrimary: "体验审计器",
       ctaTelegram: "Telegram 联系我",
       ctaBrief: "招聘简报",
       ctaGithub: "GitHub @Aspart7",
@@ -1939,10 +2114,10 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       copiedEmail: "已复制邮箱",
       copiedTelegram: "已复制 @yobxes",
       location: "阿斯塔纳 · 远程",
-      layerScreen: "第 01 层 · LedgerLane 实屏",
-      layerDom: "第 02 层 · DOM 节点锚定",
-      layerNote: "第 03 层 · 证据与修复",
-      pinCtaHint: "点击图钉查看问题原因 →",
+      layerScreen: "第 01 层 · Playwright 演练场截图",
+      layerDom: "第 02 层 · 绿色「Заявка отправлена」提示",
+      layerNote: "第 03 层 · 存储记录 0 vs 1",
+      pinCtaHint: "点击图钉查看静默丢单证据 →",
     },
     activity: {
       eyebrow: "真实提交 · GitHub REST API (ISR 3600s)",
@@ -1953,6 +2128,36 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       clockLabel: "阿斯塔纳 (UTC+5)",
       telegramStatus: "Telegram @yobxes 在线回复",
       viewCommit: "提交",
+    },
+    preReleaseDemo: {
+      projectName: "发布前网站审计器 · Kaspian Flow",
+      browserUrl: "pre-release-auditor.vercel.app/?demo=1&version=original",
+      layerScreen: "第 01 层 · Playwright 演练场截图",
+      layerDom: "第 02 层 · 「Заявка отправлена」提示条",
+      layerNote: "第 03 层 · 隔离存储 0 vs 1 条",
+      pinQuestion: "为什么表单没有落库？",
+      beforeBadge: "Playwright 回放记录",
+      afterBadge: "修复后发布版",
+      beforeStateLabel: "修复前 (original)",
+      afterStateLabel: "修复后 (fixed)",
+      headlineBefore: "预期 1 条申请 · 实际存储 0",
+      headlineAfter: "预期 1 条申请 · 实际存储 1",
+      subtitleBefore:
+        "前端显示绿色「Заявка отправлена」，但 POST /api/stand/original/leads 静默丢弃请求（隔离存储仅 0 条记录）。",
+      subtitleAfter:
+        "修复版中 Playwright 提交表单后，appendLead() 在隔离存储中准确写入 1 条记录。",
+      traceSequence: "提交表单 → UI 提示成功 → 存储结果：0 (原版) vs 1 (修复版)",
+      idleHint: "点击绿色提示条旁的琥珀色图钉，查看丢单调用链与修复前后对比。",
+      toggleToAfterLabel: "检测修复版",
+      toggleToBeforeLabel: "切回原版问题场景",
+      openFullReportLabel: "打开完整审计报告 ↗",
+      tabSecurityLabel: "安全漏洞：API 契约与 minimist",
+      tabParamsLabel: "站点参数：Cookie、CSP 与 nosniff",
+      detailsToggleLabel: "查看技术检测详情",
+      howItWorksLabel: "下方查看 FunnelLens DOM 锚定案例 ↓",
+      repoLabel: "审计器 GitHub ↗",
+      mobileBannerText: "Заявка отправлена",
+      mobileFormTitle: "Kaspian Flow 演练场 · 表单逻辑核验",
     },
     funnelDemo: {
       eyebrow: "交互演示 · 无需登录或调用 Gemini",
@@ -2230,6 +2435,21 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       keyProjects: [
         {
+          id: "pre-release-auditor",
+          title: "发布前网站审计器",
+          period: "2026 · Next.js 15 / Playwright / TypeScript",
+          badge: "6 项检测（3 类）",
+          oneLineContribution:
+            "上线前捕获表单静默丢单、API 内部字段泄露与弱安全响应头。构建 Kaspian Flow 双版本演练场、Playwright 隔离存储校验 (0 → 1)、源码/依赖审计及 3 项实时 HTTP 检测（4 项单测）。",
+          proofLabel: "打开演示 ↗",
+          proofUrl: buildPreReleaseDemoUrl("logic", "original"),
+          secondaryProofLabel: "查看代码 ↗",
+          secondaryProofUrl: PRE_RELEASE_REPO_URL,
+          details: [
+            "漏洞：internalRiskNotes + adminWebhookToken 泄露及 minimist@1.2.5 (GHSA-xvch-5gv4-984h)；逻辑：0 → 1；参数：Set-Cookie、CSP、nosniff。",
+          ],
+        },
+        {
           id: "funnellens",
           title: "FunnelLens",
           period: "2026 · Next.js 15 / Playwright / Gemini",
@@ -2317,7 +2537,7 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       items: {
         switchPortfolio: "切换到「作品集」模式",
         switchBrief: "切换到「招聘简报」模式 (HR)",
-        jumpFunnellens: "封面 — 自检 DOM 扫描与 3 层剖面",
+        jumpFunnellens: "封面 — 发布前网站审计器（0 → 1 留资）",
         jumpActivity: "近期工程动态 (GitHub + 阿斯塔纳)",
         jumpDomPipeline: "试着弄歪图钉 (1280 → 390) 与数据流",
         openFullReport: "在 FunnelLens 打开 friction.fields 报告",

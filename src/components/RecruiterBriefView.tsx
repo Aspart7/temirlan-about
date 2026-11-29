@@ -285,7 +285,7 @@ export function RecruiterBriefView({
           )}
 
           {/* Secondary Verified Projects */}
-          <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3.5 grid gap-3 md:grid-cols-3">
             {secondaryProjects.map((project) => {
               const isExpanded = Boolean(expandedIds[project.id]);
               const isHashProof = project.proofUrl.startsWith("#");

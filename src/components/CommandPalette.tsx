@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   buildDeepLinkReportUrl,
+  buildPreReleaseDemoUrl,
   getCvPath,
   LOCALES,
   type Locale,
@@ -106,6 +107,16 @@ export function CommandPalette({
         kind: "section",
         run: () => {
           onSelectView("portfolio", "hero-stage");
+          onClose();
+        },
+      },
+      {
+        id: "proj-prerelease-live",
+        group: palette.groups.projects,
+        label: content.preReleaseDemo.openFullReportLabel,
+        kind: "contact",
+        run: () => {
+          window.open(buildPreReleaseDemoUrl("logic", "original"), "_blank", "noopener,noreferrer");
           onClose();
         },
       },

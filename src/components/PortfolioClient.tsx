@@ -475,13 +475,13 @@ export function PortfolioClient({
           <div>
             <HeroInterfaceSlice
               hero={content.hero}
-              demo={content.funnelDemo}
+              preRelease={content.preReleaseDemo}
               locale={locale}
               onCopyEmail={copyEmail}
               onSwitchToBrief={() => handleSelectView("brief")}
             />
 
-            <DomPipelineWorkbench demo={content.funnelDemo} />
+            <DomPipelineWorkbench demo={content.funnelDemo} locale={locale} />
 
             <DecentrathonChart data={content.decentrathon} />
 

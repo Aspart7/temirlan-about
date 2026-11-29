@@ -79,21 +79,36 @@ try {
 
   const beforeResult = await p.getByTestId("showcase-result-copy").innerText();
   const beforeZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
-  await p.locator("#hero-stage").getByRole("button", { name: /Показать исправление/i }).first().click();
+  assert(
+    beforeResult.includes("Ожидали 1 заявку · Сохранено 0"),
+    `Unexpected beforeResult copy: ${beforeResult}`
+  );
+  await p.locator("#hero-stage").getByRole("button", { name: /Проверить исправленную версию/i }).first().click();
   await p.waitForTimeout(400);
   const afterResult = await p.getByTestId("showcase-result-copy").innerText();
   const afterZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
   assert(beforeZone === "before" && afterZone === "after", `Active highlight did not switch: ${beforeZone}->${afterZone}`);
-  assert(beforeResult !== afterResult, "Proof result copy did not switch on Before -> After");
+  assert(afterResult.includes("Сохранено 1"), `Unexpected afterResult copy: ${afterResult}`);
+
+  const secTabLink = await p
+    .locator("#hero-stage a[href*='pre-release-auditor.vercel.app/?demo=1&tab=security']")
+    .count();
+  const paramsTabLink = await p
+    .locator("#hero-stage a[href*='pre-release-auditor.vercel.app/?demo=1&tab=params']")
+    .count();
+  assert(secTabLink >= 1 && paramsTabLink >= 1, `Missing auditor tab links: sec=${secTabLink}, params=${paramsTabLink}`);
 
   const rangeSlider = p.locator("#hero-slice-stage input[type='range']").first();
   await rangeSlider.focus();
   await p.keyboard.press("ArrowLeft");
   console.log("CHECK_SHOWCASE_BEFORE_AFTER_AND_DETAILS: ok");
 
-  // Assert Break-the-Pin resizer keeps drift <= 2px across 1280 -> 390
+  // Assert FunnelLens #dom-mapping preserves live links + Break-the-Pin resizer keeps drift <= 2px
   const domEl = p.locator("#dom-mapping");
   await domEl.scrollIntoViewIfNeeded();
+  const flLiveLinks = await domEl.locator("a[href*='funnellens-pied.vercel.app']").count();
+  const flRepoLinks = await domEl.locator("a[href*='github.com/Aspart7/funnellens']").count();
+  assert(flLiveLinks >= 1 && flRepoLinks >= 1, `FunnelLens live/repo links missing: ${flLiveLinks}/${flRepoLinks}`);
   for (const w of [1280, 960, 703, 520, 390, 1280]) {
     await domEl.getByTestId("break-pin-slider").fill(String(w));
     await p.waitForTimeout(120);
@@ -150,6 +165,8 @@ try {
       hasQrSvg: Boolean(document.querySelector("[data-testid='brief-qr-code'] svg")),
       qrScreenDisplay: qrStyle,
       has20Plus: document.body.innerText.includes("20+"),
+      hasPreReleaseFirst: document.body.innerText.includes("Pre-Release Site Auditor"),
+      hasFunnelLensPreserved: document.body.innerText.includes("FunnelLens"),
       lang: document.documentElement.lang,
     };
   });
@@ -158,6 +175,8 @@ try {
       briefCheck.hasQrSvg &&
       briefCheck.qrScreenDisplay === "none" &&
       !briefCheck.has20Plus &&
+      briefCheck.hasPreReleaseFirst &&
+      briefCheck.hasFunnelLensPreserved &&
       briefCheck.lang === "en",
     `Brief check failed: ${JSON.stringify(briefCheck)}`
   );
@@ -203,9 +222,9 @@ try {
   });
   await m.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
   assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "Mobile 390 Portfolio overflow");
-  const mobPinVisible = await m.locator("#hero-stage").getByRole("button", { name: /Зачем здесь телефон/i }).isVisible();
-  assert(mobPinVisible, "Mobile LedgerLane zoomed pin not visible");
-  await m.locator("#hero-stage").getByRole("button", { name: /Зачем здесь телефон/i }).tap();
+  const mobPinVisible = await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).isVisible();
+  assert(mobPinVisible, "Mobile Pre-Release Auditor zoomed pin not visible");
+  await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).tap();
   assert(await m.locator("#mobile-explained-card").isVisible(), "Mobile proof card did not open adjacent");
 
   await m.locator("header [aria-label='Переключить режим просмотра']").getByRole("button", { name: "HR" }).tap();

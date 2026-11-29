@@ -13,6 +13,7 @@ export interface EngineeringActivityResult {
 }
 
 const TARGET_REPOS = [
+  "pre-release-auditor",
   "temirlan-about",
   "funnellens",
   "web-security-auditor",
@@ -25,6 +26,22 @@ const TARGET_REPOS = [
  */
 export const FALLBACK_ACTIVITY: EngineeringCommitItem[] = [
   {
+    id: "4884da2",
+    repo: "pre-release-auditor",
+    type: "feat",
+    title: "style: place logic card bottom-left to keep form unobstructed",
+    dateIso: "2026-11-29T12:20:00Z",
+    url: "https://github.com/Aspart7/pre-release-auditor/commit/4884da2ff4f6e3d121579efcdf4d2009d3391cdd",
+  },
+  {
+    id: "57d2c7b",
+    repo: "temirlan-about",
+    type: "feat",
+    title: "Merge PR #6: reusable hero showcase scene, compact nav, clean resume brief",
+    dateIso: "2026-11-29T11:25:00Z",
+    url: "https://github.com/Aspart7/temirlan-about/commit/57d2c7b15314b0531e91b0fb1448e9c518ef8e11",
+  },
+  {
     id: "734271d",
     repo: "funnellens",
     type: "feat",
@@ -33,28 +50,12 @@ export const FALLBACK_ACTIVITY: EngineeringCommitItem[] = [
     url: "https://github.com/Aspart7/funnellens/commit/734271d88c6c1bde6b06dc1887f23b2d4bfb6ea9",
   },
   {
-    id: "11bfe79",
-    repo: "temirlan-about",
-    type: "feat",
-    title: "feat: dark editorial portfolio (#101625/#F4F0E8/#FFB45B), interactive phone demo (#3)",
-    dateIso: "2026-11-28T20:57:44Z",
-    url: "https://github.com/Aspart7/temirlan-about/commit/11bfe79c1763ddabcb4c738565cdfb74244f0080",
-  },
-  {
     id: "cc566ce",
     repo: "funnellens",
     type: "feat",
     title: "feat(integrations): wire Firebase Google Auth, Stripe Test Checkout & Trigger config (#7)",
     dateIso: "2026-11-28T20:35:57Z",
     url: "https://github.com/Aspart7/funnellens/commit/cc566ced617d0a6a9807ad6b9ea0222dcbc86888",
-  },
-  {
-    id: "6128a89",
-    repo: "funnellens",
-    type: "fix",
-    title: "fix(ui): add app icon.svg and prevent LedgerLane pin #1/#2 overlap (#6)",
-    dateIso: "2026-11-28T10:44:42Z",
-    url: "https://github.com/Aspart7/funnellens/commit/6128a89e96a39a81a30557fc0dd123caf1522b9e",
   },
   {
     id: "6bc9d7b",

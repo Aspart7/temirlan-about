@@ -2,14 +2,21 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { LocaleContent, PinStepItem } from "@/data/profile";
+import { ArrowUpRight, Github } from "lucide-react";
+import {
+  buildDeepLinkReportUrl,
+  type Locale,
+  type LocaleContent,
+  type PinStepItem,
+} from "@/data/profile";
 import { useInViewOnce, useIsVisible, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
 
 interface DomPipelineWorkbenchProps {
   demo: LocaleContent["funnelDemo"];
+  locale: Locale;
 }
 
-export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
+export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const frameBoxRef = useRef<HTMLDivElement | null>(null);
   const fieldRef = useRef<HTMLDivElement | null>(null);
@@ -71,14 +78,34 @@ export function DomPipelineWorkbench({ demo }: DomPipelineWorkbenchProps) {
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
         <div className="flex flex-col justify-between gap-4 border-b border-[#101625]/12 pb-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl space-y-1.5">
+          <div className="max-w-2xl space-y-2">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#9A5200]">
-              {demo.zeroAuthTag}
+              FunnelLens · {demo.zeroAuthTag}
             </p>
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#101625] sm:text-4xl">
               {demo.pinStepsHeading}
             </h2>
             <p className="text-sm text-[#4B5264] sm:text-base">{demo.pinStepsSubheading}</p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href={buildDeepLinkReportUrl(locale)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ui-transition inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#101625] px-3 py-1 text-xs font-semibold text-[#F4F0E8] hover:bg-[#1E2942]"
+              >
+                <span>{demo.openFullReport}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#FFB45B]" />
+              </a>
+              <a
+                href="https://github.com/Aspart7/funnellens"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ui-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#101625]/20 bg-white px-3 py-1 font-mono text-xs font-semibold text-[#101625] hover:border-[#9A5200]"
+              >
+                <Github className="h-3.5 w-3.5" />
+                <span>{demo.githubRepo}</span>
+              </a>
+            </div>
           </div>
 
           <div
