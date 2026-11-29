@@ -71,21 +71,13 @@ export function HeroInterfaceSlice({
   const securityTabHref = buildPreReleaseDemoUrl("security", isFixed ? "fixed" : "original", locale);
   const paramsTabHref = buildPreReleaseDemoUrl("params", isFixed ? "fixed" : "original", locale);
 
-  // Mount Canvas overlay cleanly after initial paint
+  // Mount dual-canvas backdrop + foreground X-Ray circle promptly after initial paint
   useEffect(() => {
     if (reducedMotion) {
       setCanvasIdleReady(false);
       return;
     }
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(() => setCanvasIdleReady(true), { timeout: 1400 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(() => setCanvasIdleReady(true), 1000);
+    const timer = window.setTimeout(() => setCanvasIdleReady(true), 60);
     return () => window.clearTimeout(timer);
   }, [reducedMotion]);
 
@@ -216,19 +208,23 @@ export function HeroInterfaceSlice({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-0 h-[460px] w-[540px] rounded-full"
+        className="hero-orb-a pointer-events-none absolute -right-24 top-0 h-[460px] w-[540px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.2), rgba(16, 22, 37, 0) 70%)",
+            "radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.24), rgba(16, 22, 37, 0) 70%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-4 right-[20%] h-[260px] w-[300px] rounded-full"
+        className="hero-orb-b pointer-events-none absolute bottom-4 right-[20%] h-[260px] w-[300px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(255, 180, 91, 0.18), rgba(16, 22, 37, 0) 72%)",
+            "radial-gradient(circle, rgba(255, 180, 91, 0.22), rgba(16, 22, 37, 0) 72%)",
         }}
+      />
+      <div
+        aria-hidden="true"
+        className="hero-edge-beam pointer-events-none absolute inset-x-0 bottom-0 z-20 h-px"
       />
 
       {/* Lazy-Loaded DOM Rect Self-Audit Scanner & 120px X-Ray Lens (No decorative CTA pins) */}
@@ -247,18 +243,19 @@ export function HeroInterfaceSlice({
             <div className="flex items-center gap-3.5 sm:gap-4">
               <div
                 data-audit-target="img · portrait"
+                data-easter-egg="portrait"
                 style={{ viewTransitionName: "candidate-portrait" } as React.CSSProperties}
                 onPointerMove={(e) => {
                   if (reducedMotion || e.pointerType === "touch") return;
                   const r = e.currentTarget.getBoundingClientRect();
-                  const ry = ((e.clientX - r.left) / r.width - 0.5) * 3;
-                  const rx = -((e.clientY - r.top) / r.height - 0.5) * 3;
-                  e.currentTarget.style.transform = `perspective(400px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+                  const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
+                  const rx = -((e.clientY - r.top) / r.height - 0.5) * 6;
+                  e.currentTarget.style.transform = `perspective(420px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.03)`;
                 }}
                 onPointerLeave={(e) => {
                   e.currentTarget.style.transform = "";
                 }}
-                className="portrait-clip-reveal relative h-16 w-[52px] shrink-0 overflow-hidden rounded-xl border border-[#FFB45B]/45 bg-[#151D30] shadow-lg transition-transform duration-200 sm:h-24 sm:w-[76px]"
+                className="group portrait-clip-reveal relative h-16 w-[52px] shrink-0 overflow-hidden rounded-xl border border-[#FFB45B]/50 bg-[#151D30] shadow-lg transition-all duration-200 hover:border-[#38BDF8]/80 hover:shadow-[0_0_24px_rgba(56,189,248,0.28)] sm:h-24 sm:w-[76px]"
               >
                 <Image
                   src="/avatar.jpg"
@@ -268,10 +265,18 @@ export function HeroInterfaceSlice({
                   className="h-full w-full object-cover object-top"
                   priority
                 />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#38BDF8]/0 via-[#38BDF8]/20 to-[#FFB45B]/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                />
               </div>
               <div className="min-w-0 space-y-0.5 sm:space-y-1">
-                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#FFB45B] sm:text-[11px]">
-                  {hero.eyebrow}
+                <p className="inline-flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#FFB45B] sm:text-[11px]">
+                  <span className="relative inline-flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span className="live-beacon-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                  </span>
+                  <span>{hero.eyebrow}</span>
                 </p>
                 <p className="text-xs text-[#B5B1A7]">{hero.location}</p>
               </div>
@@ -279,6 +284,7 @@ export function HeroInterfaceSlice({
 
             <h1
               data-audit-target="h1 · name"
+              data-easter-egg="name"
               aria-label={hero.name}
               style={{ viewTransitionName: "candidate-name" } as React.CSSProperties}
               className="font-display text-3xl font-bold tracking-tight text-[#F4F0E8] sm:text-5xl xl:text-[58px] xl:leading-[1.03]"
@@ -304,6 +310,7 @@ export function HeroInterfaceSlice({
 
             <p
               data-audit-target="p · pitch"
+              data-easter-egg="pitch"
               className="max-w-lg text-sm leading-relaxed text-[#E3DFD6] sm:text-lg"
             >
               <span className="md:hidden">{hero.introMobile}</span>
@@ -315,6 +322,7 @@ export function HeroInterfaceSlice({
               <button
                 type="button"
                 data-audit-target="cta · primary"
+                data-easter-egg="cta-primary"
                 onClick={handleHeroCta}
                 onPointerMove={handleMagnetMove}
                 onPointerLeave={() => setMag1({ x: 0, y: 0 })}
@@ -334,6 +342,7 @@ export function HeroInterfaceSlice({
               <button
                 type="button"
                 data-testid="hero-brief-cta"
+                data-easter-egg="cta-brief"
                 onClick={onSwitchToBrief}
                 className="ui-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FFB45B]/45 bg-[#151D30]/90 px-4 py-2 text-sm font-semibold text-[#F4F0E8] hover:border-[#FFB45B] hover:bg-[#1C2740] sm:min-h-[46px] sm:px-4 sm:py-2.5"
               >
@@ -348,6 +357,7 @@ export function HeroInterfaceSlice({
                 href="https://t.me/yobxes"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-easter-egg="contact-tg"
                 className="ui-transition inline-flex items-center gap-1 font-semibold text-[#F4F0E8] hover:text-[#FFB45B]"
               >
                 <Send className="h-3.5 w-3.5 text-[#FFB45B]" />
@@ -358,6 +368,7 @@ export function HeroInterfaceSlice({
                 href="https://github.com/Aspart7"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-easter-egg="contact-gh"
                 className="ui-transition inline-flex items-center gap-1 font-mono hover:text-[#FFB45B]"
               >
                 <Github className="h-3.5 w-3.5" />
@@ -366,6 +377,7 @@ export function HeroInterfaceSlice({
               <span className="text-[#F4F0E8]/20">·</span>
               <button
                 type="button"
+                data-easter-egg="contact-email"
                 onClick={onCopyEmail}
                 className="ui-transition inline-flex items-center gap-1 font-mono hover:text-[#FFB45B]"
               >

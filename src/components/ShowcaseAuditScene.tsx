@@ -70,8 +70,8 @@ export function ShowcaseAuditScene({
   const handlePointerTilt = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || e.pointerType === "touch") return;
     const r = e.currentTarget.getBoundingClientRect();
-    const ry = ((e.clientX - r.left) / r.width - 0.5) * 3.5;
-    const rx = -((e.clientY - r.top) / r.height - 0.5) * 3.5;
+    const ry = ((e.clientX - r.left) / r.width - 0.5) * 4.5;
+    const rx = -((e.clientY - r.top) / r.height - 0.5) * 4.5;
     setTilt({ rx: Number(rx.toFixed(2)), ry: Number(ry.toFixed(2)) });
   };
 
@@ -108,12 +108,20 @@ export function ShowcaseAuditScene({
             {/* Layer 1: Real Screen Capture */}
             <div className="slice-layer-1 relative overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] shadow-[0_30px_80px_rgba(3,7,18,0.65)]">
               <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  <span className="ml-2 rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600">
-                    {config.browserUrl}
+                <div
+                  data-easter-egg="browser-dots"
+                  className="group flex items-center gap-2"
+                >
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400 transition-transform duration-150 group-hover:scale-125" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400 transition-transform duration-150 group-hover:scale-125" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 transition-transform duration-150 group-hover:scale-125" />
+                  <span className="ml-2 inline-flex items-center gap-1.5 rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isFixed ? "bg-emerald-500" : "bg-amber-500"
+                      }`}
+                    />
+                    <span>{config.browserUrl}</span>
                   </span>
                 </div>
                 <span
@@ -130,6 +138,9 @@ export function ShowcaseAuditScene({
 
               <div
                 ref={wipeBoxRef}
+                data-easter-egg="kaspian-stand"
+                data-easter-state={isFixed ? "after" : "before"}
+                data-xray-zone="stand · kaspian-flow"
                 onPointerDown={(e) => {
                   if (e.target instanceof HTMLElement && e.target.closest("button,a,details,input")) {
                     return;
@@ -142,7 +153,7 @@ export function ShowcaseAuditScene({
                 }}
                 onPointerUp={() => setDraggingWipe(false)}
                 onPointerLeave={() => setDraggingWipe(false)}
-                className="relative aspect-[16/10] w-full select-none bg-[#F8FAFC]"
+                className="relative aspect-[16/10] w-full select-none overflow-hidden bg-[#F8FAFC]"
               >
                 <Image
                   src={activeImgSrc}
@@ -152,6 +163,12 @@ export function ShowcaseAuditScene({
                   className="h-full w-full object-cover"
                   priority
                 />
+                {!reducedMotion && (
+                  <div
+                    aria-hidden="true"
+                    className="showcase-scan-sweep pointer-events-none absolute inset-x-0 top-0 z-10 h-16"
+                  />
+                )}
 
                 {/* Fixed Overlay Layer Clipped via clip-path */}
                 <div
@@ -198,6 +215,7 @@ export function ShowcaseAuditScene({
                 <div className="slice-layer-2 pointer-events-none absolute inset-0 bg-[#0D1321]/6">
                   <div
                     data-testid="showcase-active-zone"
+                    data-xray-zone="dom · lead-banner"
                     data-state={isFixed ? "after" : "before"}
                     style={{
                       left: `${activeBox.leftPct}%`,
@@ -219,6 +237,8 @@ export function ShowcaseAuditScene({
                 <button
                   type="button"
                   data-testid="showcase-main-pin"
+                  data-easter-egg="kaspian-pin"
+                  data-easter-state={isFixed ? "after" : "before"}
                   onClick={onActivatePin}
                   aria-expanded={explained}
                   style={{ left: `${config.pin.leftPct}%`, top: `${config.pin.topPct}%` }}
@@ -283,6 +303,9 @@ export function ShowcaseAuditScene({
                     </div>
                     <div
                       data-testid="desktop-storage-counter"
+                      data-easter-egg="kaspian-counter"
+                      data-easter-state={isFixed ? "after" : "before"}
+                      data-xray-zone="store · counter"
                       className={`ui-transition flex items-center justify-between gap-2.5 rounded-xl border px-2.5 py-1.5 ${
                         isFixed
                           ? "border-emerald-500/45 bg-emerald-950/45 text-emerald-200"

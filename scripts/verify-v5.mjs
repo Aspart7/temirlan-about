@@ -112,6 +112,37 @@ try {
   assert(canvasRectCheck.ok, `Hero canvas rect drift: ${JSON.stringify(canvasRectCheck)}`);
   console.log("CHECK_HERO_DOM_RECTS:", JSON.stringify(canvasRectCheck));
 
+  // Assert X-Ray lens sits at z-30 (above Kaspian Flow z-10) with pointer-events: none & fires hover Easter eggs
+  const xrayCheck = await p.evaluate(() => {
+    const lens = document.querySelector("[data-testid='hero-xray-lens-canvas']");
+    if (!lens) return { ok: false, reason: "Missing hero-xray-lens-canvas" };
+    const cs = window.getComputedStyle(lens);
+    return {
+      ok: cs.zIndex === "30" && cs.pointerEvents === "none",
+      zIndex: cs.zIndex,
+      pointerEvents: cs.pointerEvents,
+    };
+  });
+  assert(xrayCheck.ok, `X-Ray lens overlay invalid: ${JSON.stringify(xrayCheck)}`);
+
+  const standBox = await p.locator("[data-easter-egg='kaspian-stand']").boundingBox();
+  assert(standBox, "Missing kaspian-stand target");
+  await p.mouse.move(standBox.x + standBox.width * 0.35, standBox.y + standBox.height * 0.55);
+  await p.waitForTimeout(180);
+  const standEgg = await p.locator("[data-testid='hero-xray-lens-canvas']").getAttribute("data-active-egg");
+  assert(
+    standEgg === "kaspian-stand" || standEgg === "kaspian-banner",
+    `Expected kaspian hover egg, got ${standEgg}`
+  );
+
+  const portraitBox = await p.locator("[data-easter-egg='portrait']").boundingBox();
+  assert(portraitBox, "Missing portrait easter-egg target");
+  await p.mouse.move(portraitBox.x + portraitBox.width / 2, portraitBox.y + portraitBox.height / 2);
+  await p.waitForTimeout(180);
+  const portraitEgg = await p.locator("[data-testid='hero-xray-lens-canvas']").getAttribute("data-active-egg");
+  assert(portraitEgg === "portrait", `Expected portrait hover egg, got ${portraitEgg}`);
+  console.log("CHECK_HERO_XRAY_OVER_KASPIAN_AND_EGGS: ok", JSON.stringify({ standEgg, portraitEgg }));
+
   // Showcase single pin + collapsible details + Before/After zone + result change + keyboard arrows
   const mainPin = p.getByTestId("showcase-main-pin");
   await mainPin.focus();
