@@ -125,10 +125,15 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
 
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
           <div className="space-y-6 lg:col-span-7">
-            <div className="space-y-2">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#B5B1A7]">
-                {data.teamBadge}
-              </p>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-[#FFB45B]/45 bg-[#FFB45B]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FFB45B]">
+                  {data.teamResultShort}
+                </span>
+                <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                  {data.myContributionShort}
+                </span>
+              </div>
               <p
                 data-testid="decentrathon-kpi-headline"
                 className="font-display text-3xl font-bold tracking-tight tabular-nums text-[#FFB45B] sm:text-5xl"

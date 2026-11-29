@@ -246,7 +246,7 @@ body[data-view="brief"] :focus-visible {
 @media print {
   @page {
     size: A4;
-    margin: 7.5mm 9.5mm;
+    margin: 7mm 8.5mm;
   }
 
   html,
@@ -303,21 +303,36 @@ body[data-view="brief"] :focus-visible {
   }
 
   .print-bento {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  .print-two-col {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
     gap: 6px !important;
     align-items: start !important;
   }
 
-  .print-col-span-2 {
-    grid-column: span 2 !important;
+  .print-two-col > * {
+    grid-column: span 1 !important;
+  }
+
+  .print-two-col > * + * {
+    margin-top: 0 !important;
+  }
+
+  .print-bento > * + *,
+  .print-two-col .space-y-4 > * + * {
+    margin-top: 6px !important;
+  }
+
+  .print-full-span .sm\:grid-cols-2 {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
     gap: 6px !important;
-  }
-
-  .print-col-span-2 > * + * {
-    margin-top: 0 !important;
+    margin-top: 6px !important;
   }
 
   a {

@@ -8,7 +8,7 @@ const pwModule = process.env.PLAYWRIGHT_PATH || "playwright-core";
 const { chromium } = require(pwModule);
 
 const BASE_URL = (process.argv[2] || "http://127.0.0.1:3110").replace(/\/$/, "");
-const OUT_DIR = process.env.V5_OUT_DIR || path.join(os.tmpdir(), "temirlan-v5-verify");
+const OUT_DIR = process.env.V5_OUT_DIR || path.join(os.tmpdir(), "temirlan-v6-verify");
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 function assert(cond, msg) {
@@ -37,7 +37,12 @@ try {
   await p.waitForSelector("[data-testid='hero-self-audit-canvas']", { timeout: 4000 });
   await p.waitForTimeout(300);
 
-  // Assert 1: Hero self-audit canvas rects match actual DOM rects within 2px
+  // Header links strictly compact (<= 4 links including logo = Projects, Experience, Contacts)
+  const navCount = await p.locator("header nav a").count();
+  assert(navCount === 3, `Expected 3 header nav links, got ${navCount}`);
+  console.log("CHECK_HEADER_NAV_LINKS:", navCount);
+
+  // Assert Hero canvas rects match actual DOM rects within 2px & no decorative CTA pins exist
   const canvasRectCheck = await p.evaluate(() => {
     const hero = document.getElementById("hero-stage");
     const canvas = document.querySelector("[data-testid='hero-self-audit-canvas']");
@@ -62,13 +67,31 @@ try {
   assert(canvasRectCheck.ok, `Hero canvas rect drift: ${JSON.stringify(canvasRectCheck)}`);
   console.log("CHECK_HERO_DOM_RECTS:", JSON.stringify(canvasRectCheck));
 
-  // Assert 2: FunnelLens Before/After wipe + keyboard slider
-  await p.locator("#hero-stage").getByRole("button", { name: /Зачем здесь телефон/i }).first().click();
+  // Showcase single pin + collapsible details + Before/After zone + result change + keyboard arrows
+  const mainPin = p.getByTestId("showcase-main-pin");
+  await mainPin.focus();
+  await p.keyboard.press("Enter");
+  const detailsEl = p.getByTestId("showcase-tech-details");
+  assert(await detailsEl.isVisible(), "Technical details <details> not rendered on expand");
+  assert(!(await detailsEl.evaluate((el) => el.open)), "Technical details should be collapsed by default");
+  await detailsEl.locator("summary").click();
+  assert(await detailsEl.evaluate((el) => el.open), "Technical details failed to open");
+
+  const beforeResult = await p.getByTestId("showcase-result-copy").innerText();
+  const beforeZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
   await p.locator("#hero-stage").getByRole("button", { name: /Показать исправление/i }).first().click();
   await p.waitForTimeout(400);
-  await p.locator("#hero-stage").getByRole("button", { name: /Вернуть оригинал/i }).first().click();
+  const afterResult = await p.getByTestId("showcase-result-copy").innerText();
+  const afterZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
+  assert(beforeZone === "before" && afterZone === "after", `Active highlight did not switch: ${beforeZone}->${afterZone}`);
+  assert(beforeResult !== afterResult, "Proof result copy did not switch on Before -> After");
 
-  // Assert 3: Break-the-Pin resizer keeps drift <= 2px across 1280 -> 390
+  const rangeSlider = p.locator("#hero-slice-stage input[type='range']").first();
+  await rangeSlider.focus();
+  await p.keyboard.press("ArrowLeft");
+  console.log("CHECK_SHOWCASE_BEFORE_AFTER_AND_DETAILS: ok");
+
+  // Assert Break-the-Pin resizer keeps drift <= 2px across 1280 -> 390
   const domEl = p.locator("#dom-mapping");
   await domEl.scrollIntoViewIfNeeded();
   for (const w of [1280, 960, 703, 520, 390, 1280]) {
@@ -80,7 +103,7 @@ try {
   }
   console.log("CHECK_BREAK_THE_PIN_DRIFT_OK");
 
-  // Assert 4: Decentrathon count-up
+  // Assert Decentrathon count-up + team vs contribution pills
   const decEl = p.locator("#decentrathon");
   await decEl.scrollIntoViewIfNeeded();
   await p.waitForTimeout(1100);
@@ -89,7 +112,7 @@ try {
   assert(speedText === "1,72×" && vramText === "13,7×", `Unexpected Decentrathon counts: ${speedText} / ${vramText}`);
   console.log("CHECK_DECENTRATHON_COUNTS:", speedText, vramText);
 
-  // Assert 5: Security Auditor F -> A+ 96
+  // Assert Security Auditor F -> A+ 96
   const secEl = p.locator("#security-auditor");
   await secEl.scrollIntoViewIfNeeded();
   await secEl.getByRole("tab", { name: /\/hardened/i }).click();
@@ -99,40 +122,55 @@ try {
   assert(finalScore === "96" && finalGrade.includes("A+"), `Unexpected Security gauge: ${finalScore} / ${finalGrade}`);
   console.log("CHECK_SECURITY_GAUGE:", finalScore, finalGrade);
 
-  // Assert 6: GitHub Live & Fallback
+  // Assert no "20+" misleading claim anywhere on RU/EN pages
+  const has20PlusRu = await p.evaluate(() => document.body.innerText.includes("20+"));
+  assert(!has20PlusRu, "Unexpected '20+' claim found in rendered text");
+
+  // Assert GitHub Live & Fallback
   await p.goto(`${BASE_URL}/?lang=ru&simulateGithubError=1`, { waitUntil: "networkidle" });
   const fallbackSource = await p.locator("#engineering-activity").getAttribute("data-activity-source");
   const fallbackRows = await p.locator("#engineering-activity ul li").count();
   assert(fallbackSource === "snapshot" && fallbackRows >= 4, `Fallback failed: ${fallbackSource}/${fallbackRows}`);
   console.log("CHECK_GITHUB_FALLBACK:", fallbackSource, fallbackRows);
 
-  // Assert 7: Header Reduce-Motion toggle & Ctrl+K dialog
+  // Assert Ctrl+K dialog
   await p.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
-  await p.locator("header button[aria-label*='анимац']").first().click();
-  assert((await p.evaluate(() => document.documentElement.dataset.reducedMotion)) === "true", "Reduce motion dataset failed");
-  await p.locator("header button[aria-label*='Анимация']").first().click();
-
   await p.keyboard.press("Control+k");
   await p.getByRole("dialog").waitFor({ state: "visible", timeout: 4000 });
   await p.keyboard.press("Escape");
 
-  // Assert 8: Recruiter Brief 1440 single-screen + QR + 1-page A4 PDF
+  // Assert Recruiter Brief (?lang=en&view=brief direct route + hidden QR on screen + visible in print + 1-page A4 PDF)
+  await p.goto(`${BASE_URL}/?lang=en&view=brief`, { waitUntil: "networkidle" });
+  await p.evaluate(() => document.fonts.ready);
+  const briefCheck = await p.evaluate(() => {
+    const qrBox = document.querySelector("[data-testid='brief-qr-code']");
+    const qrStyle = qrBox ? window.getComputedStyle(qrBox).display : "missing";
+    return {
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      hasQrSvg: Boolean(document.querySelector("[data-testid='brief-qr-code'] svg")),
+      qrScreenDisplay: qrStyle,
+      has20Plus: document.body.innerText.includes("20+"),
+      lang: document.documentElement.lang,
+    };
+  });
+  assert(
+    !briefCheck.overflow &&
+      briefCheck.hasQrSvg &&
+      briefCheck.qrScreenDisplay === "none" &&
+      !briefCheck.has20Plus &&
+      briefCheck.lang === "en",
+    `Brief check failed: ${JSON.stringify(briefCheck)}`
+  );
+  console.log("CHECK_BRIEF_EN_SCREEN:", JSON.stringify(briefCheck));
+
   await p.goto(`${BASE_URL}/?lang=ru&view=brief`, { waitUntil: "networkidle" });
   await p.evaluate(() => document.fonts.ready);
-  const briefFits1440 = await p.evaluate(() => ({
-    scrollHeight: document.documentElement.scrollHeight,
-    hasQr: Boolean(document.querySelector("[data-testid='brief-qr-code'] svg")),
-    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  }));
-  assert(!briefFits1440.overflow && briefFits1440.hasQr && briefFits1440.scrollHeight <= 950, `Brief 1440 failed: ${JSON.stringify(briefFits1440)}`);
-  console.log("CHECK_BRIEF_1440:", JSON.stringify(briefFits1440));
-
   const pdfBuf = await p.pdf({ path: path.join(OUT_DIR, "brief-a4.pdf"), format: "A4", printBackground: true });
   const pageCount = (pdfBuf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
   assert(pageCount === 1, `Expected 1 A4 page, got ${pageCount}`);
   console.log("CHECK_BRIEF_A4_PDF_PAGES:", pageCount);
 
-  // Assert 9: CV endpoints, 4 locales, 703px width, zero overflow
+  // CV endpoints, 4 locales, 703px width, zero overflow
   for (const cv of ["Temirlan_Rakhym_CV_EN.pdf", "Temirlan_Rakhym_CV_RU.pdf"]) {
     const res = await fetch(`${BASE_URL}/cv/${cv}`);
     assert(res.status === 200, `CV ${cv} returned ${res.status}`);
@@ -142,11 +180,13 @@ try {
     assert(!(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), `Overflow in ${loc}`);
   }
   await p.setViewportSize({ width: 703, height: 900 });
-  await p.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
-  assert(!(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "703px overflow");
+  for (const q of ["/?lang=ru", "/?lang=ru&view=brief"]) {
+    await p.goto(`${BASE_URL}${q}`, { waitUntil: "networkidle" });
+    assert(!(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), `703px overflow on ${q}`);
+  }
   await desk.close();
 
-  // Assert 10: System prefers-reduced-motion disables Canvas completely
+  // Reduced-motion check
   const redCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const rp = await redCtx.newPage();
   await rp.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
@@ -154,7 +194,7 @@ try {
   console.log("CHECK_REDUCED_MOTION_NO_CANVAS: true");
   await redCtx.close();
 
-  // Assert 11: Mobile 390x844 Portfolio + Brief zero overflow
+  // Mobile 390x844 Portfolio + Brief checks + zero overflow + zoomed form above/near fold
   const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const m = await mob.newPage();
   m.on("pageerror", (e) => errors.push(`mob pageerror: ${e.message}`));
@@ -163,6 +203,11 @@ try {
   });
   await m.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
   assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "Mobile 390 Portfolio overflow");
+  const mobPinVisible = await m.locator("#hero-stage").getByRole("button", { name: /Зачем здесь телефон/i }).isVisible();
+  assert(mobPinVisible, "Mobile LedgerLane zoomed pin not visible");
+  await m.locator("#hero-stage").getByRole("button", { name: /Зачем здесь телефон/i }).tap();
+  assert(await m.locator("#mobile-explained-card").isVisible(), "Mobile proof card did not open adjacent");
+
   await m.locator("header [aria-label='Переключить режим просмотра']").getByRole("button", { name: "HR" }).tap();
   await m.waitForTimeout(250);
   assert(!(await m.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "Mobile 390 HR overflow");

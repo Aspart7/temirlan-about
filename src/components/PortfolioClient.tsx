@@ -41,8 +41,9 @@ const PORTFOLIO_SECTION_IDS = [
   "dom-mapping",
   "decentrathon",
   "security-auditor",
-  "engineering-activity",
   "timeline",
+  "engineering-activity",
+  "contacts",
 ] as const;
 
 const BRIEF_SECTION_IDS = [
@@ -254,12 +255,9 @@ export function PortfolioClient({
         { id: "brief-education", label: content.nav.briefEducation },
       ]
     : [
-        { id: "hero-stage", label: content.nav.funnellens },
-        { id: "dom-mapping", label: content.nav.domPipeline },
-        { id: "decentrathon", label: content.nav.decentrathon },
-        { id: "security-auditor", label: content.nav.security },
-        { id: "engineering-activity", label: content.nav.activity },
-        { id: "timeline", label: content.nav.timeline },
+        { id: "hero-stage", label: content.nav.projects },
+        { id: "timeline", label: content.nav.experience },
+        { id: "contacts", label: content.nav.contacts },
       ];
 
   return (
@@ -304,12 +302,18 @@ export function PortfolioClient({
           </a>
 
           <nav
-            className={`hidden items-center gap-4 text-xs font-medium xl:flex ${
+            className={`hidden items-center gap-5 text-xs font-medium md:flex ${
               isBrief ? "text-[#4B5264]" : "text-[#B5B1A7]"
             }`}
           >
             {navItems.map((item) => {
-              const active = activeSection === item.id;
+              const active =
+                activeSection === item.id ||
+                (!isBrief &&
+                  item.id === "hero-stage" &&
+                  (activeSection === "dom-mapping" ||
+                    activeSection === "decentrathon" ||
+                    activeSection === "security-auditor"));
               return (
                 <a
                   key={item.id}
@@ -482,12 +486,6 @@ export function PortfolioClient({
             <DecentrathonChart data={content.decentrathon} />
 
             <SecurityAuditorScreen data={content.securityAuditor} />
-
-            <EngineeringActivityFeed
-              data={content.activity}
-              activity={initialActivity}
-              locale={locale}
-            />
 
             <section
               id="timeline"
@@ -712,7 +710,7 @@ export function PortfolioClient({
                     </ul>
                   </div>
 
-                  <div className="space-y-3 border-t border-[#F4F0E8]/10 pt-4">
+                  <div id="contacts" className="space-y-3 border-t border-[#F4F0E8]/10 pt-4">
                     <div>
                       <p className="font-display text-base font-bold text-[#F4F0E8]">
                         {content.goalsAndAbout.contactTitle}
@@ -748,6 +746,12 @@ export function PortfolioClient({
                 </div>
               </div>
             </section>
+
+            <EngineeringActivityFeed
+              data={content.activity}
+              activity={initialActivity}
+              locale={locale}
+            />
           </div>
         )}
       </main>
