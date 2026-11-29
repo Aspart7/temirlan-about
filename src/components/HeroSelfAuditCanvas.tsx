@@ -915,12 +915,12 @@ export function HeroSelfAuditCanvas({
 
       lens.tr = !pointerActive ? 78 : activeEgg ? 118 : 104;
 
-      const ax = (lens.tx - lens.x) * springStiff * 220 - lens.vx * springDamp * 14.5;
-      const ay = (lens.ty - lens.y) * springStiff * 220 - lens.vy * springDamp * 14.5;
+      const ax = (lens.tx - lens.x) * springStiff * 220 - lens.vx * springDamp * 50;
+      const ay = (lens.ty - lens.y) * springStiff * 220 - lens.vy * springDamp * 50;
       lens.vx += ax * dt;
       lens.vy += ay * dt;
-      lens.x += lens.vx * dt;
-      lens.y += lens.vy * dt;
+      lens.x = Math.max(0, Math.min(width, lens.x + lens.vx * dt));
+      lens.y = Math.max(0, Math.min(height, lens.y + lens.vy * dt));
       lens.r += (lens.tr - lens.r) * Math.min(1, dt * 15);
 
       trail.x += (lens.x - trail.x) * Math.min(1, dt * 8);
