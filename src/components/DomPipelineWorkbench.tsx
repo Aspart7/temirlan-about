@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Github, Globe } from "lucide-react";
 import {
   buildLiveSelfAuditUrl,
+  LIVE_PRE_RELEASE_URL,
   LIVE_PROOF_LABELS,
   type Locale,
   type LocaleContent,
@@ -29,6 +30,50 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
   const [pinStep, setPinStep] = useState<PinStepItem["id"]>("element");
   const [frameWidth, setFrameWidth] = useState<number>(1280);
   const [pinDriftPx, setPinDriftPx] = useState<number>(0);
+  const [launcherUrl, setLauncherUrl] = useState<string>("https://temirlan-about.vercel.app");
+
+  const launcherCopy =
+    locale === "ru"
+      ? {
+          badge: "Live Chromium 1280×800 · OWASP · DOM-пины",
+          heading: "Проверь свой сайт вживую за 5 секунд",
+          placeholder: "https://example.com",
+          cta: "Запустить в Chromium",
+          presetsLabel: "Быстрый выбор:",
+        }
+      : locale === "en"
+        ? {
+            badge: "Live Chromium 1280×800 · OWASP · DOM Pins",
+            heading: "Test any URL live in 5 seconds",
+            placeholder: "https://example.com",
+            cta: "Launch in Chromium",
+            presetsLabel: "Quick pick:",
+          }
+        : locale === "kk"
+          ? {
+              badge: "Тікелей Chromium 1280×800 · OWASP · DOM пиндер",
+              heading: "Кез келген сайтты 5 секундта тікелей тексеріңіз",
+              placeholder: "https://example.com",
+              cta: "Chromium-да іске қосу",
+              presetsLabel: "Жылдам таңдау:",
+            }
+          : {
+              badge: "实时 Chromium 1280×800 · OWASP · DOM 图钉",
+              heading: "5 秒在线实时检测任意网址",
+              placeholder: "https://example.com",
+              cta: "在 Chromium 中启动",
+              presetsLabel: "快速测试：",
+            };
+
+  const normalizedLauncherUrl = (() => {
+    const trimmed = launcherUrl.trim();
+    if (!trimmed) return "https://temirlan-about.vercel.app";
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  })();
+
+  const launcherHref = `${LIVE_PRE_RELEASE_URL}/?url=${encodeURIComponent(
+    normalizedLauncherUrl
+  )}&lang=${locale === "en" ? "en" : "ru"}`;
 
   const activeStepData =
     demo.pinSteps.find((step) => step.id === pinStep) ?? demo.pinSteps[0];
@@ -112,6 +157,65 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
             </a>
           </div>
         </div>
+
+        {/* Live Interactive URL Audit Mini-Launcher inside #dom-mapping */}
+        <form
+          data-testid="live-url-mini-launcher"
+          onSubmit={(e) => {
+            e.preventDefault();
+            window.open(launcherHref, "_blank", "noopener,noreferrer");
+          }}
+          className="mt-6 rounded-2xl border border-[#101625]/20 bg-[#101625] p-4 text-[#F4F0E8] shadow-lg sm:p-5"
+        >
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-1">
+              <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FFB45B]">
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{launcherCopy.badge}</span>
+              </p>
+              <p className="font-display text-base font-bold text-[#F4F0E8] sm:text-lg">
+                {launcherCopy.heading}
+              </p>
+            </div>
+
+            <div className="flex w-full flex-col gap-2 sm:flex-row lg:max-w-xl">
+              <input
+                type="text"
+                inputMode="url"
+                aria-label={launcherCopy.heading}
+                data-testid="live-url-launcher-input"
+                value={launcherUrl}
+                onChange={(e) => setLauncherUrl(e.target.value)}
+                placeholder={launcherCopy.placeholder}
+                className="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[#F4F0E8]/20 bg-[#0A0F1C] px-3.5 font-mono text-xs text-[#F4F0E8] outline-none placeholder:text-[#8E8B82] focus:border-[#FFB45B]"
+              />
+              <a
+                href={launcherHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="live-url-launcher-submit"
+                className="ui-transition inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FFB45B] px-4 py-2 text-xs font-bold text-[#101625] hover:bg-[#ffc37a]"
+              >
+                <span>{launcherCopy.cta}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-[#B5B1A7]">
+            <span className="font-mono">{launcherCopy.presetsLabel}</span>
+            {["temirlan-about.vercel.app", "nextjs.org", "github.com"].map((host) => (
+              <button
+                key={host}
+                type="button"
+                onClick={() => setLauncherUrl(`https://${host}`)}
+                className="rounded-md border border-[#F4F0E8]/15 bg-[#182136] px-2 py-0.5 font-mono text-[10px] text-[#E5E0D8] transition hover:border-[#FFB45B]/60 hover:text-[#FFB45B]"
+              >
+                {host}
+              </button>
+            ))}
+          </div>
+        </form>
 
         {/* Visible Interactive Animated Packet-Flow Pipeline Bar: capture.ts -> rubric.ts -> PinCanvas.tsx */}
         <div className="mt-6 rounded-2xl border border-[#101625]/12 bg-white p-3 shadow-sm sm:p-4">

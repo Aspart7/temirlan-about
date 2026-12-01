@@ -18,7 +18,6 @@ import {
 import {
   buildLiveSelfAuditUrl,
   buildPreReleaseDemoUrl,
-  LIVE_PROOF_LABELS,
   PRE_RELEASE_REPO_URL,
   type Locale,
   type LocaleContent,
@@ -180,7 +179,17 @@ export function HeroInterfaceSlice({
           },
         ],
         tabLinks: [
-          { label: LIVE_PROOF_LABELS[locale].liveUrlBtn, href: buildLiveSelfAuditUrl(locale) },
+          {
+            label:
+              locale === "ru"
+                ? "E2E-лаборатория 0 → 1 (?demo=1)"
+                : locale === "en"
+                  ? "E2E form lab 0 → 1 (?demo=1)"
+                  : locale === "kk"
+                    ? "0 → 1 E2E зертханасы (?demo=1)"
+                    : "0 → 1 表单失真实验 (?demo=1)",
+            href: fullReportHref,
+          },
           { label: preRelease.tabSecurityLabel, href: securityTabHref },
           { label: preRelease.tabParamsLabel, href: paramsTabHref },
         ],
@@ -188,7 +197,7 @@ export function HeroInterfaceSlice({
       links: {
         howItWorksHref: "#dom-mapping",
         howItWorksLabel: preRelease.howItWorksLabel,
-        primaryHref: fullReportHref,
+        primaryHref: buildLiveSelfAuditUrl(locale),
         primaryLabel: preRelease.openFullReportLabel,
         repoHref: PRE_RELEASE_REPO_URL,
         repoLabel: preRelease.repoLabel,

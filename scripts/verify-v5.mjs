@@ -186,6 +186,17 @@ try {
   const flLiveLinks = await domEl.locator("a[href*='pre-release-auditor.vercel.app'][href*='url=']").count();
   const flRepoLinks = await domEl.locator("a[href*='github.com/Aspart7/funnellens']").count();
   assert(flLiveLinks >= 1 && flRepoLinks >= 1, `DOM live/repo links missing: ${flLiveLinks}/${flRepoLinks}`);
+  const launcherInput = domEl.getByTestId("live-url-launcher-input");
+  const launcherSubmit = domEl.getByTestId("live-url-launcher-submit");
+  assert(await launcherInput.isVisible() && await launcherSubmit.isVisible(), "Live URL mini-launcher missing in #dom-mapping");
+  await launcherInput.fill("github.com");
+  const launcherHref = await launcherSubmit.getAttribute("href");
+  assert(
+    launcherHref && launcherHref.includes("pre-release-auditor.vercel.app/?url=https%3A%2F%2Fgithub.com"),
+    `Unexpected mini-launcher href: ${launcherHref}`
+  );
+  await launcherInput.fill("https://temirlan-about.vercel.app");
+  console.log("CHECK_LIVE_URL_MINI_LAUNCHER_OK:", launcherHref);
   const flDetails = domEl.getByTestId("funnellens-tech-details");
   assert(!(await flDetails.evaluate((el) => el.open)), "FunnelLens technical details should start collapsed");
   await flDetails.locator("summary").click();
