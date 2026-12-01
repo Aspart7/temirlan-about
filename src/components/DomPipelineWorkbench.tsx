@@ -159,12 +159,10 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
         </div>
 
         {/* Live Interactive URL Audit Mini-Launcher inside #dom-mapping */}
-        <form
+        <div
+          role="search"
+          aria-label={launcherCopy.heading}
           data-testid="live-url-mini-launcher"
-          onSubmit={(e) => {
-            e.preventDefault();
-            window.open(launcherHref, "_blank", "noopener,noreferrer");
-          }}
           className="mt-6 rounded-2xl border border-[#101625]/20 bg-[#101625] p-4 text-[#F4F0E8] shadow-lg sm:p-5"
         >
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -186,6 +184,12 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
                 data-testid="live-url-launcher-input"
                 value={launcherUrl}
                 onChange={(e) => setLauncherUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    window.open(launcherHref, "_blank", "noopener,noreferrer");
+                  }
+                }}
                 placeholder={launcherCopy.placeholder}
                 className="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[#F4F0E8]/20 bg-[#0A0F1C] px-3.5 font-mono text-xs text-[#F4F0E8] outline-none placeholder:text-[#8E8B82] focus:border-[#FFB45B]"
               />
@@ -215,7 +219,7 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
               </button>
             ))}
           </div>
-        </form>
+        </div>
 
         {/* Visible Interactive Animated Packet-Flow Pipeline Bar: capture.ts -> rubric.ts -> PinCanvas.tsx */}
         <div className="mt-6 rounded-2xl border border-[#101625]/12 bg-white p-3 shadow-sm sm:p-4">
