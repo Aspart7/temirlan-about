@@ -13,10 +13,70 @@ export const PUBLIC_PORTFOLIO_ORIGIN = "https://temirlan-about.vercel.app";
 export const LIVE_FUNNELLENS_URL = "https://funnellens-pied.vercel.app";
 export const LIVE_PRE_RELEASE_URL = "https://pre-release-auditor.vercel.app";
 export const PRE_RELEASE_REPO_URL = "https://github.com/Aspart7/pre-release-auditor";
+export const DECENTRATHON_KAGGLE_URL = "https://www.kaggle.com/code/nurislam2288/notebook4a84f30179";
+export const DECENTRATHON_SLIDES_URL =
+  "https://drive.google.com/file/d/1scX_kIQ2XSoXJDWZGRUHJNJCxDhSF_8s/view?usp=sharing";
+export const DECENTRATHON_VIDEO_URL =
+  "https://drive.google.com/file/d/1fIw4ifkM49fRPohOV21Fx_OzxS929F3X/view?usp=sharing";
 
 export function buildDeepLinkReportUrl(locale: Locale): string {
   return `${LIVE_FUNNELLENS_URL}/audit/ledgerlane?lang=${locale}&issue=friction.fields`;
 }
+
+export function buildLiveSelfAuditUrl(locale: Locale = "ru"): string {
+  const auditLang = locale === "en" ? "en" : "ru";
+  return `${LIVE_PRE_RELEASE_URL}/?url=${encodeURIComponent(PUBLIC_PORTFOLIO_ORIGIN)}&lang=${auditLang}`;
+}
+
+export const LIVE_PROOF_LABELS: Record<
+  Locale,
+  {
+    liveUrlBtn: string;
+    liveUxBtn: string;
+    liveSecurityBtn: string;
+    kaggleLabel: string;
+    slidesLabel: string;
+    videoLabel: string;
+    privateRepoNote: string;
+  }
+> = {
+  ru: {
+    liveUrlBtn: "Живой аудит любого URL (Chromium + A+)",
+    liveUxBtn: "Открыть живой 1280×800 UX-аудит",
+    liveSecurityBtn: "Проверить сайт вживую (Grade A+)",
+    kaggleLabel: "Kaggle Notebook",
+    slidesLabel: "Презентация",
+    videoLabel: "Демо-видео",
+    privateRepoNote: "Репозиторий команды Toak (hack-4e97f335-toak) приватный; код подтверждён ноутбуком и презентацией.",
+  },
+  en: {
+    liveUrlBtn: "Live URL Audit (Chromium + Grade A+)",
+    liveUxBtn: "Run live 1280×800 UX pin audit",
+    liveSecurityBtn: "Run Live OWASP Scan (Grade A+)",
+    kaggleLabel: "Kaggle Notebook",
+    slidesLabel: "Slides",
+    videoLabel: "Demo Video",
+    privateRepoNote: "Team Toak repo (hack-4e97f335-toak) is private; reproduced via public Kaggle notebook & slides.",
+  },
+  kk: {
+    liveUrlBtn: "Кез келген URL тікелей аудиті (Chromium + A+)",
+    liveUxBtn: "Тікелей 1280×800 UX пин аудитін ашу",
+    liveSecurityBtn: "Сайтты тікелей тексеру (Grade A+)",
+    kaggleLabel: "Kaggle Notebook",
+    slidesLabel: "Презентация",
+    videoLabel: "Демо-видео",
+    privateRepoNote: "Team Toak репозиторийі (hack-4e97f335-toak) жабық; Kaggle ноутбугы мен слайдтар ашық.",
+  },
+  zh: {
+    liveUrlBtn: "任意 URL 实时 Chromium + A+ 审计",
+    liveUxBtn: "运行实时 1280×800 UX 图钉审计",
+    liveSecurityBtn: "运行实时安全扫描 (Grade A+)",
+    kaggleLabel: "Kaggle 笔记本",
+    slidesLabel: "演示文稿",
+    videoLabel: "演示视频",
+    privateRepoNote: "Toak 战队仓库 (hack-4e97f335-toak) 为私有，结果由公开 Kaggle 与演讲稿复现验证。",
+  },
+};
 
 export function buildPreReleaseDemoUrl(
   tab: "logic" | "security" | "params" = "logic",
@@ -775,13 +835,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       myRoleTitle: "Мой личный вклад в команде Toak",
       myRoleBody:
-        "Настраивал воспроизводимые прогоны QLoRA на ограниченной видеокарте Kaggle T4, сравнивал конфигурации между итерациями и профилировал время выполнения с пиковым расходом VRAM.",
+        "Писал GPU Triton-кернелы (@triton.jit: RMSNorm, RoPE, LoRA dropout, gated activation, NF4 dequant и chunked head loss) и профилировал время шага с пиковым VRAM на Kaggle T4 (90.6с → 52.8с, 14 345 → 1 045 MiB, 10/10 проверок).",
       metricMeaningTitle: "Что это даёт на практике",
       metricMeaningBody:
-        "Укладывает обучение Qwen2 в лимиты бесплатной 16 ГБ видеокарты Kaggle T4 с большим запасом (~1 ГБ VRAM вместо переполнения) и ускоряет цикл экспериментов в 1,72 раза.",
-      teamResultShort: "Результат команды Toak: 1,72× быстрее и 13,7× меньше VRAM (~1 ГБ)",
-      myContributionShort: "Мой вклад: воспроизводимые прогоны QLoRA на Kaggle T4 и замеры runtime/VRAM",
-      stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+        "Укладывает обучение Qwen2 в ~1 ГБ вместо переполнения 16 ГБ Tesla T4 (eval loss 2.04966 → 2.04963) и ускоряет цикл экспериментов в 1,72 раза.",
+      teamResultShort: "Команда Toak: 90.6с → 52.8с (1,72×) · 14 345 → 1 045 MiB (13,7×)",
+      myContributionShort: "Мой вклад: Triton GPU-кернелы (@triton.jit) и профилирование T4",
+      stack: ["Python", "Triton", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
       caseChain: {
         task: "Задача: сократить время прогона и уложить дообучение Qwen2 QLoRA в память одной Kaggle T4 GPU без потери качества.",
         action: "Что сделал: в команде Toak настроил воспроизводимые прогоны QLoRA и профилировал время шага и пиковый VRAM на каждой итерации.",
@@ -1098,11 +1158,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "Окт 2026 · Astana Hub",
           badge: "1,72× / 13,7×",
           oneLineContribution:
-            "Мой вклад: воспроизводимые прогоны QLoRA на Kaggle T4 и профилирование времени с VRAM; результат команды — 1,72× быстрее и 13,7× меньше памяти.",
+            "Писал Triton GPU-кернелы и замерял runtime/VRAM на Kaggle T4 (90.6с → 52.8с, 14 345 → 1 045 MiB, eval loss 2.04963).",
           proofLabel: "График в портфолио",
           proofUrl: "#decentrathon",
+          secondaryProofLabel: "Kaggle Notebook ↗",
+          secondaryProofUrl: DECENTRATHON_KAGGLE_URL,
           details: [
-            "Сравнение итераций Python / PyTorch / Qwen2 на одной GPU Kaggle T4 с сохранением точности модели.",
+            "6 fused @triton.jit кернелов (head_ce_rows, rmsnorm, rope, lora_dropout, mlp, nf4) + 10/10 пройденных проверок harness/check_rules.py.",
           ],
         },
         {
@@ -1431,13 +1493,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       myRoleTitle: "My direct contribution in Team Toak",
       myRoleBody:
-        "Configured repeatable QLoRA runs on Kaggle T4 GPUs, compared iterations side by side, and profiled runtime and peak VRAM.",
+        "Authored fused Triton GPU kernels (@triton.jit: RMSNorm, RoPE, LoRA dropout, gated activation, NF4 dequant, and chunked head loss) and profiled runtime/VRAM on Kaggle T4 (90.6s → 52.8s, 14,345 → 1,045 MiB, 10/10 harness checks).",
       metricMeaningTitle: "Why this matters in practice",
       metricMeaningBody:
-        "Fits Qwen2 fine-tuning comfortably inside a free 16 GB Kaggle T4 (~1 GB peak VRAM instead of OOM) while running 1.72× faster per iteration.",
-      teamResultShort: "Team Toak result: 1.72× speedup & 13.7× lower VRAM (~1 GB)",
-      myContributionShort: "My contribution: repeatable Kaggle T4 QLoRA runs & runtime/VRAM profiling",
-      stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+        "Fits Qwen2 fine-tuning into ~1 GB peak VRAM on a free 16 GB Kaggle T4 (eval loss 2.04966 → 2.04963) while running 1.72× faster.",
+      teamResultShort: "Team Toak: 90.6s → 52.8s (1.72×) · 14,345 → 1,045 MiB (13.7×)",
+      myContributionShort: "My contribution: Triton GPU kernels (@triton.jit) & T4 profiling",
+      stack: ["Python", "Triton", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
       caseChain: {
         task: "Goal: reduce run duration and fit Qwen2 QLoRA fine-tuning on a single Kaggle T4 GPU without dropping accuracy.",
         action: "Built: repeatable Kaggle T4 QLoRA benchmark configs and per-iteration runtime & peak VRAM profiling.",
@@ -1667,11 +1729,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "Oct 2026 · Astana Hub",
           badge: "1.72× / 13.7×",
           oneLineContribution:
-            "Measured how long a Qwen2 fine-tuning model ran and how much GPU memory it used across repeatable benchmark iterations.",
+            "Authored Triton GPU kernels and measured how long Qwen2 ran and how much VRAM it used on Kaggle T4 (90.6s → 52.8s, 1,045 MiB peak).",
           proofLabel: "See chart in Portfolio",
           proofUrl: "#decentrathon",
+          secondaryProofLabel: "Kaggle Notebook ↗",
+          secondaryProofUrl: DECENTRATHON_KAGGLE_URL,
           details: [
-            "Configured repeatable Kaggle T4 QLoRA runs and profiled runtime and peak VRAM; Team Toak reached 1.72× speedup and 13.7× lower peak VRAM (~1 GB) with accuracy preserved.",
+            "6 fused @triton.jit kernels (head_ce_rows, rmsnorm, rope, lora_dropout, mlp, nf4) + 10/10 harness checks passed; 1.72× speedup & 13.7× lower peak VRAM.",
           ],
         },
         {
@@ -2000,13 +2064,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       myRoleTitle: "Toak командасындағы менің жеке үлесім",
       myRoleBody:
-        "Шектеулі Kaggle T4 GPU-да қайталанатын QLoRA іске қосуларын баптадым, итерацияларды салыстырып, уақыт пен пиктік VRAM-ды профильдедім.",
+        "Triton GPU-кернелдерін (@triton.jit: RMSNorm, RoPE, LoRA dropout, gated activation, NF4 dequant және chunked head loss) жазып, Kaggle T4-те уақыт пен VRAM өлшедім (90.6с → 52.8с, 14 345 → 1 045 MiB, 10/10 тексеріс).",
       metricMeaningTitle: "Бұл тәжірибеде не береді",
       metricMeaningBody:
-        "Qwen2 дообучениесін тегін 16 ГБ Kaggle T4 видеокартасына артығымен сыйдырып (~1 ГБ VRAM), эксперимент циклін 1,72 есе жылдамдатады.",
-      teamResultShort: "Toak командасы: 1,72× жылдам · 13,7× аз VRAM (~1 ГБ)",
-      myContributionShort: "Менің үлесім: Kaggle T4 QLoRA прогондары және runtime/VRAM өлшемі",
-      stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+        "Qwen2 дообучениесін тегін 16 ГБ Kaggle T4 видеокартасында ~1 ГБ VRAM шегіне сыйдырып (eval loss 2.04966 → 2.04963), циклді 1,72 есе жылдамдатады.",
+      teamResultShort: "Toak командасы: 90.6с → 52.8с (1,72×) · 14 345 → 1 045 MiB (13,7×)",
+      myContributionShort: "Менің үлесім: Triton GPU-кернелдер (@triton.jit) және T4 өлшемдері",
+      stack: ["Python", "Triton", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
       caseChain: {
         task: "Міндет: дәлдікті жоғалтпай Qwen2 QLoRA уақытын қысқарту және бір Kaggle T4 GPU жадына сыйдыру.",
         action: "Не істедім: Toak командасында қайталанатын QLoRA іске қосуларын баптап, уақыт пен пиктік VRAM-ды өлшедім.",
@@ -2234,10 +2298,12 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "Қазан 2026 · Astana Hub",
           badge: "1,72× / 13,7×",
           oneLineContribution:
-            "Жеке үлесім: Kaggle T4 GPU прогондарын баптап, уақыт пен VRAM өлшедім (команда 1,72× және 13,7× нәтижесіне жетті).",
+            "Triton GPU-кернелдерін жазып, Kaggle T4-те уақыт пен VRAM өлшедім (90.6с → 52.8с, 1 045 MiB).",
           proofLabel: "Графикті ашу",
           proofUrl: "#decentrathon",
-          details: ["PyTorch/Qwen2 итерацияларында дәлдікті сақтап ~1 ГБ VRAM өлшенді."],
+          secondaryProofLabel: "Kaggle Notebook ↗",
+          secondaryProofUrl: DECENTRATHON_KAGGLE_URL,
+          details: ["6 fused @triton.jit кернелі + 10/10 harness тексерісі; ~1 ГБ VRAM."],
         },
         {
           id: "security-auditor",
@@ -2560,13 +2626,13 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
       },
       myRoleTitle: "我在 Toak 团队中的个人贡献",
       myRoleBody:
-        "在显存受限的 Kaggle T4 GPU 上配置可复现的 QLoRA 评测运行，逐轮对比效果并剖析运行时长与峰值 VRAM。",
+        "参与编写 fused Triton GPU 算子 (@triton.jit：RMSNorm、RoPE、LoRA dropout、gated activation、NF4 解量化与分块 head loss) 并在 Kaggle T4 上完成耗时与峰值显存评测 (90.6s → 52.8s，14,345 → 1,045 MiB，10/10 规则通过)。",
       metricMeaningTitle: "工程落地意义",
       metricMeaningBody:
-        "使 Qwen2 微调稳妥落在免费 16 GB Kaggle T4 显存安全区（约 1 GB 峰值显存）并让每轮实验节奏加快 1.72 倍。",
-      teamResultShort: "Team Toak 整体成果：提速 1.72× · 显存降低 13.7×（~1 GB）",
-      myContributionShort: "个人贡献：Kaggle T4 QLoRA 评测脚本与时长/显存剖析",
-      stack: ["Python", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
+        "使 Qwen2 微调稳妥落在约 1 GB 峰值显存（验证损 2.04966 → 2.04963）并让每轮实验节奏加快 1.72 倍。",
+      teamResultShort: "Team Toak：90.6s → 52.8s (1.72×) · 14,345 → 1,045 MiB (13.7×)",
+      myContributionShort: "个人贡献：Triton GPU 算子 (@triton.jit) 与 T4 评测",
+      stack: ["Python", "Triton", "PyTorch", "QLoRA", "Qwen2", "Kaggle T4"],
       caseChain: {
         task: "目标：在不损失精度的前提下缩短训练耗时，并将 Qwen2 QLoRA 微调放入单张 Kaggle T4 显存内。",
         action: "方案：在 Team Toak 负责配置可复现 QLoRA 运行脚本并持续采集单轮耗时与峰值 VRAM。",
@@ -2793,10 +2859,12 @@ export const PROFILE_CONTENT: Record<Locale, LocaleContent> = {
           period: "2026年10月 · Astana Hub",
           badge: "1.72× / 13.7×",
           oneLineContribution:
-            "个人贡献：在 Kaggle T4 上搭建可复现 QLoRA 跑分并剖析耗时与显存，团队取得 1.72× 加速与 13.7× 显存降幅。",
+            "参与编写 Triton GPU 算子并在 Kaggle T4 上完成跑分剖析 (90.6s → 52.8s，峰值显存 1,045 MiB)。",
           proofLabel: "查看性能图表",
           proofUrl: "#decentrathon",
-          details: ["精度不变下将 Qwen2 峰值显存压至 ~1 GB。"],
+          secondaryProofLabel: "Kaggle Notebook ↗",
+          secondaryProofUrl: DECENTRATHON_KAGGLE_URL,
+          details: ["6 个 fused @triton.jit 算子 + 10/10 检验通过，峰值显存约 1 GB。"],
         },
         {
           id: "security-auditor",

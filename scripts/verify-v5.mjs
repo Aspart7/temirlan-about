@@ -180,12 +180,12 @@ try {
 
   console.log("CHECK_SHOWCASE_BEFORE_AFTER_AND_DETAILS: ok");
 
-  // Assert FunnelLens #dom-mapping preserves live links + collapsible DOM pipeline + Break-the-Pin resizer keeps drift <= 2px
+  // Assert #dom-mapping preserves unified live 1280x800 audit link + FunnelLens GitHub repo + collapsible DOM pipeline + Break-the-Pin resizer keeps drift <= 2px
   const domEl = p.locator("#dom-mapping");
   await domEl.scrollIntoViewIfNeeded();
-  const flLiveLinks = await domEl.locator("a[href*='funnellens-pied.vercel.app']").count();
+  const flLiveLinks = await domEl.locator("a[href*='pre-release-auditor.vercel.app'][href*='url=']").count();
   const flRepoLinks = await domEl.locator("a[href*='github.com/Aspart7/funnellens']").count();
-  assert(flLiveLinks >= 1 && flRepoLinks >= 1, `FunnelLens live/repo links missing: ${flLiveLinks}/${flRepoLinks}`);
+  assert(flLiveLinks >= 1 && flRepoLinks >= 1, `DOM live/repo links missing: ${flLiveLinks}/${flRepoLinks}`);
   const flDetails = domEl.getByTestId("funnellens-tech-details");
   assert(!(await flDetails.evaluate((el) => el.open)), "FunnelLens technical details should start collapsed");
   await flDetails.locator("summary").click();
@@ -205,11 +205,15 @@ try {
   const speedText = await decEl.getByTestId("decentrathon-speed-value").innerText();
   const vramText = await decEl.getByTestId("decentrathon-vram-value").innerText();
   assert(speedText === "1,72×" && vramText === "13,7×", `Unexpected Decentrathon counts: ${speedText} / ${vramText}`);
+  const decKaggle = await decEl.locator("a[href*='kaggle.com/code/']").count();
+  assert(decKaggle >= 1, `Expected Decentrathon public Kaggle link, got ${decKaggle}`);
   console.log("CHECK_DECENTRATHON_COUNTS:", speedText, vramText);
 
-  // Assert Security Auditor F -> A+ 96
+  // Assert Security Auditor F -> A+ 96 + live self-audit CTA
   const secEl = p.locator("#security-auditor");
   await secEl.scrollIntoViewIfNeeded();
+  const secLiveCta = await secEl.locator("a[href*='pre-release-auditor.vercel.app'][href*='url=']").count();
+  assert(secLiveCta >= 1, `Expected Security Auditor live self-audit CTA, got ${secLiveCta}`);
   await secEl.getByRole("tab", { name: /\/hardened/i }).click();
   await p.waitForTimeout(900);
   const finalScore = await secEl.getByTestId("auditor-gauge-score").innerText();

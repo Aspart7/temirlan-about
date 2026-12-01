@@ -532,9 +532,9 @@ export function PortfolioClient({
 
             <DomPipelineWorkbench demo={content.funnelDemo} locale={locale} />
 
-            <DecentrathonChart data={content.decentrathon} />
+            <DecentrathonChart data={content.decentrathon} locale={locale} />
 
-            <SecurityAuditorScreen data={content.securityAuditor} />
+            <SecurityAuditorScreen data={content.securityAuditor} locale={locale} />
 
             <section
               id="timeline"

@@ -2,17 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CheckCircle2, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
-import type { LocaleContent } from "@/data/profile";
+import {
+  buildLiveSelfAuditUrl,
+  LIVE_PROOF_LABELS,
+  type Locale,
+  type LocaleContent,
+} from "@/data/profile";
 import { useInViewOnce, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
 import { MOTION_DURATIONS } from "@/lib/motion/tokens";
 
 interface SecurityAuditorScreenProps {
   data: LocaleContent["securityAuditor"];
+  locale: Locale;
 }
 
 const RESOLVED_ON_HARDENED = new Set(["CORS-POLICY", "HDR-CSP", "COOKIE-1-HTTPONLY"]);
 
-export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
+export function SecurityAuditorScreen({ data, locale }: SecurityAuditorScreenProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const entered = useInViewOnce(sectionRef);
   const reducedMotion = usePrefersReducedMotion();
@@ -123,15 +129,27 @@ export function SecurityAuditorScreen({ data }: SecurityAuditorScreenProps) {
             <p className="text-sm leading-relaxed text-[#B5B1A7]">{data.summary}</p>
           </div>
 
-          <a
-            href="https://github.com/Aspart7/web-security-auditor"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ui-transition inline-flex min-h-[42px] shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#FFB45B]/35 bg-[#0D1321] px-4 py-2 font-mono text-xs font-semibold text-[#FFB45B] hover:-translate-y-0.5 hover:bg-[#FFB45B]/10"
-          >
-            <span>{data.repoLabel}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-end">
+            <a
+              href={buildLiveSelfAuditUrl(locale)}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="security-live-scan-cta"
+              className="ui-transition inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-[#FFB45B] px-4 py-2 font-mono text-xs font-bold text-[#101625] shadow-md hover:-translate-y-0.5 hover:bg-[#ffc37a]"
+            >
+              <span>{LIVE_PROOF_LABELS[locale].liveSecurityBtn}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href="https://github.com/Aspart7/web-security-auditor"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ui-transition inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#FFB45B]/35 bg-[#0D1321] px-4 py-2 font-mono text-xs font-semibold text-[#FFB45B] hover:-translate-y-0.5 hover:bg-[#FFB45B]/10"
+            >
+              <span>{data.repoLabel}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
 
         <div className="relative mt-7 overflow-hidden rounded-2xl border border-[#F4F0E8]/18 bg-[#090E19] shadow-2xl">

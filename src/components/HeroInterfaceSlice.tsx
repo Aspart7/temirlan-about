@@ -16,7 +16,9 @@ import {
   Send,
 } from "lucide-react";
 import {
+  buildLiveSelfAuditUrl,
   buildPreReleaseDemoUrl,
+  LIVE_PROOF_LABELS,
   PRE_RELEASE_REPO_URL,
   type Locale,
   type LocaleContent,
@@ -178,6 +180,7 @@ export function HeroInterfaceSlice({
           },
         ],
         tabLinks: [
+          { label: LIVE_PROOF_LABELS[locale].liveUrlBtn, href: buildLiveSelfAuditUrl(locale) },
           { label: preRelease.tabSecurityLabel, href: securityTabHref },
           { label: preRelease.tabParamsLabel, href: paramsTabHref },
         ],
@@ -191,7 +194,7 @@ export function HeroInterfaceSlice({
         repoLabel: preRelease.repoLabel,
       },
     }),
-    [preRelease, fullReportHref, securityTabHref, paramsTabHref]
+    [preRelease, locale, fullReportHref, securityTabHref, paramsTabHref]
   );
 
   return (

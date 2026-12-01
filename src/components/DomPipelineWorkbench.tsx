@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
 import {
-  buildDeepLinkReportUrl,
+  buildLiveSelfAuditUrl,
+  LIVE_PROOF_LABELS,
   type Locale,
   type LocaleContent,
   type PinStepItem,
@@ -91,12 +92,13 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
 
           <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-end">
             <a
-              href={buildDeepLinkReportUrl(locale)}
+              href={buildLiveSelfAuditUrl(locale)}
               target="_blank"
               rel="noopener noreferrer"
+              data-testid="dom-live-ux-cta"
               className="ui-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#101625] px-4 py-2 text-xs font-bold text-[#F4F0E8] hover:bg-[#1E2942]"
             >
-              <span>{demo.openFullReport}</span>
+              <span>{LIVE_PROOF_LABELS[locale].liveUxBtn}</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#FFB45B]" />
             </a>
             <a

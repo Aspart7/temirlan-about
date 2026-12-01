@@ -1,18 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Cpu } from "lucide-react";
-import type { LocaleContent } from "@/data/profile";
+import { ArrowUpRight, Cpu } from "lucide-react";
+import {
+  DECENTRATHON_KAGGLE_URL,
+  DECENTRATHON_SLIDES_URL,
+  DECENTRATHON_VIDEO_URL,
+  LIVE_PROOF_LABELS,
+  type Locale,
+  type LocaleContent,
+} from "@/data/profile";
 import { useInViewOnce, usePrefersReducedMotion } from "@/hooks/useMotionGuards";
 import { MOTION_DURATIONS } from "@/lib/motion/tokens";
 
 interface DecentrathonChartProps {
   data: LocaleContent["decentrathon"];
+  locale: Locale;
 }
 
 type MetricFocus = "all" | "speed" | "vram";
 
-export function DecentrathonChart({ data }: DecentrathonChartProps) {
+export function DecentrathonChart({ data, locale }: DecentrathonChartProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const entered = useInViewOnce(sectionRef);
   const reducedMotion = usePrefersReducedMotion();
@@ -368,6 +376,44 @@ export function DecentrathonChart({ data }: DecentrathonChartProps) {
                 {data.metricMeaningTitle}
               </p>
               <p className="text-xs leading-relaxed text-[#E3DFD6]">{data.metricMeaningBody}</p>
+            </div>
+
+            <div className="space-y-2 border-t border-[#F4F0E8]/10 pt-3">
+              <div
+                data-testid="decentrathon-proof-links"
+                className="flex flex-wrap gap-2"
+              >
+                <a
+                  href={DECENTRATHON_KAGGLE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ui-transition inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-[#FFB45B] px-3 py-1.5 font-mono text-xs font-bold text-[#101625] hover:bg-[#ffc37a]"
+                >
+                  <span>{LIVE_PROOF_LABELS[locale].kaggleLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={DECENTRATHON_SLIDES_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ui-transition inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[#F4F0E8]/20 bg-[#0D1321] px-3 py-1.5 font-mono text-xs font-semibold text-[#F4F0E8] hover:border-[#FFB45B]"
+                >
+                  <span>{LIVE_PROOF_LABELS[locale].slidesLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#FFB45B]" />
+                </a>
+                <a
+                  href={DECENTRATHON_VIDEO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ui-transition inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[#F4F0E8]/20 bg-[#0D1321] px-3 py-1.5 font-mono text-xs font-semibold text-[#F4F0E8] hover:border-[#FFB45B]"
+                >
+                  <span>{LIVE_PROOF_LABELS[locale].videoLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#FFB45B]" />
+                </a>
+              </div>
+              <p className="font-mono text-[10.5px] leading-relaxed text-[#8E8B82]">
+                {LIVE_PROOF_LABELS[locale].privateRepoNote}
+              </p>
             </div>
 
             <details className="rounded-lg border border-[#F4F0E8]/12 bg-[#0D1321]/75 px-3 py-2 font-mono text-[10.5px]">
