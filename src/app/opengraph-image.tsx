@@ -73,7 +73,7 @@ export default function OpenGraphImage() {
               color: "#D8D3C9",
             }}
           >
-            Делаю веб-сервисы и инструменты для проверки сайтов: Pre-Release Auditor (0 → 1), FunnelLens (DOM-пины) и HTTP-аудит.
+            Делаю веб-сервисы и единый аудитор сайтов перед релизом: Chromium 1280×800, OWASP Grade A+ и E2E 0 → 1.
           </div>
         </div>
 
@@ -89,7 +89,7 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", gap: "20px", color: "#34D399", fontWeight: 700 }}>
-            <span>0 → 1 заявка в хранилище</span>
+            <span>OWASP 100/100 · UX 100/100</span>
             <span style={{ color: "#FFB45B" }}>·</span>
             <span>RU / EN / KK / ZH</span>
             <span style={{ color: "#FFB45B" }}>·</span>

@@ -26,13 +26,16 @@ export function SecurityAuditorScreen({ data, locale }: SecurityAuditorScreenPro
   const [target, setTarget] = useState<"vulnerable" | "hardened">("vulnerable");
   const [selectedId, setSelectedId] = useState<string>("CORS-POLICY");
   const [typedCmd, setTypedCmd] = useState<string>(
-    "$ py web_auditor.py http://127.0.0.1:8080/vulnerable"
+    '$ curl -sX POST pre-release-auditor.vercel.app/api/audit/url -d \'{"url":"phishingbox.com"}\''
   );
   const [gaugeScore, setGaugeScore] = useState<number>(0);
   const prevScoreRef = useRef<number>(0);
 
-  const fullCmd = `$ py web_auditor.py http://127.0.0.1:8080/${target}`;
-  const targetScore = target === "hardened" ? 96 : 0;
+  const fullCmd =
+    target === "hardened"
+      ? '$ curl -sX POST pre-release-auditor.vercel.app/api/audit/url -d \'{"url":"temirlan-about.vercel.app"}\''
+      : '$ curl -sX POST pre-release-auditor.vercel.app/api/audit/url -d \'{"url":"phishingbox.com"}\'';
+  const targetScore = target === "hardened" ? 100 : 0;
 
   // Auto-typing CLI command (<= 900ms, instant when reduced-motion is enabled)
   useEffect(() => {
@@ -206,7 +209,7 @@ export function SecurityAuditorScreen({ data, locale }: SecurityAuditorScreenPro
                     : "text-[#B5B1A7] hover:text-[#F4F0E8]"
                 }`}
               >
-                {data.tabHardened} (96/100 · A+)
+                {data.tabHardened} (100/100 · A+)
               </button>
             </div>
           </div>

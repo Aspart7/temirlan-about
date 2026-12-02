@@ -138,9 +138,9 @@ export function ShowcaseAuditScene({
 
               <div
                 ref={wipeBoxRef}
-                data-easter-egg="kaspian-stand"
+                data-easter-egg="auditor-studio"
                 data-easter-state={isFixed ? "after" : "before"}
-                data-xray-zone="stand · kaspian-flow"
+                data-xray-zone="studio · pre-release-auditor"
                 onPointerDown={(e) => {
                   if (e.target instanceof HTMLElement && e.target.closest("button,a,details,input")) {
                     return;
@@ -237,7 +237,7 @@ export function ShowcaseAuditScene({
                 <button
                   type="button"
                   data-testid="showcase-main-pin"
-                  data-easter-egg="kaspian-pin"
+                  data-easter-egg="auditor-pin"
                   data-easter-state={isFixed ? "after" : "before"}
                   onClick={onActivatePin}
                   aria-expanded={explained}
@@ -293,19 +293,31 @@ export function ShowcaseAuditScene({
 
                 <div className="mt-2 space-y-2">
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div className="rounded-xl border border-emerald-500/30 bg-[#151D30]/80 px-2.5 py-1.5">
-                      <span className="block font-mono text-[9.5px] uppercase tracking-wider text-emerald-300">
-                        UI
+                    <div
+                      className={`ui-transition rounded-xl border px-2.5 py-1.5 ${
+                        isFixed
+                          ? "border-emerald-500/45 bg-emerald-950/35"
+                          : "border-amber-400/35 bg-[#151D30]/85"
+                      }`}
+                    >
+                      <span
+                        className={`block font-mono text-[9.5px] uppercase tracking-wider ${
+                          isFixed ? "text-emerald-300" : "text-[#FFB45B]"
+                        }`}
+                      >
+                        OWASP + CHROMIUM
                       </span>
                       <p className="mt-0.5 text-xs font-semibold text-[#F4F0E8]">
-                        {config.proof.uiShownLabel ?? config.proof.traceSequence}
+                        {isFixed
+                          ? config.proof.headlineAfter
+                          : (config.proof.uiShownLabel ?? config.proof.traceSequence)}
                       </p>
                     </div>
                     <div
                       data-testid="desktop-storage-counter"
-                      data-easter-egg="kaspian-counter"
+                      data-easter-egg="auditor-counter"
                       data-easter-state={isFixed ? "after" : "before"}
-                      data-xray-zone="store · counter"
+                      data-xray-zone="owasp · score"
                       className={`ui-transition flex items-center justify-between gap-2.5 rounded-xl border px-2.5 py-1.5 ${
                         isFixed
                           ? "border-emerald-500/45 bg-emerald-950/45 text-emerald-200"
@@ -314,7 +326,7 @@ export function ShowcaseAuditScene({
                     >
                       <div className="min-w-0">
                         <span className="block font-mono text-[9.5px] uppercase tracking-wider text-[#B5B1A7]">
-                          {config.proof.storageCounterLabel ?? "В хранилище:"}
+                          {config.proof.storageCounterLabel ?? "OWASP Grade:"}
                         </span>
                         <p
                           data-testid="showcase-result-copy"
@@ -324,12 +336,12 @@ export function ShowcaseAuditScene({
                         </p>
                       </div>
                       <span
-                        key={isFixed ? "desktop-1" : "desktop-0"}
+                        key={isFixed ? "desktop-100" : "desktop-60"}
                         className={`text-lg font-extrabold tabular-nums ${
                           !reducedMotion ? "counter-pop-in" : ""
                         } ${isFixed ? "text-emerald-300" : "text-[#FFB45B]"}`}
                       >
-                        {isFixed ? "1" : "0"}
+                        {isFixed ? "100" : "60"}
                       </span>
                     </div>
                   </div>
@@ -379,7 +391,7 @@ export function ShowcaseAuditScene({
                       </a>
                     </div>
 
-                    <p className="hidden text-[11px] text-[#B5B1A7] xl:block">
+                    <p className="hidden min-w-0 flex-1 truncate text-right text-[11px] text-[#B5B1A7] xl:block">
                       {explained
                         ? isFixed
                           ? config.proof.subtitleAfter

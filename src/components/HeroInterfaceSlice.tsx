@@ -130,18 +130,18 @@ export function HeroInterfaceSlice({
         anchor: preRelease.layerDom,
         note: preRelease.layerNote,
       },
-      screenshotSrc: "/demos/pre-release-original.png",
-      screenshotAfterSrc: "/demos/pre-release-fixed.png",
-      screenshotAlt: "Pre-Release Site Auditor checking Kaspian Flow stand in Playwright",
+      screenshotSrc: "/demos/auditor-grade-c.png",
+      screenshotAfterSrc: "/demos/auditor-grade-a-plus.png",
+      screenshotAlt: "Pre-Release Site Auditor live Chromium 1280x800 and OWASP security studio",
       badgeBefore: preRelease.beforeBadge,
       badgeAfter: preRelease.afterBadge,
-      targetBoxBefore: { leftPct: 53.2, topPct: 22.75, widthPct: 32.97, heightPct: 6 },
-      targetBoxAfter: { leftPct: 53.2, topPct: 22.75, widthPct: 32.97, heightPct: 6 },
+      targetBoxBefore: { leftPct: 37.16, topPct: 14.91, widthPct: 25.68, heightPct: 13.81 },
+      targetBoxAfter: { leftPct: 37.16, topPct: 14.91, widthPct: 25.68, heightPct: 13.81 },
       pin: {
-        leftPct: 53.2,
-        topPct: 22.75,
-        leaderTargetXPct: 36,
-        leaderTargetYPct: 66,
+        leftPct: 37.16,
+        topPct: 14.91,
+        leaderTargetXPct: 50,
+        leaderTargetYPct: 62,
         question: preRelease.pinQuestion,
       },
       proof: {
@@ -166,16 +166,16 @@ export function HeroInterfaceSlice({
         caseChain: preRelease.caseChain,
         technicalDetails: [
           {
-            label: "Playwright (original)",
-            value: "POST /api/stand/original/leads -> 200 OK · store: 0",
+            label: "01 · Chromium 1280×800 + UX Pins",
+            value: "Skia CPU + getBoundingClientRect() + SSRF sandbox",
           },
           {
-            label: "Fixed store write",
-            value: "POST /api/stand/fixed/leads -> appendLead() -> 1",
+            label: "02 · OWASP Raw HTTP Security",
+            value: "DNS-pinned TLS · raw CSP/HSTS/XFO/Cookie · next.config.ts",
           },
           {
-            label: "Source & headers",
-            value: "PUBLIC_PROFILE_CONTRACT + Set-Cookie / CSP / nosniff",
+            label: "03 · E2E Form-Loss Lab (0 → 1)",
+            value: "Playwright isolated store verification (?demo=1)",
           },
         ],
         tabLinks: [
@@ -248,7 +248,7 @@ export function HeroInterfaceSlice({
         />
       )}
 
-      <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-4 sm:px-8 sm:py-6 lg:px-10 lg:py-5">
+      <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-4 sm:px-8 sm:py-6 lg:px-10 lg:py-2.5">
         <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-8">
           {/* LEFT: Editorial Identity, Portrait, Short Mobile Pitch, ONE Primary CTA */}
           <div className="space-y-3 sm:space-y-4 lg:col-span-5">
@@ -415,8 +415,8 @@ export function HeroInterfaceSlice({
               }}
               renderAfterOverlay={() => (
                 <Image
-                  src="/demos/pre-release-fixed.png"
-                  alt="Pre-Release Site Auditor fixed stand result"
+                  src="/demos/auditor-grade-a-plus.png"
+                  alt="Pre-Release Site Auditor Grade A+ 100/100 live scan"
                   width={1280}
                   height={800}
                   className="h-full w-full object-cover"
@@ -426,22 +426,24 @@ export function HeroInterfaceSlice({
                 <div className="touch-pan-y space-y-3">
                   <div
                     data-testid="mobile-proof-stage"
-                    className="overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#F8FAFC] text-[#0F172A] shadow-xl"
+                    className="overflow-hidden rounded-2xl border border-[#F4F0E8]/22 bg-[#0D1321] text-[#F4F0E8] shadow-xl"
                   >
-                    {/* Header: Stand Name + Compact Accessible До / После Switcher Right Next to Confirmation */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2">
+                    {/* Header: Unified Platform Badge + Compact До (60) / После (100) Switcher */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F4F0E8]/12 bg-[#151D30] px-3 py-2">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#0D1321] font-mono text-[10px] font-bold text-[#FFB45B]">
-                          KF
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#FFB45B] font-mono text-[10px] font-extrabold text-[#101625]">
+                          PR
                         </span>
-                        <span className="truncate text-xs font-bold text-slate-900">Kaspian Flow</span>
+                        <span className="truncate text-xs font-bold text-[#F4F0E8]">
+                          Pre-Release Auditor
+                        </span>
                       </div>
 
                       <div
                         data-testid="mobile-before-after-toggle"
                         role="group"
                         aria-label={preRelease.projectName}
-                        className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 font-mono text-[11px] font-bold"
+                        className="inline-flex shrink-0 items-center rounded-lg border border-[#F4F0E8]/15 bg-[#0D1321] p-0.5 font-mono text-[11px] font-bold"
                       >
                         <button
                           type="button"
@@ -452,11 +454,11 @@ export function HeroInterfaceSlice({
                           }}
                           className={`ui-transition min-h-[30px] rounded-md px-2.5 py-0.5 ${
                             !mobFixed
-                              ? "bg-[#0D1321] text-[#FFB45B] shadow-sm"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "bg-[#FFB45B] text-[#101625] shadow-sm"
+                              : "text-[#B5B1A7] hover:text-[#F4F0E8]"
                           }`}
                         >
-                          {preRelease.compactBeforeLabel} (0)
+                          {preRelease.compactBeforeLabel} (60)
                         </button>
                         <button
                           type="button"
@@ -467,34 +469,34 @@ export function HeroInterfaceSlice({
                           }}
                           className={`ui-transition min-h-[30px] rounded-md px-2.5 py-0.5 ${
                             mobFixed
-                              ? "bg-emerald-700 text-white shadow-sm"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "bg-emerald-500 text-[#0D1321] shadow-sm"
+                              : "text-[#B5B1A7] hover:text-[#F4F0E8]"
                           }`}
                         >
-                          {preRelease.compactAfterLabel} (1)
+                          {preRelease.compactAfterLabel} (100)
                         </button>
                       </div>
                     </div>
 
-                    {/* Large readable zoomed Kaspian Flow UI confirmation + live UI->Storage connection on 360-390px */}
+                    {/* Unified 3-in-1 Auditor KPI + Live Score Connector on 360-390px */}
                     <div className="space-y-2.5 p-3">
-                      <p className="font-display text-xs font-extrabold leading-snug text-slate-800">
+                      <p className="font-display text-xs font-extrabold leading-snug text-[#E3DFD6]">
                         {preRelease.mobileFormTitle}
                       </p>
 
-                      {/* Visible UI Banner + Pin */}
+                      {/* Visible Live Score Banner + Pin */}
                       <div
-                        className={`ui-transition space-y-2 rounded-xl border-2 bg-white p-2.5 ${
+                        className={`ui-transition space-y-2 rounded-xl border bg-[#151D30]/80 p-2.5 ${
                           mobFixed
-                            ? "border-emerald-500 shadow-[0_0_16px_rgba(16,185,129,0.16)]"
-                            : "border-dashed border-amber-500 shadow-[0_0_16px_rgba(245,158,11,0.14)]"
+                            ? "border-emerald-500/60 shadow-[0_0_16px_rgba(16,185,129,0.16)]"
+                            : "border-dashed border-amber-400/60 shadow-[0_0_16px_rgba(245,158,11,0.14)]"
                         }`}
                       >
                         <button
                           type="button"
                           onClick={activateMob}
                           aria-expanded={explained}
-                          className="ui-transition inline-flex min-h-[38px] w-full items-center justify-between gap-2 rounded-full bg-[#0D1321] px-3 py-1 text-xs font-bold text-[#F4F0E8] shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B]"
+                          className="ui-transition inline-flex min-h-[38px] w-full items-center justify-between gap-2 rounded-full border border-[#F4F0E8]/15 bg-[#0D1321] px-3 py-1 text-xs font-bold text-[#F4F0E8] shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B]"
                         >
                           <span className="inline-flex min-w-0 items-center gap-2">
                             <span
@@ -519,18 +521,24 @@ export function HeroInterfaceSlice({
                           </span>
                         </button>
 
-                        <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/70 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-950">
+                        <div
+                          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                            mobFixed
+                              ? "border-emerald-500/50 bg-emerald-950/50 text-emerald-200"
+                              : "border-rose-400/45 bg-rose-950/35 text-rose-200"
+                          }`}
+                        >
                           <span className="inline-flex items-center gap-1.5">
-                            <Check className="h-4 w-4 shrink-0 text-emerald-700" />
+                            <Check className={`h-4 w-4 shrink-0 ${mobFixed ? "text-emerald-400" : "text-[#FFB45B]"}`} />
                             <span>{preRelease.mobileBannerText}</span>
                           </span>
-                          <span className="font-mono text-[10px] font-bold uppercase text-emerald-800">
-                            UI 200 OK
+                          <span className="font-mono text-[10px] font-bold uppercase">
+                            {mobFixed ? "UX 100 · A+" : "UX 92 · C"}
                           </span>
                         </div>
                       </div>
 
-                      {/* Animated UI -> Storage Connector + Large Live Storage Result Counter */}
+                      {/* Animated Audit Telemetry Connector + Live Score Counter */}
                       <div className="px-2">
                         <svg
                           aria-hidden="true"
@@ -542,12 +550,12 @@ export function HeroInterfaceSlice({
                             y1="2"
                             x2="164"
                             y2="18"
-                            stroke={mobFixed ? "#059669" : "#D97706"}
+                            stroke={mobFixed ? "#10B981" : "#F59E0B"}
                             strokeWidth="2"
                             className={!reducedMotion ? "connector-flow-dash" : undefined}
                           />
-                          <circle cx="36" cy="2" r="3" fill="#059669" />
-                          <circle cx="164" cy="18" r="3.5" fill={mobFixed ? "#059669" : "#E11D48"} />
+                          <circle cx="36" cy="2" r="3" fill="#38BDF8" />
+                          <circle cx="164" cy="18" r="3.5" fill={mobFixed ? "#10B981" : "#F59E0B"} />
                         </svg>
                       </div>
 
@@ -556,8 +564,8 @@ export function HeroInterfaceSlice({
                         aria-live="polite"
                         className={`ui-transition flex items-center justify-between gap-2.5 rounded-xl border-2 px-3 py-2 ${
                           mobFixed
-                            ? "border-emerald-500 bg-emerald-950 text-white"
-                            : "border-amber-500 bg-[#0D1321] text-[#F4F0E8]"
+                            ? "border-emerald-500 bg-emerald-950/60 text-white"
+                            : "border-amber-500/80 bg-[#151D30] text-[#F4F0E8]"
                         }`}
                       >
                         <div className="min-w-0">
@@ -572,8 +580,8 @@ export function HeroInterfaceSlice({
                           </span>
                         </div>
                         <span
-                          key={mobFixed ? "mob-count-1" : "mob-count-0"}
-                          className={`inline-flex h-9 min-w-[40px] items-center justify-center rounded-lg px-2 font-mono text-xl font-extrabold tabular-nums ${
+                          key={mobFixed ? "mob-count-100" : "mob-count-60"}
+                          className={`inline-flex h-9 min-w-[44px] items-center justify-center rounded-lg px-2 font-mono text-lg font-extrabold tabular-nums ${
                             !reducedMotion ? "counter-pop-in" : ""
                           } ${
                             mobFixed
@@ -581,11 +589,11 @@ export function HeroInterfaceSlice({
                               : "bg-rose-500/20 text-[#FFB45B] ring-1 ring-[#FFB45B]/50"
                           }`}
                         >
-                          {mobFixed ? "1" : "0"}
+                          {mobFixed ? "100" : "60"}
                         </span>
                       </div>
 
-                      {/* Inline primary toggle right under the counter so 360/390px view shows UI banner, 0↔1 counter & toggle without a second scroll */}
+                      {/* Inline primary toggle right under the counter */}
                       <button
                         type="button"
                         data-testid="mobile-inline-toggle"
@@ -593,7 +601,7 @@ export function HeroInterfaceSlice({
                         className={`ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB45B] ${
                           !mobFixed
                             ? "bg-[#FFB45B] text-[#101625]"
-                            : "border border-[#F4F0E8]/25 bg-[#0D1321] text-[#F4F0E8]"
+                            : "border border-[#F4F0E8]/25 bg-[#151D30] text-[#F4F0E8]"
                         }`}
                       >
                         {mobFixed ? (
@@ -612,7 +620,7 @@ export function HeroInterfaceSlice({
                       {preRelease.standUiCaption && (
                         <p
                           data-testid="mobile-stand-ui-caption"
-                          className="font-mono text-[10px] leading-snug text-[#4B5264]"
+                          className="font-mono text-[10px] leading-snug text-[#B5B1A7]"
                         >
                           {preRelease.standUiCaption}
                         </p>
@@ -620,7 +628,7 @@ export function HeroInterfaceSlice({
                     </div>
                   </div>
 
-                  {/* Synchronized Proof links & details below mobile stand card */}
+                  {/* Synchronized Proof links & details below mobile stage */}
                   <div
                     id="mobile-explained-card"
                     className={`slice-layer-1 space-y-2 rounded-2xl border p-3.5 shadow-lg transition-colors ${
@@ -634,7 +642,7 @@ export function HeroInterfaceSlice({
                     </p>
 
                     <a
-                      href={fullReportHref}
+                      href={buildLiveSelfAuditUrl(locale)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#F4F0E8]/20 bg-[#0D1321] px-3 py-2 font-mono text-xs font-semibold text-[#F4F0E8]"

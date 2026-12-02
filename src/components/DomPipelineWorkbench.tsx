@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Github, Globe } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Github, Globe, Layers, MousePointerClick, ShieldCheck } from "lucide-react";
 import {
   buildLiveSelfAuditUrl,
   LIVE_PRE_RELEASE_URL,
@@ -125,7 +125,13 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
         <div className="flex flex-col justify-between gap-4 border-b border-[#101625]/12 pb-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl space-y-2">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#9A5200]">
-              FunnelLens · {demo.zeroAuthTag}
+              {locale === "ru"
+                ? `Единая архитектура · 3 модуля · ${demo.zeroAuthTag}`
+                : locale === "en"
+                  ? `Unified Architecture · 3-in-1 Engine · ${demo.zeroAuthTag}`
+                  : locale === "kk"
+                    ? `Бірыңғай сәулет · 3 модуль · ${demo.zeroAuthTag}`
+                    : `一体化架构 · 三合一核心引擎 · ${demo.zeroAuthTag}`}
             </p>
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#101625] sm:text-4xl">
               {demo.title}
@@ -147,7 +153,7 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
               <ArrowUpRight className="h-3.5 w-3.5 text-[#FFB45B]" />
             </a>
             <a
-              href="https://github.com/Aspart7/funnellens"
+              href="https://github.com/Aspart7/pre-release-auditor"
               target="_blank"
               rel="noopener noreferrer"
               className="ui-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#101625]/20 bg-white px-3.5 py-2 font-mono text-xs font-semibold text-[#101625] hover:border-[#9A5200]"
@@ -156,6 +162,113 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
               <span>{demo.githubRepo}</span>
             </a>
           </div>
+        </div>
+
+        {/* Unified 3-in-1 Platform Architecture Strip */}
+        <div
+          data-testid="unified-modules-grid"
+          className="mt-6 grid gap-3 sm:grid-cols-3"
+        >
+          {[
+            {
+              code: "01",
+              origin: "ex-FunnelLens",
+              icon: MousePointerClick,
+              title:
+                locale === "ru"
+                  ? "Chromium 1280×800 + UX-пины"
+                  : locale === "en"
+                    ? "Chromium 1280×800 + UX Pins"
+                    : locale === "kk"
+                      ? "Chromium 1280×800 + UX пиндер"
+                      : "Chromium 1280×800 + UX 图钉",
+              desc:
+                locale === "ru"
+                  ? "Skia CPU-рендер, процентная нормировка DOM-узлов и скоринг первого экрана без логина."
+                  : locale === "en"
+                    ? "Skia CPU capture, percentage DOM normalization, and above-the-fold scoring without login."
+                    : locale === "kk"
+                      ? "Skia CPU кадры, DOM түйіндерін пайызбен нормировкалау және тіркелусіз скоринг."
+                      : "Skia CPU 渲染、DOM 百分比坐标归一与免登录首屏评分。",
+              href: buildLiveSelfAuditUrl(locale),
+              external: true,
+            },
+            {
+              code: "02",
+              origin: "ex-Security Auditor",
+              icon: ShieldCheck,
+              title:
+                locale === "ru"
+                  ? "OWASP Raw HTTP Security"
+                  : locale === "en"
+                    ? "OWASP Raw HTTP Security"
+                    : locale === "kk"
+                      ? "OWASP Raw HTTP қауіпсіздік"
+                      : "OWASP 原始 HTTP 安全扫描",
+              desc:
+                locale === "ru"
+                  ? "DNS-pinned TLS проверка CSP/HSTS/XFO/Cookie с сырыми заголовками и готовым конфигом."
+                  : locale === "en"
+                    ? "DNS-pinned TLS inspection of CSP/HSTS/XFO/Cookies with verbatim server headers & config."
+                    : locale === "kk"
+                      ? "DNS-pinned TLS арқылы CSP/HSTS/XFO/Cookie тексерісі және дайын конфиг."
+                      : "基于 DNS-pinned TLS 实测 CSP/HSTS/XFO/Cookie 并生成加固配置。",
+              href: "#security-auditor",
+              external: false,
+            },
+            {
+              code: "03",
+              origin: "E2E Module (?demo=1)",
+              icon: Layers,
+              title:
+                locale === "ru"
+                  ? "E2E-лаборатория форм 0 → 1"
+                  : locale === "en"
+                    ? "E2E Form-Loss Lab 0 → 1"
+                    : locale === "kk"
+                      ? "0 → 1 E2E форма зертханасы"
+                      : "0 → 1 表单失真实验模块",
+              desc:
+                locale === "ru"
+                  ? "Изолированный прогон Playwright по формам + аудит контракта API и lockfile."
+                  : locale === "en"
+                    ? "Isolated Playwright lead-store verification plus API payload contract & lockfile checks."
+                    : locale === "kk"
+                      ? "Оқшауланған Playwright форма тексерісі, API келісімшарты және lockfile аудиті."
+                      : "隔离式 Playwright 表单落库校验、API 契约与 lockfile 审计。",
+              href: "https://pre-release-auditor.vercel.app/?demo=1",
+              external: true,
+            },
+          ].map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <a
+                key={mod.code}
+                href={mod.href}
+                target={mod.external ? "_blank" : undefined}
+                rel={mod.external ? "noopener noreferrer" : undefined}
+                className="ui-transition group flex flex-col justify-between rounded-2xl border border-[#101625]/14 bg-white p-4 shadow-sm hover:-translate-y-0.5 hover:border-[#9A5200]/55 hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold text-[#9A5200]">
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {mod.code} · {mod.origin}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#64748B] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#9A5200]" />
+                  </div>
+                  <h3 className="mt-2 font-display text-sm font-bold text-[#101625] sm:text-base">
+                    {mod.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                    {mod.desc}
+                  </p>
+                </div>
+              </a>
+            );
+          })}
         </div>
 
         {/* Live Interactive URL Audit Mini-Launcher inside #dom-mapping */}
@@ -208,7 +321,7 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-[#B5B1A7]">
             <span className="font-mono">{launcherCopy.presetsLabel}</span>
-            {["temirlan-about.vercel.app", "nextjs.org", "github.com"].map((host) => (
+            {["temirlan-about.vercel.app", "phishingbox.com", "github.com"].map((host) => (
               <button
                 key={host}
                 type="button"
@@ -427,8 +540,16 @@ export function DomPipelineWorkbench({ demo, locale }: DomPipelineWorkbenchProps
                   <div className="rounded-lg bg-[#FAF6EE] px-3 py-2 text-[#101625]">
                     {demo.caseChain.check}
                   </div>
-                  <div className="rounded-lg bg-[#101625] px-3 py-2 text-[#FFB45B]">
-                    {demo.caseChain.code}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#101625] px-3 py-2 text-[#FFB45B]">
+                    <span>{demo.caseChain.code}</span>
+                    <a
+                      href="https://github.com/Aspart7/funnellens"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-[#FFB45B]/50 hover:text-white"
+                    >
+                      GitHub: Aspart7/funnellens ↗
+                    </a>
                   </div>
                 </dl>
               </div>

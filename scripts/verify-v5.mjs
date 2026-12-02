@@ -112,7 +112,7 @@ try {
   assert(canvasRectCheck.ok, `Hero canvas rect drift: ${JSON.stringify(canvasRectCheck)}`);
   console.log("CHECK_HERO_DOM_RECTS:", JSON.stringify(canvasRectCheck));
 
-  // Assert X-Ray lens sits at z-30 (above Kaspian Flow z-10) with pointer-events: none & fires hover Easter eggs
+  // Assert X-Ray lens sits at z-30 (above Pre-Release Site Auditor z-10) with pointer-events: none & fires hover Easter eggs
   const xrayCheck = await p.evaluate(() => {
     const lens = document.querySelector("[data-testid='hero-xray-lens-canvas']");
     if (!lens) return { ok: false, reason: "Missing hero-xray-lens-canvas" };
@@ -125,14 +125,14 @@ try {
   });
   assert(xrayCheck.ok, `X-Ray lens overlay invalid: ${JSON.stringify(xrayCheck)}`);
 
-  const standBox = await p.locator("[data-easter-egg='kaspian-stand']").boundingBox();
-  assert(standBox, "Missing kaspian-stand target");
+  const standBox = await p.locator("[data-easter-egg='auditor-studio']").boundingBox();
+  assert(standBox, "Missing auditor-studio target");
   await p.mouse.move(standBox.x + standBox.width * 0.35, standBox.y + standBox.height * 0.55);
   await p.waitForTimeout(180);
   const standEgg = await p.locator("[data-testid='hero-xray-lens-canvas']").getAttribute("data-active-egg");
   assert(
-    standEgg === "kaspian-stand" || standEgg === "kaspian-banner",
-    `Expected kaspian hover egg, got ${standEgg}`
+    standEgg === "auditor-studio" || standEgg === "auditor-pin",
+    `Expected auditor hover egg, got ${standEgg}`
   );
 
   const portraitBox = await p.locator("[data-easter-egg='portrait']").boundingBox();
@@ -141,7 +141,7 @@ try {
   await p.waitForTimeout(180);
   const portraitEgg = await p.locator("[data-testid='hero-xray-lens-canvas']").getAttribute("data-active-egg");
   assert(portraitEgg === "portrait", `Expected portrait hover egg, got ${portraitEgg}`);
-  console.log("CHECK_HERO_XRAY_OVER_KASPIAN_AND_EGGS: ok", JSON.stringify({ standEgg, portraitEgg }));
+  console.log("CHECK_HERO_XRAY_OVER_STUDIO_AND_EGGS: ok", JSON.stringify({ standEgg, portraitEgg }));
 
   // Showcase single pin + collapsible details + Before/After zone + result change + keyboard arrows
   const mainPin = p.getByTestId("showcase-main-pin");
@@ -159,10 +159,10 @@ try {
   const desktopCounterBefore = await p.getByTestId("desktop-storage-counter").innerText();
   const desktopReportLinkCount = await p.locator("[data-testid='showcase-proof-card'] [data-testid='showcase-primary-report-link']").count();
   assert(
-    beforeResult.includes("Сохранено 0 заявок") &&
+    beforeResult.includes("OWASP 60/100") &&
       desktopCopyBox &&
       desktopCopyBox.height <= 48 &&
-      desktopCounterBefore.includes("0") &&
+      desktopCounterBefore.includes("60") &&
       desktopReportLinkCount === 1,
     `Unexpected beforeResult copy/counter/linkCount: copy=${beforeResult}, height=${desktopCopyBox?.height}, counter=${desktopCounterBefore}, links=${desktopReportLinkCount}`
   );
@@ -171,21 +171,23 @@ try {
   const paramsTabLink = await detailsEl.locator("a[href*='pre-release-auditor.vercel.app/?demo=1&tab=params']").count();
   assert(secTabLink >= 1 && paramsTabLink >= 1, `Missing auditor tab links inside <details>: sec=${secTabLink}, params=${paramsTabLink}`);
 
-  await p.locator("#hero-stage").getByRole("button", { name: /Проверить исправление/i }).first().click();
+  await p.locator("#hero-stage").getByRole("button", { name: /Сравнить с Grade A\+/i }).first().click();
   await p.waitForTimeout(400);
   const afterResult = await p.getByTestId("showcase-result-copy").innerText();
   const afterZone = await p.getByTestId("showcase-active-zone").getAttribute("data-state");
   assert(beforeZone === "before" && afterZone === "after", `Active highlight did not switch: ${beforeZone}->${afterZone}`);
-  assert(afterResult.includes("После исправления сохранилась 1 заявка"), `Unexpected afterResult copy: ${afterResult}`);
+  assert(afterResult.includes("OWASP 100/100"), `Unexpected afterResult copy: ${afterResult}`);
 
   console.log("CHECK_SHOWCASE_BEFORE_AFTER_AND_DETAILS: ok");
 
-  // Assert #dom-mapping preserves unified live 1280x800 audit link + FunnelLens GitHub repo + collapsible DOM pipeline + Break-the-Pin resizer keeps drift <= 2px
+  // Assert #dom-mapping has 3-in-1 unified modules grid + live 1280x800 audit link + repo links + collapsible DOM pipeline + Break-the-Pin drift <= 2px
   const domEl = p.locator("#dom-mapping");
   await domEl.scrollIntoViewIfNeeded();
+  const unifiedModulesCount = await domEl.locator("[data-testid='unified-modules-grid'] > a, [data-testid='unified-modules-grid'] > div, [data-testid='unified-modules-grid'] > article").count();
   const flLiveLinks = await domEl.locator("a[href*='pre-release-auditor.vercel.app'][href*='url=']").count();
+  const auditorRepoLinks = await domEl.locator("a[href*='github.com/Aspart7/pre-release-auditor']").count();
   const flRepoLinks = await domEl.locator("a[href*='github.com/Aspart7/funnellens']").count();
-  assert(flLiveLinks >= 1 && flRepoLinks >= 1, `DOM live/repo links missing: ${flLiveLinks}/${flRepoLinks}`);
+  assert(unifiedModulesCount >= 3 && flLiveLinks >= 1 && auditorRepoLinks >= 1 && flRepoLinks >= 1, `Unified modules/links missing: modules=${unifiedModulesCount}, live=${flLiveLinks}, auditor=${auditorRepoLinks}, fl=${flRepoLinks}`);
   const launcherInput = domEl.getByTestId("live-url-launcher-input");
   const launcherSubmit = domEl.getByTestId("live-url-launcher-submit");
   assert(await launcherInput.isVisible() && await launcherSubmit.isVisible(), "Live URL mini-launcher missing in #dom-mapping");
@@ -220,7 +222,7 @@ try {
   assert(decKaggle >= 1, `Expected Decentrathon public Kaggle link, got ${decKaggle}`);
   console.log("CHECK_DECENTRATHON_COUNTS:", speedText, vramText);
 
-  // Assert Security Auditor F -> A+ 96 + live self-audit CTA
+  // Assert Security Auditor F -> A+ 100 + live self-audit CTA
   const secEl = p.locator("#security-auditor");
   await secEl.scrollIntoViewIfNeeded();
   const secLiveCta = await secEl.locator("a[href*='pre-release-auditor.vercel.app'][href*='url=']").count();
@@ -229,7 +231,7 @@ try {
   await p.waitForTimeout(900);
   const finalScore = await secEl.getByTestId("auditor-gauge-score").innerText();
   const finalGrade = await secEl.getByTestId("auditor-gauge-grade").innerText();
-  assert(finalScore === "96" && finalGrade.includes("A+"), `Unexpected Security gauge: ${finalScore} / ${finalGrade}`);
+  assert(finalScore === "100" && finalGrade.includes("A+"), `Unexpected Security gauge: ${finalScore} / ${finalGrade}`);
   console.log("CHECK_SECURITY_GAUGE:", finalScore, finalGrade);
 
   // Assert no "20+" misleading claim anywhere on RU/EN pages
@@ -244,12 +246,12 @@ try {
   assert(fallbackSource === "snapshot" && fallbackRows >= 4 && hasUpdatedAt, `Fallback failed: ${fallbackSource}/${fallbackRows}/${hasUpdatedAt}`);
   console.log("CHECK_GITHUB_FALLBACK:", fallbackSource, fallbackRows, hasUpdatedAt);
 
-  // Check EN preserves &lang=en on pre-release auditor link + EN caption on Russian UI screenshot + keyboard Back/Forward + reload
+  // Check EN preserves &lang=en on pre-release auditor link + EN caption on live Chromium capture + keyboard Back/Forward + reload
   await p.goto(`${BASE_URL}/?lang=en`, { waitUntil: "networkidle" });
   const enAuditorLinks = await p.locator("#hero-stage a[href*='pre-release-auditor.vercel.app'][href*='lang=en']").count();
   assert(enAuditorLinks >= 1, `Expected auditor link with lang=en on /?lang=en, got ${enAuditorLinks}`);
   const enCaptionText = await p.getByTestId("desktop-stand-ui-caption").innerText();
-  assert(enCaptionText.includes("Russian test stand"), `Expected EN stand caption, got: ${enCaptionText}`);
+  assert(enCaptionText.includes("Live Chromium 1280×800"), `Expected EN live capture caption, got: ${enCaptionText}`);
   await p.keyboard.press("Tab");
   const activeTag = await p.evaluate(() => document.activeElement?.tagName || "");
   assert(activeTag === "A" || activeTag === "BUTTON", `Keyboard Tab failed to focus interactive element: ${activeTag}`);
@@ -425,27 +427,27 @@ try {
         counterText: counter.textContent?.trim(),
       };
     });
-    assert(inViewReport.ok && inViewReport.counterText?.includes("0"), `Mobile ${testW} CTA did not bring proof+toggle into viewport: ${JSON.stringify(inViewReport)}`);
+    assert(inViewReport.ok && inViewReport.counterText?.includes("60"), `Mobile ${testW} CTA did not bring proof+toggle into viewport: ${JSON.stringify(inViewReport)}`);
 
     await m.getByTestId("mobile-inline-toggle").tap();
     await m.waitForTimeout(250);
     const afterMobText = await m.getByTestId("mobile-storage-counter").innerText();
-    assert(afterMobText.includes("1") && afterMobText.includes("После исправления сохранилась 1 заявка"), `Mobile ${testW} 0->1 failed: ${afterMobText}`);
+    assert(afterMobText.includes("100") && afterMobText.includes("OWASP 100/100"), `Mobile ${testW} 60->100 failed: ${afterMobText}`);
 
     await m.getByTestId("mobile-inline-toggle").tap();
     await m.waitForTimeout(250);
     const revertMobText = await m.getByTestId("mobile-storage-counter").innerText();
-    assert(revertMobText.includes("0") && revertMobText.includes("Сохранено 0 заявок"), `Mobile ${testW} 1->0 failed: ${revertMobText}`);
+    assert(revertMobText.includes("60") && revertMobText.includes("OWASP 60/100"), `Mobile ${testW} 100->60 failed: ${revertMobText}`);
   }
-  console.log("CHECK_MOBILE_360_390_CTA_TOGGLE_0_1_0: passed");
+  console.log("CHECK_MOBILE_360_390_CTA_TOGGLE_60_100_60: passed");
   await m.goto(`${BASE_URL}/?lang=ru`, { waitUntil: "networkidle" });
-  const mobPinVisible = await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).isVisible();
+  const mobPinVisible = await m.locator("#hero-stage").getByRole("button", { name: /Grade C \(60\) → A\+ \(100\)\?/i }).isVisible();
   assert(mobPinVisible, "Mobile Pre-Release Auditor zoomed pin not visible");
-  await m.locator("#hero-stage").getByRole("button", { name: /Почему заявка пропала/i }).tap();
+  await m.locator("#hero-stage").getByRole("button", { name: /Grade C \(60\) → A\+ \(100\)\?/i }).tap();
   assert(await m.locator("#mobile-explained-card").isVisible(), "Mobile proof card did not open adjacent");
   await m.getByTestId("mobile-inline-toggle").tap();
   await m.waitForTimeout(300);
-  assert((await m.getByTestId("mobile-storage-counter").innerText()).includes("После исправления сохранилась 1 заявка"), "Mobile toggle did not reach После исправления сохранилась 1 заявка");
+  assert((await m.getByTestId("mobile-storage-counter").innerText()).includes("OWASP 100/100"), "Mobile toggle did not reach OWASP 100/100");
 
   // FunnelLens on mobile: open technical details + switch tabs + width preset + frame visible
   const mobDom = m.locator("#dom-mapping");
@@ -471,13 +473,13 @@ try {
   await mobDec.getByRole("tab", { name: /Видеопамять/i }).tap();
   assert((await mobDec.getByTestId("decentrathon-kpi-headline").innerText()).includes("13,7×"), "Decentrathon mobile tab failed");
 
-  // Security Auditor on mobile: visible terminal + /hardened tap updates gauge to 96
+  // Security Auditor on mobile: visible terminal + /hardened tap updates gauge to 100
   const mobSec = m.locator("#security-auditor");
   await mobSec.scrollIntoViewIfNeeded();
   await m.waitForTimeout(250);
   await mobSec.getByRole("tab", { name: /\/hardened/i }).tap();
   await m.waitForTimeout(900);
-  assert((await mobSec.getByTestId("auditor-gauge-score").innerText()) === "96", "Mobile Security gauge failed to reach 96");
+  assert((await mobSec.getByTestId("auditor-gauge-score").innerText()) === "100", "Mobile Security gauge failed to reach 100");
 
   // Timeline (6 certs incl. 2 Claude certs) & GitHub Activity (opacity=1) & Contacts on mobile + scroll back up
   const mobTimeline = m.locator("#timeline");

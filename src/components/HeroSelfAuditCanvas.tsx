@@ -75,7 +75,7 @@ const EGG_COPY: Record<string, EggMap> = {
     "cta-primary": {
       before: {
         tag: "TARGET LOCKED",
-        text: "Разбор кейса «куда пропала заявка» ↓",
+        text: "Перейти к живому скану Chromium + OWASP ↓",
         accent: "#FFB45B",
       },
     },
@@ -86,51 +86,39 @@ const EGG_COPY: Record<string, EggMap> = {
         accent: "#34D399",
       },
     },
-    "kaspian-stand": {
+    "auditor-studio": {
       before: {
-        tag: "X-RAY · ДО",
-        text: "Kaspian Flow · потяни экран влево/вправо ↔",
+        tag: "LIVE CHROMIUM · C",
+        text: "Skia 1280×800 · потяни ползунок для сравнения с Grade A+ ↔",
         accent: "#38BDF8",
       },
       after: {
-        tag: "X-RAY · ПОСЛЕ",
-        text: "Запись в хранилище подтверждена · 200 OK ✓",
+        tag: "LIVE CHROMIUM · A+",
+        text: "OWASP 100/100 · UX 100/100 · 0 ошибок в продакшене ✓",
         accent: "#34D399",
       },
     },
-    "kaspian-banner": {
+    "auditor-pin": {
       before: {
-        tag: "SILENT BUG",
-        text: "UI показал «Отправлено», но DB insert пропущен (0!)",
-        accent: "#F43F5E",
-      },
-      after: {
-        tag: "PATCH VERIFIED",
-        text: "appendLead() записал заявку в store (1 запись)",
-        accent: "#34D399",
-      },
-    },
-    "kaspian-pin": {
-      before: {
-        tag: "TRACE PIN",
-        text: "Баг пойман Playwright-перехватом /api/stand/original",
+        tag: "OWASP GRADE C",
+        text: "Живой скан внешнего сайта выявил 3 пробела защиты (60/100)",
         accent: "#FFB45B",
       },
       after: {
-        tag: "TRACE FIXED",
-        text: "Контракт формы и хранилища полностью синхронизирован",
+        tag: "OWASP GRADE A+",
+        text: "CSP, HSTS, XFO и Referrer настроены — рейтинг 100/100",
         accent: "#34D399",
       },
     },
-    "kaspian-counter": {
+    "auditor-counter": {
       before: {
-        tag: "DB STORE = 0",
-        text: "POST /leads -> 200 OK -> /dev/null · заявки терялись",
-        accent: "#F43F5E",
+        tag: "SCORE = 60",
+        text: "Grade C · SSRF DNS-пиннинг + CONNECT 403 изоляция",
+        accent: "#FFB45B",
       },
       after: {
-        tag: "DB STORE = 1",
-        text: "store.length === 1 · регрессия закрыта",
+        tag: "SCORE = 100",
+        text: "Grade A+ · 28/28 тестов пройдено (Chromium + Vitest)",
         accent: "#34D399",
       },
     },
@@ -188,7 +176,7 @@ const EGG_COPY: Record<string, EggMap> = {
     "cta-primary": {
       before: {
         tag: "TARGET LOCKED",
-        text: "Jump to the missing-lead breakdown ↓",
+        text: "Inspect live Chromium 1280×800 + OWASP scan ↓",
         accent: "#FFB45B",
       },
     },
@@ -199,51 +187,39 @@ const EGG_COPY: Record<string, EggMap> = {
         accent: "#34D399",
       },
     },
-    "kaspian-stand": {
+    "auditor-studio": {
       before: {
-        tag: "X-RAY · BEFORE",
-        text: "Kaspian Flow · drag across screen to wipe ↔",
+        tag: "LIVE CHROMIUM · C",
+        text: "Skia 1280×800 · drag across to compare against Grade A+ ↔",
         accent: "#38BDF8",
       },
       after: {
-        tag: "X-RAY · AFTER",
-        text: "Persisted to store cleanly · 200 OK ✓",
+        tag: "LIVE CHROMIUM · A+",
+        text: "OWASP 100/100 · UX 100/100 · zero runtime issues ✓",
         accent: "#34D399",
       },
     },
-    "kaspian-banner": {
+    "auditor-pin": {
       before: {
-        tag: "SILENT BUG",
-        text: "UI toasted “Lead sent”, DB insert skipped (0 rows!)",
-        accent: "#F43F5E",
-      },
-      after: {
-        tag: "PATCH VERIFIED",
-        text: "appendLead() persisted payload into store (1 row)",
-        accent: "#34D399",
-      },
-    },
-    "kaspian-pin": {
-      before: {
-        tag: "TRACE PIN",
-        text: "Caught by Playwright interception on /original/leads",
+        tag: "OWASP GRADE C",
+        text: "Live public scan surfaced 3 missing security headers (60/100)",
         accent: "#FFB45B",
       },
       after: {
-        tag: "TRACE FIXED",
-        text: "Form response & storage contract fully aligned",
+        tag: "OWASP GRADE A+",
+        text: "CSP, HSTS, XFO & Referrer hardened cleanly — 100/100",
         accent: "#34D399",
       },
     },
-    "kaspian-counter": {
+    "auditor-counter": {
       before: {
-        tag: "DB STORE = 0",
-        text: "POST /leads -> 200 OK -> /dev/null · dropped lead",
-        accent: "#F43F5E",
+        tag: "SCORE = 60",
+        text: "Grade C · SSRF DNS-pinning + CONNECT 403 isolation",
+        accent: "#FFB45B",
       },
       after: {
-        tag: "DB STORE = 1",
-        text: "store.length === 1 · regression closed",
+        tag: "SCORE = 100",
+        text: "Grade A+ · 28/28 tests passing (Chromium + Vitest)",
         accent: "#34D399",
       },
     },
@@ -301,7 +277,7 @@ const EGG_COPY: Record<string, EggMap> = {
     "cta-primary": {
       before: {
         tag: "TARGET LOCKED",
-        text: "Өтінім қайда жоғалғанын көру ↓",
+        text: "Тікелей Chromium + OWASP сканеріне өту ↓",
         accent: "#FFB45B",
       },
     },
@@ -312,51 +288,39 @@ const EGG_COPY: Record<string, EggMap> = {
         accent: "#34D399",
       },
     },
-    "kaspian-stand": {
+    "auditor-studio": {
       before: {
-        tag: "X-RAY · ДЕЙІН",
-        text: "Kaspian Flow · салыстыру үшін солға/оңға тартыңыз ↔",
+        tag: "LIVE CHROMIUM · C",
+        text: "Skia 1280×800 · Grade A+-пен салыстыру үшін жылжытыңыз ↔",
         accent: "#38BDF8",
       },
       after: {
-        tag: "X-RAY · КЕЙІН",
-        text: "Сақтау қоймасына жазу расталды · 200 OK ✓",
+        tag: "LIVE CHROMIUM · A+",
+        text: "OWASP 100/100 · UX 100/100 · өндірісте 0 қате ✓",
         accent: "#34D399",
       },
     },
-    "kaspian-banner": {
+    "auditor-pin": {
       before: {
-        tag: "SILENT BUG",
-        text: "UI «Жіберілді» көрсетті, бірақ DB-ге жазылмады (0!)",
-        accent: "#F43F5E",
-      },
-      after: {
-        tag: "PATCH VERIFIED",
-        text: "appendLead() өтінімді қоймаға сақтады (1 жазба)",
-        accent: "#34D399",
-      },
-    },
-    "kaspian-pin": {
-      before: {
-        tag: "TRACE PIN",
-        text: "Playwright тексерісі /original/leads ақауын тапты",
+        tag: "OWASP GRADE C",
+        text: "Тікелей сканер 3 қорғаныс тақырыбының жоқтығын тапты (60/100)",
         accent: "#FFB45B",
       },
       after: {
-        tag: "TRACE FIXED",
-        text: "Форма мен сақтау қоймасы толық сәйкестендірілді",
+        tag: "OWASP GRADE A+",
+        text: "CSP, HSTS, XFO және Referrer бапталды — 100/100",
         accent: "#34D399",
       },
     },
-    "kaspian-counter": {
+    "auditor-counter": {
       before: {
-        tag: "DB STORE = 0",
-        text: "POST /leads -> 200 OK -> /dev/null · өтінім жоғалды",
-        accent: "#F43F5E",
+        tag: "SCORE = 60",
+        text: "Grade C · SSRF DNS-пиннинг + CONNECT 403 оқшаулауы",
+        accent: "#FFB45B",
       },
       after: {
-        tag: "DB STORE = 1",
-        text: "store.length === 1 · регрессия жабылды",
+        tag: "SCORE = 100",
+        text: "Grade A+ · 28/28 тест сәтті өтті (Chromium + Vitest)",
         accent: "#34D399",
       },
     },
@@ -414,7 +378,7 @@ const EGG_COPY: Record<string, EggMap> = {
     "cta-primary": {
       before: {
         tag: "TARGET LOCKED",
-        text: "查看表单丢单全链路定位 ↓",
+        text: "跳转查看 Chromium 1280×800 + OWASP 扫描 ↓",
         accent: "#FFB45B",
       },
     },
@@ -425,51 +389,39 @@ const EGG_COPY: Record<string, EggMap> = {
         accent: "#34D399",
       },
     },
-    "kaspian-stand": {
+    "auditor-studio": {
       before: {
-        tag: "X-RAY · 修复前",
-        text: "Kaspian Flow · 左右拖拽对比修复前后 ↔",
+        tag: "LIVE CHROMIUM · C",
+        text: "Skia 1280×800 · 拖拽对比 Grade C 与 Grade A+ ↔",
         accent: "#38BDF8",
       },
       after: {
-        tag: "X-RAY · 修复后",
-        text: "已确认写入存储 · 200 OK ✓",
+        tag: "LIVE CHROMIUM · A+",
+        text: "OWASP 100/100 · UX 100/100 · 零报错 ✓",
         accent: "#34D399",
       },
     },
-    "kaspian-banner": {
+    "auditor-pin": {
       before: {
-        tag: "SILENT BUG",
-        text: "前端提示成功，但数据库写入被跳过 (0 条记录!)",
-        accent: "#F43F5E",
-      },
-      after: {
-        tag: "PATCH VERIFIED",
-        text: "appendLead() 已写入存储 (1 条记录)",
-        accent: "#34D399",
-      },
-    },
-    "kaspian-pin": {
-      before: {
-        tag: "TRACE PIN",
-        text: "Playwright 拦截 /original/leads 捕获静默丢单",
+        tag: "OWASP GRADE C",
+        text: "实时扫描发现外部网站缺失 3 项安全头 (60/100)",
         accent: "#FFB45B",
       },
       after: {
-        tag: "TRACE FIXED",
-        text: "表单与存储契约已完全对齐",
+        tag: "OWASP GRADE A+",
+        text: "CSP / HSTS / XFO / Referrer 已加固 — 100/100",
         accent: "#34D399",
       },
     },
-    "kaspian-counter": {
+    "auditor-counter": {
       before: {
-        tag: "DB STORE = 0",
-        text: "POST /leads -> 200 OK -> /dev/null · 线索丢失",
-        accent: "#F43F5E",
+        tag: "SCORE = 60",
+        text: "Grade C · SSRF DNS 固定 + CONNECT 403 沙箱隔离",
+        accent: "#FFB45B",
       },
       after: {
-        tag: "DB STORE = 1",
-        text: "store.length === 1 · 回归问题已关闭",
+        tag: "SCORE = 100",
+        text: "Grade A+ · Chromium + Vitest 实时校验通过",
         accent: "#34D399",
       },
     },
@@ -584,7 +536,7 @@ function drawXrayBox(
 /**
  * Dual-layer Canvas 2D self-audit engine:
  * - z-0 backdrop canvas: constellations, traveling data sparks, dual radar sweeps, target corner ticks
- * - z-30 foreground canvas (pointer-events-none): spring X-ray lens circle floating OVER Hero & Kaspian Flow,
+ * - z-30 foreground canvas (pointer-events-none): spring X-ray lens circle floating OVER Hero & Pre-Release Site Auditor,
  *   rotating reticle, wireframe inspection overlay, click sonar ripples & hover Easter-egg HUD pills.
  */
 export function HeroSelfAuditCanvas({
@@ -715,8 +667,8 @@ export function HeroSelfAuditCanvas({
       let nextEgg = eggHost?.dataset.easterEgg || null;
       const nextState = eggHost?.dataset.easterState === "after" ? "after" : "before";
 
-      // Upgrade stand hover to specific banner bug callout when cursor hovers the highlighted UI banner box
-      if (nextEgg === "kaspian-stand") {
+      // Upgrade studio hover to OWASP score callout when cursor hovers the highlighted zone box
+      if (nextEgg === "auditor-studio") {
         const bannerBox = xrayZones.find((z) => z.label === "dom · lead-banner");
         if (
           bannerBox &&
@@ -725,7 +677,7 @@ export function HeroSelfAuditCanvas({
           ly >= bannerBox.y - 10 &&
           ly <= bannerBox.y + bannerBox.h + 10
         ) {
-          nextEgg = "kaspian-banner";
+          nextEgg = "auditor-pin";
         }
       }
 
@@ -752,7 +704,7 @@ export function HeroSelfAuditCanvas({
         x: e.clientX - cRect.left,
         y: e.clientY - cRect.top,
         born: performance.now(),
-        tone: activeEgg === "kaspian-banner" || activeEgg === "cta-primary" ? "amber" : "cyan",
+        tone: activeEgg === "auditor-pin" || activeEgg === "cta-primary" ? "amber" : "cyan",
       });
       if (ripples.length > 6) ripples.shift();
       updatePointer(e.clientX, e.clientY, e.target);
@@ -906,9 +858,9 @@ export function HeroSelfAuditCanvas({
         drawCornerBrackets(bgCtx, r, cornerAlpha, "rgba(255, 180, 91, 0.9)");
       }
 
-      // ================= LAYER B: z-30 OVERLAY X-RAY LENS (ABOVE KASPIAN FLOW!) =================
+      // ================= LAYER B: z-30 OVERLAY X-RAY LENS (ABOVE AUDITOR STUDIO!) =================
       if (!pointerActive) {
-        // Patrol gracefully between hero title top-margin and Kaspian Flow edge when idle
+        // Patrol gracefully between hero title top-margin and Pre-Release Site Auditor edge when idle
         lens.tx = width * 0.56 + Math.cos(sec * 0.85) * Math.min(115, width * 0.1);
         lens.ty = height * 0.28 + Math.sin(sec * 1.1) * Math.min(48, height * 0.08);
       }
@@ -960,7 +912,7 @@ export function HeroSelfAuditCanvas({
       lensCtx.setLineDash([]);
       lensCtx.restore();
 
-      // 3. Clipped X-Ray glass circle sitting ABOVE Hero & Kaspian Flow
+      // 3. Clipped X-Ray glass circle sitting ABOVE Hero & Pre-Release Site Auditor
       lensCtx.save();
       lensCtx.globalAlpha = lensOpacity;
       lensCtx.beginPath();
@@ -1009,7 +961,7 @@ export function HeroSelfAuditCanvas({
       lensCtx.lineTo(lens.x, lens.y + lens.r);
       lensCtx.stroke();
 
-      // Reveal wireframe bounding boxes inside circle for BOTH Hero elements & Kaspian Flow zones!
+      // Reveal wireframe bounding boxes inside circle for BOTH Hero elements & Pre-Release Site Auditor zones!
       for (const r of auditRects) {
         drawXrayBox(
           lensCtx,
