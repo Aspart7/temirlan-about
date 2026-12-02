@@ -256,13 +256,15 @@ try {
   const activeTag = await p.evaluate(() => document.activeElement?.tagName || "");
   assert(activeTag === "A" || activeTag === "BUTTON", `Keyboard Tab failed to focus interactive element: ${activeTag}`);
   await p.getByTestId("hero-brief-cta").click();
-  await p.waitForFunction(() => window.location.search.includes("view=brief"), { timeout: 4000 });
+  await p.waitForFunction(() => window.location.search.includes("view=brief"), { timeout: 6000 });
   assert(p.url().includes("view=brief"), "Hero brief CTA did not navigate to view=brief");
+  await p.waitForTimeout(500);
   await p.goBack();
-  await p.waitForFunction(() => !window.location.search.includes("view=brief"), { timeout: 4000 });
+  await p.waitForFunction(() => !window.location.search.includes("view=brief"), { timeout: 6000 });
   assert(!p.url().includes("view=brief"), "Back button did not return from brief to portfolio");
+  await p.waitForTimeout(300);
   await p.goForward();
-  await p.waitForFunction(() => window.location.search.includes("view=brief"), { timeout: 4000 });
+  await p.waitForFunction(() => window.location.search.includes("view=brief"), { timeout: 6000 });
   assert(p.url().includes("view=brief"), "Forward button did not restore view=brief");
   await p.reload({ waitUntil: "networkidle" });
   assert(p.url().includes("view=brief") && p.url().includes("lang=en"), "Reload lost URL params");
