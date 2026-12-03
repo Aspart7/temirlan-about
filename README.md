@@ -1,25 +1,26 @@
-# Temirlan Rakhym — Multilingual Portfolio (`temirlan-about`)
+# Temirlan Rakhym — Engineering Portfolio (`temirlan-about`)
 
-Personal interactive "About Me" page built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS** in **4 languages (`RU | EN | KK | ZH`)** with a `Ctrl+K` / `⌘K` Command Palette.
+Персональное интерактивное портфолио ([temirlan-about.vercel.app](https://temirlan-about.vercel.app)) на **Next.js 15 (App Router)**, **TypeScript** и **Tailwind CSS** с поддержкой **4 языков (`RU | EN | KK | ZH`)**.
 
-## Features
-- Instant 4-language switching (`RU`, `EN`, `KK`, `ZH`) synced with URL query (`?lang=`)
-- Command Palette (`Ctrl+K` / `⌘K`) for section navigation, language switching, and quick contact copy
-- Curated projects (`FunnelLens`, `Web Security Auditor`, `Telegram Audit Archiver`, `Decentrathon 6.0 QLoRA`)
-- Verified education timeline & clickable certificate verification links
-- Dedicated section on interests and engineering goals for **SkyWhisper & MonoLotus**
+## Ключевые особенности
+- **Два режима на одной странице:** инженерный Dark Studio и компактный 1-страничный A4 **Recruiter Brief** (`?view=brief`, экспорт в PDF).
+- **Флагман 01 — Единый 3-в-1 Pre-Release Site Auditor** ([pre-release-auditor.vercel.app](https://pre-release-auditor.vercel.app)): интерактивная X-Ray-линза, сравнение `Grade C (60/100)` vs `Grade A+ (100/100)`, схема объединения UX/OWASP/E2E модулей и мини-лончер живой проверки.
+- **Флагман 02 — Decentrathon 6.0 (`Team Toak`, QLoRA 14B)**: график ускорения инференса и обучения + ссылки на код и отчёт.
+- **Command Palette (`Ctrl+K` / `⌘K`)** для навигации, переключения языков/режимов и быстрого копирования контактов.
+- **Образование и проверяемые сертификаты** с верификационными ссылками.
 
-## Local Development
+## Локальный запуск
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Verification
+## Проверка
 
 ```bash
 npm run typecheck
 npm run lint
 npm run build
+node scripts/verify-v5.mjs http://127.0.0.1:3110
 ```

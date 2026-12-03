@@ -26,22 +26,22 @@ const META_BY_LOCALE: Record<Locale, { title: string; description: string }> = {
   ru: {
     title: "Темирлан Рахым — Портфолио и резюме",
     description:
-      "Два режима на одной странице: инженерные кейсы («Проверка сайта перед релизом», FunnelLens, Decentrathon, HTTP Auditor) и быстрый режим «Для рекрутера» с PDF и проверяемыми сертификатами.",
+      "Два режима на одной странице: единый 3-в-1 аудитор сайтов перед релизом (Chromium 1280×800, OWASP Grade A+, E2E), кейс Decentrathon 6.0 (Team Toak) и A4-бриф для рекрутера с проверяемыми сертификатами.",
   },
   en: {
     title: "Temirlan Rakhym — AI Product & Security Portfolio",
     description:
-      "Dual-mode engineering showcase: interactive Pre-Release Site Auditor & FunnelLens case studies, plus a fast Recruiter Brief view with downloadable CV PDFs and verified certificates.",
+      "Dual-mode engineering showcase: unified 3-in-1 Pre-Release Site Auditor (Chromium 1280×800, OWASP Grade A+, E2E), Decentrathon 6.0 (Team Toak), and a 1-page A4 Recruiter Brief with verified certificates.",
   },
   kk: {
     title: "Темірлан Рахым — Портфолио және түйіндеме",
     description:
-      "Бір бетте екі режим: «Релиз алдындағы сайт аудиторы» мен FunnelLens кейстері және PDF пен расталған сертификаттары бар рекрутер брифингі.",
+      "Бір бетте екі режим: біртұтас 3-і-1 «Релиз алдындағы сайт аудиторы» (Chromium 1280×800, OWASP Grade A+, E2E), Decentrathon 6.0 (Team Toak) кейсі және расталған сертификаттары бар A4 рекрутер брифингі.",
   },
   zh: {
     title: "Temirlan Rakhym — AI 产品与安全作品集",
     description:
-      "双模式工程作品集：包含「发布前网站审计器」与 FunnelLens 交互式案例，以及附带 PDF 简历和可核验证书的招聘简报视图。",
+      "双模式工程作品集：集成三合一发布前网站审计器（Chromium 1280×800、OWASP A+ 评级、E2E）、Decentrathon 6.0（Team Toak）案例与一页 A4 招聘简报及可核验证书。",
   },
 };
 
