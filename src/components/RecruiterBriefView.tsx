@@ -132,7 +132,7 @@ export function RecruiterBriefView({
 
               {/* Print-only plain contact row */}
               <p className="print-only font-mono text-[9.5px] text-[#374151]">
-                tamerlanrakhim135@gmail.com · t.me/yobxes · github.com/Aspart7
+                +7 707 733 77 38 · tamerlanrakhim135@gmail.com · t.me/yobxes · github.com/Aspart7
               </p>
             </div>
           </div>
@@ -289,6 +289,19 @@ export function RecruiterBriefView({
                 {featuredProject.oneLineContribution}
               </p>
 
+              {featuredProject.modules && featuredProject.modules.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-0.5" data-testid="featured-project-modules">
+                  {featuredProject.modules.map((mod) => (
+                    <span
+                      key={mod}
+                      className="rounded-lg border border-[#141824]/12 bg-[#FAF6EE] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#141824]"
+                    >
+                      {mod}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <div className="print-hide flex flex-wrap items-center gap-3 pt-1 text-xs">
                 <a
                   href={featuredProject.proofUrl}
@@ -351,7 +364,7 @@ export function RecruiterBriefView({
           )}
 
           {/* Secondary Verified Projects */}
-          <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
             {secondaryProjects.map((project) => {
               const isExpanded = Boolean(expandedIds[project.id]);
               const isHashProof = project.proofUrl.startsWith("#");
@@ -492,9 +505,9 @@ export function RecruiterBriefView({
                 <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
                   {[
                     { name: "pre-release-auditor", url: "https://github.com/Aspart7/pre-release-auditor" },
-                    { name: "funnellens", url: "https://github.com/Aspart7/funnellens" },
-                    { name: "web-security-auditor", url: "https://github.com/Aspart7/web-security-auditor" },
+                    { name: "temirlan-about", url: "https://github.com/Aspart7/temirlan-about" },
                     { name: "telegram-audit-archiver", url: "https://github.com/Aspart7/telegram-audit-archiver" },
+                    { name: "funnellens", url: "https://github.com/Aspart7/funnellens" },
                   ].map((repo) => (
                     <a
                       key={repo.name}

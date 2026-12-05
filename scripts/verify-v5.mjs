@@ -86,6 +86,7 @@ try {
   assert(heroLaptopBottom <= 768, `Dark Hero spilled below 1366x768 fold: bottom=${heroLaptopBottom}`);
   console.log("CHECK_HERO_FITS_LAPTOP_1366x768:", heroLaptopBottom);
   await p.setViewportSize({ width: 1440, height: 900 });
+  await p.waitForTimeout(250);
 
   // Assert Hero canvas rects match actual DOM rects within 2px & no decorative CTA pins exist
   const canvasRectCheck = await p.evaluate(() => {
@@ -301,14 +302,14 @@ try {
       qrScreenDisplay: qrStyle,
       has20Plus: bodyText.includes("20+"),
       hasPreReleaseFirst: bodyText.includes("Pre-Release Site Auditor"),
-      hasFunnelLensPreserved: bodyText.includes("FunnelLens"),
-      hasNewEnIntro: bodyText.includes("I study cybersecurity at Astana IT University. I build tools that help catch website problems before launch."),
-      hasTestSiteAuditLabel: /test site audit/i.test(bodyText) && !/real site audit case/i.test(bodyText),
+      hasUnifiedModules: Boolean(document.querySelector("[data-testid='featured-project-modules']")),
+      hasMergedFunnelLensMention: bodyText.includes("FunnelLens"),
+      hasCleanSecondaryGrid: !bodyText.includes("Web Security Headers Auditor") && bodyText.includes("Decentrathon 6.0") && bodyText.includes("Telegram Audit Archiver"),
+      hasNewEnIntro: bodyText.includes("I build practical web apps and AI tools that help teams catch UX, form, and security issues before launch."),
       hasThreePlainCards:
-        bodyText.includes("Found why a form lost submissions on a test site.") &&
-        bodyText.includes("Marked confusing parts of a landing page on its screenshot.") &&
-        bodyText.includes("Measured how long a model ran and how much memory it used."),
-      hasPlainFeaturedLead: bodyText.includes("saving 0 submissions") && bodyText.includes("1 saved submission"),
+        bodyText.includes("Scans any site in 5 sec: 1280×800 UX pins, OWASP A+ & form checks") &&
+        bodyText.includes("Sped up AI model training by 1.72× and cut GPU memory by 13.7×") &&
+        bodyText.includes("Shipped RU/EN/KK/ZH UI, Playwright E2E checks & clean PR history"),
       lang: document.documentElement.lang,
     };
   });
@@ -318,11 +319,11 @@ try {
       briefCheck.qrScreenDisplay === "none" &&
       !briefCheck.has20Plus &&
       briefCheck.hasPreReleaseFirst &&
-      briefCheck.hasFunnelLensPreserved &&
+      briefCheck.hasUnifiedModules &&
+      briefCheck.hasMergedFunnelLensMention &&
+      briefCheck.hasCleanSecondaryGrid &&
       briefCheck.hasNewEnIntro &&
-      briefCheck.hasTestSiteAuditLabel &&
       briefCheck.hasThreePlainCards &&
-      briefCheck.hasPlainFeaturedLead &&
       briefCheck.lang === "en",
     `Brief check failed: ${JSON.stringify(briefCheck)}`
   );
